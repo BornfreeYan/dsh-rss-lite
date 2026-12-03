@@ -352,7 +352,7 @@ export class Store {
   }
 
   /**
-   * @param {{ unreadOnly?: boolean, sourceId?: string, limit?: number, offset?: number }} [query]
+   * @param {{ unreadOnly?: boolean, readOnly?: boolean, sourceId?: string, limit?: number, offset?: number }} [query]
    */
   listItems(query = {}) {
     const limit = Math.min(Math.max(Number(query.limit) || 100, 1), 500)
@@ -361,6 +361,7 @@ export class Store {
     /** @type {any[]} */
     const params = []
     if (query.unreadOnly) clauses.push('i.read = 0')
+    if (query.readOnly) clauses.push('i.read = 1')
     if (query.sourceId) {
       clauses.push('i.source_id = ?')
       params.push(query.sourceId)

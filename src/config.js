@@ -196,5 +196,9 @@ export function resolveConfig(raw) {
       }),
     },
     summarize: resolveSummarizeConfig(summarize),
+    // RSSHub 实例（B 站等需要镜像的源）。空 = 不猜，要求用户提供。
+    rsshub: {
+      baseUrl: optionalString(section(root, 'rsshub'), 'baseUrl'),
+    },
   }
 }

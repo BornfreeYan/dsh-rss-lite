@@ -137,6 +137,7 @@ export function SettingsDialog({ t, settings, busy, onClose, onSave }) {
     reasoningEffort: settings?.reasoningEffort ?? 'low',
     instructions: settings?.instructions ?? '',
     hideRead: settings?.hideRead !== false,
+    rsshubBase: settings?.rsshubBase ?? '',
   })
 
   return (
@@ -237,6 +238,29 @@ export function SettingsDialog({ t, settings, busy, onClose, onSave }) {
           onChange={(event) => setDraft({ ...draft, instructions: event.target.value })}
         />
         <p className="dsrl-hint">{t('instructionsHint')}</p>
+      </div>
+
+      <div className="dsrl-section">{t('rsshub')}</div>
+      <div className="dsrl-field">
+        <label htmlFor="dsrl-rsshub">{t('rsshubBase')}</label>
+        <div className="dsrl-inline">
+          <input
+            id="dsrl-rsshub"
+            className="dsrl-input"
+            placeholder="https://your-rsshub.example"
+            value={draft.rsshubBase}
+            onChange={(event) => setDraft({ ...draft, rsshubBase: event.target.value })}
+          />
+          <a
+            className="dsrl-btn"
+            href="https://docs.rsshub.app/zh/guide/instances"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t('rsshubDocs')}
+          </a>
+        </div>
+        <p className="dsrl-hint">{t('rsshubHint')}</p>
       </div>
     </Dialog>
   )

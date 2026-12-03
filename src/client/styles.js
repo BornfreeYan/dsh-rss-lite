@@ -369,6 +369,8 @@ export const CSS = `
 .dsrl-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .dsrl-check label { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--dsrl-text); cursor: pointer; }
 .dsrl-check input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--dsrl-accent); cursor: pointer; }
+.dsrl-inline { display: flex; gap: 8px; align-items: center; }
+.dsrl-inline .dsrl-btn { flex: 0 0 auto; white-space: nowrap; text-decoration: none; }
 
 /* ------------------------------------------------------------ 管理工作区 */
 

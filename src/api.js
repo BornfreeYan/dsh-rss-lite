@@ -42,6 +42,7 @@ function snapshot(deps, query = {}) {
     sources: store.listSources(),
     items: store.listItems({
       unreadOnly: Boolean(query.unreadOnly),
+      readOnly: Boolean(query.readOnly),
       sourceId: query.sourceId || undefined,
       limit,
     }),
@@ -70,6 +71,7 @@ export async function handleApi(request, deps) {
         unreadOnly: url.searchParams.get('unreadOnly') === '1',
         limit: Number(url.searchParams.get('limit')) || undefined,
         sourceId: url.searchParams.get('sourceId') || undefined,
+        readOnly: url.searchParams.get('read') === '1',
       }),
     )
   }
@@ -102,7 +104,10 @@ export async function handleApi(request, deps) {
   // 关键：动作后返回的快照必须**保持当前筛选**。之前漏了 sourceId，
   // 于是点任何动作都会把列表切回「全部」，而筛选 chip 还亮着原来源。
   const sourceId = typeof body?.sourceId === 'string' && body.sourceId !== '' ? body.sourceId : undefined
-  const respond = (extra) => json({ ok: true, ...extra, snapshot: snapshot(deps, { unreadOnly, limit, sourceId }) })
+  // 「已读」视图：只查 read = 1。字段名用 readOnly —— markRead 动作里的
+  // body.read 表示「标已读/标未读」，两者同名会互相污染。
+  const readOnly = body?.readOnly === true
+  const respond = (extra) => json({ ok: true, ...extra, snapshot: snapshot(deps, { unreadOnly, readOnly, limit, sourceId }) })
 
   try {
     switch (action) {
@@ -206,6 +211,7 @@ export async function handleApi(request, deps) {
           ...(typeof body.reasoningEffort === 'string' ? { reasoningEffort: body.reasoningEffort.trim() } : {}),
           ...(typeof body.instructions === 'string' ? { instructions: body.instructions } : {}),
           ...(typeof body.hideRead === 'boolean' ? { hideRead: body.hideRead } : {}),
+          ...(typeof body.rsshubBase === 'string' ? { rsshubBase: body.rsshubBase } : {}),
         })
         return respond({ result: { settings } })
       }

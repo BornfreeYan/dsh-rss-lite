@@ -18,6 +18,7 @@ import { callApi, formatTime, postAction, useT } from './lib.js'
 const VIEWS = [
   { id: 'all', label: 'viewAll' },
   { id: 'unread', label: 'viewUnread' },
+  { id: 'read', label: 'viewRead' },
   { id: 'starred', label: 'viewStarred' },
 ]
 
@@ -77,6 +78,7 @@ function SummaryBlock({ summary, t }) {
       ) : null}
       <div className="dsrl-summary-meta">
         {summary.degraded === 'local' ? <span className="dsrl-chip">{t('summaryLocal')}</span> : null}
+        {summary.basis === 'description' ? <span className="dsrl-chip">{t('basedOnDescription')}</span> : null}
         {summary.fromCache ? <span className="dsrl-chip">{t('summaryCached')}</span> : null}
         {summary.thin ? <span className="dsrl-chip">{t('summaryThin')}</span> : null}
         {summary.truncatedChunks > 0 ? (
@@ -254,7 +256,13 @@ function NavPane({ sources, items, total, unread, view, sourceId, t, onView, onS
           >
             <span className="dsrl-nav-name">{t(entry.label)}</span>
             <span className="dsrl-nav-count">
-              {entry.id === 'all' ? total : entry.id === 'unread' ? unread : items.filter((item) => item.starred).length}
+              {entry.id === 'all'
+                ? total
+                : entry.id === 'unread'
+                  ? unread
+                  : entry.id === 'read'
+                    ? Math.max(0, total - unread)
+                    : items.filter((item) => item.starred).length}
             </span>
           </button>
         ))}
@@ -375,7 +383,26 @@ export function Panel() {
   // 这样分页仍然有效，而不是在客户端把一页行删到只剩几条。
   const hideRead = snapshot?.settings?.hideRead !== false
   const visible = view === 'starred' ? items.filter((item) => item.starred) : items
-  const selected = items.find((item) => item.id === selectedId) ?? null
+
+  // 「已读」视图只看 read=1（P6g）；「全部」在隐藏已读时等同未读。
+  // 键名必须叫 readOnly 而不是 read：markRead 动作也用 body.read 表示
+  // 「标已读还是标未读」，同名字段会把整条请求的解释翻过来。
+  const viewQuery = React.useMemo(() => {
+    if (view === 'read') return { readOnly: true, unreadOnly: false }
+    if (view === 'unread') return { readOnly: false, unreadOnly: true }
+    if (view === 'all' && hideRead) return { readOnly: false, unreadOnly: true }
+    return { readOnly: false, unreadOnly: false }
+  }, [view, hideRead])
+
+  // 选中项钉住：点开就变已读，若当前视图把它过滤掉了，它仍留在列表顶部，
+  // 否则你正在读的东西会从眼前消失（用户实测到的「闪一下就空」）。
+  const [pinned, setPinned] = React.useState(null)
+  const selected = items.find((item) => item.id === selectedId) ?? (pinned?.id === selectedId ? pinned : null)
+  const listed = React.useMemo(() => {
+    if (!pinned) return visible
+    if (visible.some((item) => item.id === pinned.id)) return visible
+    return [pinned, ...visible]
+  }, [visible, pinned])
 
   // ------------------------------------------------------------ 数据加载
 
@@ -384,7 +411,8 @@ export function Panel() {
     setError('')
     try {
       const params = new URLSearchParams()
-      if (view === 'unread' || (view === 'all' && hideRead)) params.set('unreadOnly', '1')
+      if (viewQuery.unreadOnly) params.set('unreadOnly', '1')
+      if (viewQuery.readOnly) params.set('read', '1')
       if (sourceId) params.set('sourceId', sourceId)
       const query = params.toString()
       const data = await callApi(query ? `?${query}` : '')
@@ -394,11 +422,16 @@ export function Panel() {
     } finally {
       if (alive.current) setLoading(false)
     }
-  }, [view, sourceId, hideRead])
+  }, [viewQuery, sourceId])
 
   React.useEffect(() => {
     void load()
   }, [load])
+
+  // 换视图/换来源时取消钉住，避免它变成一个到处跟着的幽灵条目
+  React.useEffect(() => {
+    setPinned(null)
+  }, [view, sourceId])
 
   const run = React.useCallback(
     async (label, payload, done) => {
@@ -406,11 +439,7 @@ export function Panel() {
       setNotice(null)
       try {
         // 带上当前筛选，服务端据此返回同一视角的快照
-        const result = await postAction({
-          ...payload,
-          unreadOnly: view === 'unread' || (view === 'all' && hideRead),
-          sourceId: sourceId || undefined,
-        })
+        const result = await postAction({ ...payload, ...viewQuery, sourceId: sourceId || undefined })
         if (!alive.current) return
         if (result.snapshot) setSnapshot(result.snapshot)
         if (result.ok === false) {
@@ -424,7 +453,7 @@ export function Panel() {
         if (alive.current) setBusy('')
       }
     },
-    [view, sourceId, hideRead],
+    [viewQuery, sourceId],
   )
 
   const loadArticle = React.useCallback(async (item) => {
@@ -450,6 +479,8 @@ export function Panel() {
     (item) => {
       selectedRef.current = item.id
       setSelectedId(item.id)
+      // 钉住：这条马上要变成已读，可能在当前视图里被过滤掉
+      setPinned({ ...item, read: true })
       if (!item.read) void run('read', { action: 'markRead', ids: [item.id], read: true })
       if (isVideoUrl(item.url)) {
         setArticle({ status: 'video', data: null, error: '' })
@@ -470,7 +501,7 @@ export function Panel() {
         const result = await postAction({
           action: 'summarize',
           itemId: item.id,
-          unreadOnly: view === 'unread' || (view === 'all' && hideRead),
+          ...viewQuery,
           sourceId: sourceId || undefined,
         })
         if (!alive.current) return
@@ -485,7 +516,7 @@ export function Panel() {
         if (alive.current) setSummarizing('')
       }
     },
-    [view, sourceId, hideRead],
+    [viewQuery, sourceId],
   )
 
   const onStar = React.useCallback(
@@ -590,7 +621,7 @@ export function Panel() {
           </div>
         ) : (
           <ItemList
-            items={visible}
+            items={listed}
             selectedId={selectedId}
             t={t}
             onSelect={openItem}

@@ -9,7 +9,7 @@
  */
 
 import { parseFeed } from './collect/parse.js'
-import { BILIBILI_INSTANCES, bilibiliFeedUrl, bilibiliUidFromInput } from './collect/bilibili.js'
+import { bilibiliFeedUrl, bilibiliUidFromInput } from './collect/bilibili.js'
 import { BROWSER_UA, resolveYouTube } from './collect/youtube.js'
 import { chunkText, chunkTranscript } from './digest/chunk.js'
 import { extractArticle } from './digest/extract.js'
@@ -404,55 +404,55 @@ export class RssService {
     const uid = bilibiliUidFromInput(input)
     if (uid === '') return null
 
-    await this.runtime.beginCycle()
-    const dispatcher = this.runtime.dispatcherFor('inherit')
-    const policy = this.runtime.resolvePolicy('inherit')
-
-    /** @type {string[]} */
-    const failures = []
-    for (const instance of BILIBILI_INSTANCES) {
-      const host = (() => {
-        try {
-          return new URL(instance).host
-        } catch {
-          return instance
-        }
-      })()
-      const feedUrl = bilibiliFeedUrl(uid, instance)
-      try {
-        const response = await fetchFeed(feedUrl, {
-          dispatcher,
-          timeoutMs: Math.max(this.config.network.timeoutMs, 20000),
-          maxBodyBytes: this.config.network.maxBodyBytes,
-          userAgent: this.config.network.userAgent,
-          proxyConfigured: policy.kind === 'proxy',
-        })
-        const feed = parseFeed(response.body, {
-          contentType: response.contentType,
-          feedUrl,
-          excerptMaxChars: this.config.items.excerptMaxChars,
-        })
-        if (feed.items.length === 0) {
-          failures.push(`${host}: 0 条`)
-          continue
-        }
-        return {
-          feedUrl,
-          uid,
-          items: feed.items.length,
-          instance: host,
-          note: `B 站 UP 主（UID ${uid}）经 ${host} 订阅，${feed.items.length} 条。`,
-        }
-      } catch (error) {
-        failures.push(`${host}: ${error instanceof Error ? error.message : String(error)}`)
-      }
+    // 实例不再写死（P6g）：公共实例今天活明天死，写死等于把过期依赖塞进代码。
+    // 用户没配实例时不猜，直接说清两条路。
+    const base = String(this.settings().rsshubBase ?? '').trim().replace(/\/+$/, '')
+    if (base === '') {
+      throw new RssError(
+        'not-feed',
+        '订阅 B 站 UP 主需要先配置你的 RSSHub 实例。',
+        '两条路：① 设置 → RSSHub 里填你的实例地址（官方实例列表见设置里的链接），之后贴 space.bilibili.com/<uid> 就能自动转换；② 直接贴完整的 RSSHub 地址，例如 https://你的实例/bilibili/user/video/946974。',
+      )
     }
 
-    throw new RssError(
-      'not-feed',
-      `没找到能用的 B 站镜像（UID ${uid}）。`,
-      `试过 ${BILIBILI_INSTANCES.length} 个实例：${failures.join('；')}。也可以自己找一个 RSSHub 地址直接订阅。`,
-    )
+    const feedUrl = bilibiliFeedUrl(uid, base)
+    await this.runtime.beginCycle()
+    const policy = this.runtime.resolvePolicy('inherit')
+    try {
+      const response = await fetchFeed(feedUrl, {
+        dispatcher: this.runtime.dispatcherFor('inherit'),
+        timeoutMs: Math.max(this.config.network.timeoutMs, 20000),
+        maxBodyBytes: this.config.network.maxBodyBytes,
+        userAgent: this.config.network.userAgent,
+        proxyConfigured: policy.kind === 'proxy',
+      })
+      const feed = parseFeed(response.body, {
+        contentType: response.contentType,
+        feedUrl,
+        excerptMaxChars: this.config.items.excerptMaxChars,
+      })
+      if (feed.items.length === 0) {
+        throw new RssError(
+          'not-feed',
+          `实例连上了，但这个 UP 主（UID ${uid}）没有返回条目。`,
+          `地址：${feedUrl}。可能是 UID 写错，或该实例没有开启 bilibili 路由。`,
+        )
+      }
+      return {
+        feedUrl,
+        uid,
+        items: feed.items.length,
+        instance: base,
+        note: `B 站 UP 主（UID ${uid}）经你的 RSSHub 实例订阅，${feed.items.length} 条。`,
+      }
+    } catch (error) {
+      if (error instanceof RssError) throw error
+      throw new RssError(
+        'not-feed',
+        `用你的 RSSHub 实例抓 B 站失败（UID ${uid}）。`,
+        `地址：${feedUrl}。错误：${error instanceof Error ? error.message : String(error)}。可能是实例不可达，或该实例没有开启 bilibili 路由（B 站路由常被公共实例禁用）。也可以直接贴完整的 RSSHub 地址。`,
+      )
+    }
   }
 
   // ------------------------------------------------------- 摘要（P4）
@@ -512,11 +512,13 @@ export class RssService {
       instructions: read('instructions', base.instructions),
       // 界面偏好：默认不显示已读（用户要求，避免列表越堆越长）
       hideRead: stored['ui.hideRead'] !== '0',
+      // RSSHub 实例：用户自己的实例，不写死公共实例（P6g）
+      rsshubBase: stored['rsshub.baseUrl'] ?? this.config.rsshub?.baseUrl ?? '',
     }
   }
 
   /**
-   * @param {{ provider?: string, model?: string, language?: string, reasoningEffort?: string, instructions?: string, hideRead?: boolean }} patch
+   * @param {{ provider?: string, model?: string, language?: string, reasoningEffort?: string, instructions?: string, hideRead?: boolean, rsshubBase?: string }} patch
    */
   saveSettings(patch) {
     const languages = ['zh', 'source', 'both']
@@ -537,6 +539,13 @@ export class RssService {
       if (patch[key] !== undefined) this.store.setSetting(`summarize.${key}`, patch[key])
     }
     if (patch.hideRead !== undefined) this.store.setSetting('ui.hideRead', patch.hideRead ? '1' : '0')
+    if (patch.rsshubBase !== undefined) {
+      const base = String(patch.rsshubBase).trim()
+      if (base !== '' && !/^https?:\/\//i.test(base)) {
+        throw new RssError('internal', 'RSSHub 实例地址必须以 http:// 或 https:// 开头。')
+      }
+      this.store.setSetting('rsshub.baseUrl', base.replace(/\/+$/, ''))
+    }
     return this.settings()
   }
 
@@ -564,6 +573,10 @@ export class RssService {
       : videoIdFromUrl(url) !== ''
         ? 'L2'
         : 'L1'
+
+    // B 站视频：匿名拿不到字幕（实测 player/v2 与 player/wbi/v2 都返回空数组），
+    // 只能退化成「视频简介」摘要。这里如实标注，别让人以为读的是内容。
+    const bilibiliVideo = /bilibili\.com\/video\//i.test(url)
 
     // 缓存命中就不再抓内容、不再调模型（PRD §5.4-16）
     if (item && cfg.cache && !input.force) {
@@ -723,6 +736,7 @@ export class RssService {
       truncatedChunks,
       chunkTotal,
       thin,
+      basis: bilibiliVideo && level === 'L1' ? 'description' : '',
       // 诊断用，不在面板上渲染：模型改写过的金句数量
       notes: droppedQuotes > 0 ? [`丢弃 ${droppedQuotes} 条非逐字金句`] : [],
       generatedAt: new Date().toISOString(),

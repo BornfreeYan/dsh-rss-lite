@@ -154,8 +154,7 @@ export function SettingsDialog({ t, settings, busy, onClose, onSave }) {
         </>
       }
     >
-      <p className="dsrl-hint">{t('settingsModelHint')}</p>
-
+      <div className="dsrl-section">{t('sectionDisplay')}</div>
       <div className="dsrl-field dsrl-check">
         <label htmlFor="dsrl-hideread">
           <input
@@ -169,6 +168,8 @@ export function SettingsDialog({ t, settings, busy, onClose, onSave }) {
         <p className="dsrl-hint">{t('hideReadHint')}</p>
       </div>
 
+      <div className="dsrl-section">{t('sectionSummary')}</div>
+      <p className="dsrl-hint">{t('settingsModelHint')}</p>
       <div className="dsrl-grid-2">
         <div className="dsrl-field">
           <label htmlFor="dsrl-provider">{t('provider')}</label>

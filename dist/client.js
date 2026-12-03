@@ -4306,6 +4306,13 @@ var CSS = `
 }
 .dsrl-textarea { resize: vertical; min-height: 84px; line-height: 1.5; font-family: inherit; }
 .dsrl-hint { margin: 0 0 10px; font-size: 11.5px; line-height: 1.55; color: var(--dsrl-muted); }
+.dsrl-section {
+  margin: 14px 0 8px; padding-top: 10px;
+  border-top: 1px solid var(--dsrl-border);
+  font-size: 11px; font-weight: 650; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--dsrl-muted);
+}
+.dsrl-section:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .dsrl-hint-inline { margin: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dsrl-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .dsrl-check label { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--dsrl-text); cursor: pointer; }
@@ -4436,7 +4443,9 @@ var zh_default = {
     cancel: "\u53D6\u6D88",
     save: "\u4FDD\u5B58",
     saved: "\u5DF2\u4FDD\u5B58\u3002",
-    settings: "\u6458\u8981\u8BBE\u7F6E",
+    settings: "\u8BBE\u7F6E",
+    sectionDisplay: "\u663E\u793A",
+    sectionSummary: "\u6458\u8981",
     settingsModelHint: "\u7559\u7A7A\u8868\u793A\u8DDF\u968F\u4F60\u5728 DSH \u91CC\u9009\u62E9\u7684\u6A21\u578B\u3002\u6539\u5B8C\u7ACB\u523B\u751F\u6548\uFF0C\u4E0D\u9700\u8981\u91CD\u8F7D\u63D2\u4EF6\u3002",
     provider: "Provider",
     providerPlaceholder: "\u7559\u7A7A = \u8DDF\u968F DSH",
@@ -4545,7 +4554,9 @@ var en_default = {
     cancel: "Cancel",
     save: "Save",
     saved: "Saved.",
-    settings: "Summary settings",
+    settings: "Settings",
+    sectionDisplay: "Display",
+    sectionSummary: "Summary",
     settingsModelHint: "Leave both blank to follow the model selected in DSH. Changes apply immediately, no plugin reload.",
     provider: "Provider",
     providerPlaceholder: "blank = follow DSH",
@@ -4723,7 +4734,7 @@ function SettingsDialog({ t, settings, busy, onClose, onSave }) {
       onClose,
       actions: /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: onClose }, t("cancel")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-primary", disabled: busy, onClick: () => onSave(draft) }, t("save")))
     },
-    /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("settingsModelHint")),
+    /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-section" }, t("sectionDisplay")),
     /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field dsrl-check" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-hideread" }, /* @__PURE__ */ import_react3.default.createElement(
       "input",
       {
@@ -4733,6 +4744,8 @@ function SettingsDialog({ t, settings, busy, onClose, onSave }) {
         onChange: (event) => setDraft({ ...draft, hideRead: event.target.checked })
       }
     ), /* @__PURE__ */ import_react3.default.createElement("span", null, t("hideRead"))), /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("hideReadHint"))),
+    /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-section" }, t("sectionSummary")),
+    /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("settingsModelHint")),
     /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-grid-2" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-provider" }, t("provider")), /* @__PURE__ */ import_react3.default.createElement(
       "input",
       {

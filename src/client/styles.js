@@ -358,6 +358,13 @@ export const CSS = `
 }
 .dsrl-textarea { resize: vertical; min-height: 84px; line-height: 1.5; font-family: inherit; }
 .dsrl-hint { margin: 0 0 10px; font-size: 11.5px; line-height: 1.55; color: var(--dsrl-muted); }
+.dsrl-section {
+  margin: 14px 0 8px; padding-top: 10px;
+  border-top: 1px solid var(--dsrl-border);
+  font-size: 11px; font-weight: 650; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--dsrl-muted);
+}
+.dsrl-section:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .dsrl-hint-inline { margin: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dsrl-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .dsrl-check label { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--dsrl-text); cursor: pointer; }

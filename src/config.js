@@ -67,6 +67,7 @@ export function resolveConfig(raw) {
   const network = section(root, 'network')
   const storage = section(root, 'storage')
   const items = section(root, 'items')
+  const schedule = section(root, 'schedule')
 
   const mode = optionalString(network, 'mode', 'system') || 'system'
   if (!NETWORK_MODES.includes(mode)) {
@@ -112,6 +113,15 @@ export function resolveConfig(raw) {
       excerptMaxChars: optionalInt(items, 'excerptMaxChars', 120, { min: 20, max: 600, hint: '字符数，例如 120' }),
       retentionDays: optionalInt(items, 'retentionDays', 30, { min: 0, max: 3650, hint: '天，0 表示不清理' }),
       pageSize: optionalInt(items, 'pageSize', 100, { min: 10, max: 500, hint: '条，例如 100' }),
+    },
+    schedule: {
+      // 默认关：v1 的核心场景是「打开面板时按需刷新」，后台定时是可选项（ROADMAP D-08）
+      enabled: optionalBoolean(schedule, 'enabled', false),
+      intervalMinutes: optionalInt(schedule, 'intervalMinutes', 30, {
+        min: 5,
+        max: 1440,
+        hint: '分钟，例如 30',
+      }),
     },
   }
 }

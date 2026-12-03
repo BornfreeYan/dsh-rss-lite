@@ -111,7 +111,7 @@ export class RssService {
 
   /**
    * 刷新若干源（缺省=全部启用）。单源失败不抛出，收进 summary。
-   * @param {{ sourceId?: string, includeDisabled?: boolean }} [options]
+   * @param {{ sourceId?: string, includeDisabled?: boolean, onlyDue?: boolean }} [options]
    */
   async refresh(options = {}) {
     await this.runtime.beginCycle()
@@ -121,6 +121,9 @@ export class RssService {
     if (options.sourceId) {
       const source = this.store.getSourceById(options.sourceId)
       sources = source ? [source] : []
+    } else if (options.onlyDue) {
+      // 后台定时用：跳过还在退避窗口里的源，别对着一个挂掉的源每轮都打
+      sources = this.store.listDueSources()
     } else {
       sources = this.store.listSources().filter((source) => source.enabled || options.includeDisabled)
     }

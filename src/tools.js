@@ -17,6 +17,7 @@
  */
 
 import { describeError, RssError } from './errors.js'
+import { buildOpml, parseOpml } from './opml.js'
 
 const TEXT_OUTPUT = { type: 'object', additionalProperties: true }
 
@@ -272,6 +273,58 @@ export function buildTools({ store, service, runtime, config }) {
           retentionDays: config.items.retentionDays,
         },
       }
+    },
+  })
+
+  tools.push({
+    name: 'rsslite_opml_import',
+    description:
+      '批量导入 OPML 里的订阅。**不联网校验**：只落库，条目等第一次刷新再抓（导入几十条时不会卡几分钟）。同一 URL 不会重复添加。',
+    parameters: {
+      type: 'object',
+      properties: {
+        opml: { type: 'string', description: 'OPML 文件内容（整段 XML 文本，不是路径）。' },
+        category: { type: 'string', description: '可选：统一分类标签；给了就覆盖 OPML 里原有的分类。' },
+      },
+      required: ['opml'],
+      additionalProperties: false,
+    },
+    output: {
+      schema: TEXT_OUTPUT,
+      render: (_args, value) => {
+        const skipped = value.skipped.length > 0
+          ? `\n跳过 ${value.skipped.length} 条：${value.skipped.slice(0, 5).map((s) => s.reason).join('；')}`
+          : ''
+        return textBlock(
+          `读取 ${value.total} 条，新增 ${value.added} 条，已存在 ${value.existing} 条。${skipped}\n导入的源还没有条目，在面板点一次「刷新」即可。`,
+        )
+      },
+    },
+    async execute(args) {
+      const { feeds, skipped } = parseOpml(String(args.opml ?? ''))
+      const override = typeof args.category === 'string' ? args.category.trim() : ''
+      let added = 0
+      for (const feed of feeds) {
+        if (store.resolveSource({ url: feed.url })) continue
+        store.addSource({ url: feed.url, name: feed.name, category: override || feed.category })
+        added += 1
+      }
+      return { total: feeds.length, added, existing: feeds.length - added, skipped }
+    },
+  })
+
+  tools.push({
+    name: 'rsslite_opml_export',
+    description:
+      '把当前订阅导出为 OPML 2.0 文本（按分类分组），可直接导入 Feedly / Inoreader / NetNewsWire 等阅读器。只返回文本，不写文件。',
+    parameters: { type: 'object', properties: {}, additionalProperties: false },
+    output: {
+      schema: TEXT_OUTPUT,
+      render: (_args, value) => textBlock(value.opml),
+    },
+    async execute() {
+      const sources = store.listSources()
+      return { count: sources.length, opml: buildOpml(sources) }
     },
   })
 

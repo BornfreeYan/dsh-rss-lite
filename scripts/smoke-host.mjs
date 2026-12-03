@@ -52,7 +52,7 @@ apply(ctx, {
 
 const names = Object.keys(tools)
 console.log(`已注册工具（${names.length}）：${names.join(', ')}`)
-if (names.length !== 6) throw new Error(`期望 6 个工具，实际 ${names.length}`)
+if (names.length !== 8) throw new Error(`期望 8 个工具，实际 ${names.length}`)
 for (const toolName of names) {
   if (!toolName.startsWith('rsslite_')) throw new Error(`工具名必须带 rsslite_ 前缀：${toolName}`)
 }
@@ -74,6 +74,23 @@ async function run(toolName, args) {
 
 await run('rsslite_health')
 await run('rsslite_list')
+
+// OPML 往返：导出空订阅 → 导入两条 → 再导出 → 解析回来应该还是两条
+const emptyOpml = await run('rsslite_opml_export')
+if (!String(emptyOpml.opml).includes('<opml version="2.0">')) throw new Error('OPML 导出格式不对')
+
+const importOpml = `<?xml version="1.0"?><opml version="2.0"><body>
+  <outline text="示例">
+    <outline type="rss" text="Cloudflare" xmlUrl="https://blog.cloudflare.com/rss/"/>
+    <outline type="rss" text="博客" xmlUrl="https://bornfreeyan.github.io/Blog/rss.xml"/>
+  </outline>
+</body></opml>`
+const imported = await run('rsslite_opml_import', { opml: importOpml })
+if (imported.added !== 2) throw new Error(`OPML 导入应新增 2 条，实际 ${imported.added}`)
+const again = await run('rsslite_opml_import', { opml: importOpml })
+if (again.added !== 0 || again.existing !== 2) throw new Error('重复导入不该产生新订阅')
+const exported = await run('rsslite_opml_export')
+if (exported.count !== 2) throw new Error(`导出应含 2 条，实际 ${exported.count}`)
 
 if (withNet) {
   await run('rsslite_check', { url: 'https://blog.cloudflare.com/rss/' })

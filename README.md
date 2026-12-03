@@ -61,7 +61,23 @@ npm test           # 离线单测，不联网
 
 所以行为是：**账号校验通过就允许订阅；条目取不到时保留旧内容、状态标成 `degraded` 并说明是限流**，不会清空也不会判死。
 
-> 要稳定刷 X，请用 **RSSHub** 生成的地址（例如 `https://rsshub.app/twitter/user/<handle>` 或你自建实例），它按普通 RSS 源处理，完全不受这个限流影响。
+> 要稳定刷 X，请用 **RSSHub** 生成的地址，它按普通 RSS 源处理，完全不受这个限流影响：
+>
+> ```
+> https://rsshub.isrss.com/twitter/user/<handle>
+> ```
+>
+> 实测可用的公共实例（2026-12-03，`/twitter/user/mkbhd`）：
+>
+> | 实例 | 结果 |
+> | --- | --- |
+> | `rsshub.isrss.com` | ✅ 0.8 s / 5 条（**推荐**） |
+> | `rsshub.rss.tips` | ✅ 8 s / 5 条 |
+> | `rsshub-balancer.virworks.moe` | ✅ 19 s / 5 条（慢） |
+> | `rsshub.rssforever.com` | ❌ 503 |
+> | `hub.slarker.me` | ❌ 超时 |
+>
+> 公共实例随时可能挂或封 X 路由，建议自建一份。
 
 ## 订阅管理
 
@@ -70,6 +86,21 @@ npm test           # 离线单测，不联网
 - **删除**订阅（两步确认，会一并删掉它的条目）
 - **停用 / 启用**订阅（停用的源不参与刷新）
 - 看到每个源的上次检查时间、上次成功时间、上次失败原因
+
+## 后台定时（默认关）
+
+v1 的主路径是「打开面板时按需刷新」，所以后台定时默认**关闭**。要开就在 profile 配置里加：
+
+```yaml
+- id: rss-lite
+  name: 'dsh-rss-lite'
+  config:
+    schedule:
+      enabled: true
+      intervalMinutes: 30     # 5–1440
+```
+
+开启后每轮只抓**到期**的源：失败次数越多等得越久（5 分钟起，封顶 2 小时），不会对着挂掉的源每轮都打。
 
 ## 装完之后怎么测
 
@@ -92,6 +123,8 @@ npm test           # 离线单测，不联网
 | `rsslite_check` | 只校验，不写入 |
 | `rsslite_fetch` | 抓取某源条目（每条都带可直开的 url） |
 | `rsslite_health` | 自检，**不发网络请求** |
+| `rsslite_opml_import` | 批量导入 OPML（**不联网校验**，只落库） |
+| `rsslite_opml_export` | 导出 OPML 2.0（按分类分组） |
 
 前缀是硬约束：`dsh-rss` 已占用 `rss_*`，DSH 不允许同名工具，两者要共存就只能区分前缀（见 [PRD v1.1 变更记录](docs/PRD.md)）。
 

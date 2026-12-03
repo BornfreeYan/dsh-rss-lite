@@ -35,6 +35,7 @@ function toSource(row) {
     lastStatus: row.last_status ?? '',
     lastErrorCode: row.last_error_code ?? '',
     lastErrorText: row.last_error_text ?? '',
+    failures: Number(row.failures ?? 0),
     createdAt: row.created_at,
   }
 }
@@ -202,7 +203,8 @@ export class Store {
       `UPDATE sources
           SET last_checked_at = ?, last_status = ?, last_error_code = ?, last_error_text = ?,
               etag = COALESCE(?, etag), last_modified = COALESCE(?, last_modified),
-              last_success_at = CASE WHEN ? = 'ok' THEN ? ELSE last_success_at END
+              last_success_at = CASE WHEN ? = 'ok' THEN ? ELSE last_success_at END,
+              failures = CASE WHEN ? = 'ok' THEN 0 ELSE failures + 1 END
         WHERE id = ?`,
     ).run(
       nowIso(),
@@ -213,7 +215,29 @@ export class Store {
       result.lastModified ?? null,
       result.status,
       nowIso(),
+      result.status,
       id,
+    )
+  }
+
+  /**
+   * 指数退避：失败次数越多，下次该等越久。上限 2 小时，
+   * 否则一次长时间故障后要等到明天才会重试。
+   * @param {{ failures: number, lastCheckedAt: string, lastSuccessAt: string }} source
+   * @param {number} nowMs
+   */
+  static nextDueAt(source, nowMs = Date.now()) {
+    if (!source.lastCheckedAt) return 0
+    if (!source.failures) return 0
+    const base = 5 * 60_000
+    const delay = Math.min(base * 2 ** Math.min(source.failures - 1, 6), 2 * 3600_000)
+    return new Date(source.lastCheckedAt).getTime() + delay
+  }
+
+  /** 到点该抓的源（供后台定时任务用）。 */
+  listDueSources(nowMs = Date.now()) {
+    return this.listSources().filter(
+      (source) => source.enabled && Store.nextDueAt(source, nowMs) <= nowMs,
     )
   }
 

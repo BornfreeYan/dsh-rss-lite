@@ -104,6 +104,13 @@ export const MIGRATIONS = [
       'CREATE INDEX IF NOT EXISTS idx_sources_due ON sources(enabled, last_checked_at)',
     ],
   },
+  {
+    to: 4,
+    statements: [
+      // 连续失败次数。用它算指数退避：反复失败的源不该每轮都去打（P3 稳定性）。
+      'ALTER TABLE sources ADD COLUMN failures INTEGER NOT NULL DEFAULT 0',
+    ],
+  },
 ]
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].to

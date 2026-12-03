@@ -124,3 +124,30 @@ test('health 不发网络请求也能给出结论', () => {
   assert.ok(health.dbPath.endsWith('test.db'))
   assert.ok(health.sizeBytes > 0)
 })
+
+test('退避：成功不延后、失败指数增长、封顶 2 小时', () => {
+  const now = Date.now()
+  const checked = new Date(now - 60_000).toISOString()
+  assert.equal(Store.nextDueAt({ failures: 0, lastCheckedAt: checked, lastSuccessAt: checked }, now), 0, '成功过的源不延后')
+  assert.equal(Store.nextDueAt({ failures: 0, lastCheckedAt: '', lastSuccessAt: '' }, now), 0, '没抓过立刻可抓')
+
+  const first = Store.nextDueAt({ failures: 1, lastCheckedAt: checked }, now)
+  const second = Store.nextDueAt({ failures: 2, lastCheckedAt: checked }, now)
+  const many = Store.nextDueAt({ failures: 20, lastCheckedAt: checked }, now)
+  assert.ok(second > first, '失败越多等越久')
+  assert.ok(many - now <= 2 * 3600_000 + 60_000, '封顶 2 小时')
+})
+
+test('退避真的挡住重复抓取：失败后 listDueSources 不再返回它', () => {
+  const source = store.addSource({ url: 'https://backoff.example/feed', name: '退避测试' }).source
+  assert.equal(store.listDueSources().some((row) => row.id === source.id), true, '刚加进来应该到期')
+
+  store.recordFetch(source.id, { status: 'error', errorCode: 'http-5xx', errorText: 'boom' })
+  const after = store.listSources().find((row) => row.id === source.id)
+  assert.equal(after.failures, 1)
+  assert.equal(store.listDueSources().some((row) => row.id === source.id), false, '退避窗口内不该再抓')
+
+  store.recordFetch(source.id, { status: 'ok' })
+  assert.equal(store.listSources().find((row) => row.id === source.id).failures, 0, '成功后清零')
+  assert.equal(store.listDueSources().some((row) => row.id === source.id), true, '恢复后立刻可抓')
+})

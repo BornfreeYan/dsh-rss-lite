@@ -41,5 +41,16 @@ export function apply(ctx, config) {
 
   installApi(ctx, { store, service, runtime, config: resolved })
 
+  // 后台定时（默认关）。用全局 setInterval + ctx.effect 自己管生命周期，
+  // 不依赖宿主是否挂了 timer 插件。
+  if (resolved.schedule.enabled) {
+    const intervalMs = Math.max(resolved.schedule.intervalMinutes, 5) * 60_000
+    const timer = setInterval(() => {
+      void service.refresh({ onlyDue: true })
+    }, intervalMs)
+    timer.unref?.()
+    ctx.effect(() => () => clearInterval(timer), 'rss-lite: background schedule')
+  }
+
   ctx.logger?.info?.(`dsh-rss-lite 已加载：${store.path}（${store.counts().sources} 个订阅）`)
 }

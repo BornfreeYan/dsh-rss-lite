@@ -79,6 +79,7 @@
     "hoursAgo": "{n} 小时前",
     "daysAgo": "{n} 天前",
     "readingTime": "约 {n} 分钟读完",
+    "toc": "目录",
     "cancel": "取消",
     "save": "保存",
     "saved": "已保存。",

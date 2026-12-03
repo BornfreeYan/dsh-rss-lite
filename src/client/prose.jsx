@@ -35,13 +35,13 @@ const FORBID_ATTR = ['style', 'srcset', 'sizes', 'onerror', 'onload', 'onclick']
 /**
  * @param {{ html?: string, markdown?: string, plain?: boolean }} input
  * @param {string} imageLabel 占位条上的文案
- * @returns {string} 可直接 innerHTML 的字符串
+ * @returns {{ html: string, headings: { id: string, level: number, text: string }[] }}
  */
-export function prepareArticleHtml(input, imageLabel) {
+export function prepareArticle(input, imageLabel) {
   const source = input?.plain
     ? stripLeadingMetadataBlock(stripFrontmatter(input.markdown))
     : String(input?.html ?? '')
-  if (source === '') return ''
+  if (source === '') return { html: '', headings: [] }
 
   let raw = source
   if (input?.plain) {
@@ -84,18 +84,24 @@ export function prepareArticleHtml(input, imageLabel) {
     anchor.setAttribute('rel', 'noopener noreferrer')
   }
 
-  return doc.body.innerHTML
+  // 目录：给 h1–h3 打上稳定 id，供 TOC 跳转（不做平滑滚动以外的花活）
+  /** @type {{ id: string, level: number, text: string }[]} */
+  const headings = []
+  for (const node of doc.querySelectorAll('h1, h2, h3, h4')) {
+    const text = (node.textContent ?? '').replace(/\s+/g, ' ').trim()
+    if (text === '') continue
+    const id = `dsrl-toc-${headings.length}`
+    node.setAttribute('id', id)
+    headings.push({ id, level: Number(node.tagName.slice(1)), text })
+  }
+
+  return { html: doc.body.innerHTML, headings }
 }
 
 /**
- * @param {{ html?: string, markdown?: string, plain?: boolean, imageLabel: string }} props
+ * @param {{ html: string, imageLabel?: string }} props
  */
-export function ArticleBody({ html, markdown, plain, imageLabel }) {
-  const prepared = React.useMemo(
-    () => prepareArticleHtml({ html, markdown, plain }, imageLabel),
-    [html, markdown, plain, imageLabel],
-  )
-
+export function ArticleBody({ html }) {
   // 图片占位是原生 DOM 节点，点击用事件委托处理
   const onClick = React.useCallback((event) => {
     const holder = event.target?.closest?.('.dsrl-img-holder')
@@ -110,5 +116,5 @@ export function ArticleBody({ html, markdown, plain, imageLabel }) {
   }, [])
 
   // eslint-disable-next-line react/no-danger -- 已用 DOMPurify 净化
-  return <div className="dsrl-prose" onClick={onClick} dangerouslySetInnerHTML={{ __html: prepared }} />
+  return <div className="dsrl-prose" onClick={onClick} dangerouslySetInnerHTML={{ __html: html }} />
 }

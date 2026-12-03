@@ -10,7 +10,7 @@
  */
 
 import React from 'react'
-import { ArticleBody } from './prose.jsx'
+import { ArticleBody, prepareArticle } from './prose.jsx'
 import { CSS } from './styles.js'
 import { AddDialog, ManagePanel, SettingsDialog } from './dialogs.jsx'
 import { callApi, formatTime, postAction, useT } from './lib.js'
@@ -100,16 +100,29 @@ function SummaryBlock({ summary, t }) {
 // ------------------------------------------------------------------ 详情
 
 function DetailPane({ item, t, summary, summarizing, article, busy, onSummarize, onStar, onToggleRead, onRetryArticle }) {
-  if (!item) {
-    return (
-      <div className="dsrl-center">
-        <h3>{t('selectHint')}</h3>
-      </div>
-    )
-  }
-
   const video = isVideoUrl(item.url)
   const readingMinutes = article.data?.markdownChars ? Math.max(1, Math.round(article.data.markdownChars / 500)) : 0
+
+  // 正文准备与目录：一次 memo 出 html + 标题列表（TOC 跳转靠这些 id）
+  const prepared = React.useMemo(
+    () =>
+      article.status === 'ready' && !video
+        ? prepareArticle(
+            { html: article.data?.html, markdown: article.data?.markdown, plain: article.data?.plain },
+            t('loadImage'),
+          )
+        : { html: '', headings: [] },
+    [article, video, t],
+  )
+  const [tocOpen, setTocOpen] = React.useState(false)
+  React.useEffect(() => {
+    setTocOpen(false)
+  }, [item.id])
+
+  const jumpTo = (id) => {
+    setTocOpen(false)
+    document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }
 
   return (
     <>
@@ -126,6 +139,11 @@ function DetailPane({ item, t, summary, summarizing, article, busy, onSummarize,
             </>
           ) : null}
           <div className="dsrl-detail-actions">
+            {prepared.headings.length >= 2 ? (
+              <button type="button" className="dsrl-btn" data-active={tocOpen} onClick={() => setTocOpen((open) => !open)}>
+                {t('toc')}
+              </button>
+            ) : null}
             <a className="dsrl-btn" href={item.url} target="_blank" rel="noopener noreferrer">
               {t('jump')}
             </a>
@@ -141,6 +159,22 @@ function DetailPane({ item, t, summary, summarizing, article, busy, onSummarize,
           </div>
         </div>
       </header>
+
+      {tocOpen && prepared.headings.length > 0 ? (
+        <div className="dsrl-toc" role="menu">
+          {prepared.headings.map((heading) => (
+            <button
+              key={heading.id}
+              type="button"
+              className="dsrl-toc-item"
+              data-level={heading.level}
+              onClick={() => jumpTo(heading.id)}
+            >
+              {heading.text}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       <div className="dsrl-detail-scroll">
         {summary ? (
@@ -180,13 +214,8 @@ function DetailPane({ item, t, summary, summarizing, article, busy, onSummarize,
             </div>
           </div>
         ) : article.status === 'ready' ? (
-          article.data?.html || article.data?.markdown ? (
-            <ArticleBody
-              html={article.data.html}
-              markdown={article.data.markdown}
-              plain={article.data.plain}
-              imageLabel={t('loadImage')}
-            />
+          prepared.html ? (
+            <ArticleBody html={prepared.html} />
           ) : (
             <div className="dsrl-center">
               <h3>{t('articleEmpty')}</h3>
@@ -565,21 +594,27 @@ export function Panel() {
           />
         )}
         <section className="dsrl-col dsrl-detail">
-          <DetailPane
-            item={selected}
-            t={t}
-            summary={selected ? summaries[selected.id] : null}
-            summarizing={summarizing !== '' && summarizing === selected?.id}
-            article={article}
-            busy={busy !== ''}
-            onSummarize={onSummarize}
-            onStar={onStar}
-            onToggleRead={onToggleRead}
-            onRetryArticle={(item) => {
-              articleCache.current.delete(item.id)
-              void loadArticle(item)
-            }}
-          />
+          {selected ? (
+            <DetailPane
+              item={selected}
+              t={t}
+              summary={summaries[selected.id]}
+              summarizing={summarizing !== '' && summarizing === selected.id}
+              article={article}
+              busy={busy !== ''}
+              onSummarize={onSummarize}
+              onStar={onStar}
+              onToggleRead={onToggleRead}
+              onRetryArticle={(item) => {
+                articleCache.current.delete(item.id)
+                void loadArticle(item)
+              }}
+            />
+          ) : (
+            <div className="dsrl-center">
+              <h3>{t('selectHint')}</h3>
+            </div>
+          )}
         </section>
       </>
     )

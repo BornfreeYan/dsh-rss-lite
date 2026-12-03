@@ -75,7 +75,7 @@ export const CSS = `
 .dsrl-col { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .dsrl-col + .dsrl-col { border-left: 1px solid var(--dsrl-border); }
 .dsrl-nav { background: var(--dsrl-surface); padding: 10px 8px; }
-.dsrl-detail { display: flex; flex-direction: column; }
+.dsrl-detail { display: flex; flex-direction: column; position: relative; }
 
 @media (max-width: 900px) {
   .dsrl-body { grid-template-columns: 330px minmax(0, 1fr); }
@@ -253,6 +253,29 @@ export const CSS = `
 }
 .dsrl-img-holder:hover { border-color: var(--dsrl-accent); }
 .dsrl-img-holder:active { transform: scale(0.985); }
+
+/* ---------------------------------------------------------------- 目录 */
+
+.dsrl-toc {
+  position: absolute; top: 78px; right: 20px; z-index: 20;
+  width: min(320px, 70%); max-height: 60vh; overflow-y: auto;
+  padding: 6px; display: flex; flex-direction: column; gap: 1px;
+  background: var(--dsw-alias-bg-base, #fff);
+  border: 1px solid var(--dsrl-border); border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  animation: dsrl-pop 140ms var(--dsrl-ease);
+}
+.dsrl-toc-item {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  padding: 6px 9px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--dsrl-text); font: inherit; font-size: 12.5px; line-height: 1.45;
+  transition: background 140ms var(--dsrl-ease);
+}
+.dsrl-toc-item:hover { background: var(--dsrl-surface-2); }
+.dsrl-toc-item[data-level="1"] { font-weight: 620; }
+.dsrl-toc-item[data-level="2"] { padding-left: 18px; }
+.dsrl-toc-item[data-level="3"] { padding-left: 30px; color: var(--dsrl-muted); }
+.dsrl-toc-item[data-level="4"] { padding-left: 42px; color: var(--dsrl-muted); font-size: 12px; }
 
 /* ---------------------------------------------------------------- 状态 */
 

@@ -79,6 +79,7 @@
     "hoursAgo": "{n} h ago",
     "daysAgo": "{n} d ago",
     "readingTime": "~{n} min read",
+    "toc": "Contents",
     "cancel": "Cancel",
     "save": "Save",
     "saved": "Saved.",

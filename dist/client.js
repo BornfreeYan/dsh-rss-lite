@@ -3897,9 +3897,9 @@ var FORBID_TAGS = [
   "source"
 ];
 var FORBID_ATTR = ["style", "srcset", "sizes", "onerror", "onload", "onclick"];
-function prepareArticleHtml(input, imageLabel) {
+function prepareArticle(input, imageLabel) {
   const source = input?.plain ? stripLeadingMetadataBlock(stripFrontmatter(input.markdown)) : String(input?.html ?? "");
-  if (source === "") return "";
+  if (source === "") return { html: "", headings: [] };
   let raw = source;
   if (input?.plain) {
     try {
@@ -3933,13 +3933,17 @@ function prepareArticleHtml(input, imageLabel) {
     anchor.setAttribute("target", "_blank");
     anchor.setAttribute("rel", "noopener noreferrer");
   }
-  return doc.body.innerHTML;
+  const headings = [];
+  for (const node of doc.querySelectorAll("h1, h2, h3, h4")) {
+    const text2 = (node.textContent ?? "").replace(/\s+/g, " ").trim();
+    if (text2 === "") continue;
+    const id = `dsrl-toc-${headings.length}`;
+    node.setAttribute("id", id);
+    headings.push({ id, level: Number(node.tagName.slice(1)), text: text2 });
+  }
+  return { html: doc.body.innerHTML, headings };
 }
-function ArticleBody({ html: html2, markdown, plain, imageLabel }) {
-  const prepared = import_react.default.useMemo(
-    () => prepareArticleHtml({ html: html2, markdown, plain }, imageLabel),
-    [html2, markdown, plain, imageLabel]
-  );
+function ArticleBody({ html: html2 }) {
   const onClick = import_react.default.useCallback((event) => {
     const holder = event.target?.closest?.(".dsrl-img-holder");
     if (!holder) return;
@@ -3951,7 +3955,7 @@ function ArticleBody({ html: html2, markdown, plain, imageLabel }) {
     img.alt = holder.textContent ?? "";
     holder.replaceWith(img);
   }, []);
-  return /* @__PURE__ */ import_react.default.createElement("div", { className: "dsrl-prose", onClick, dangerouslySetInnerHTML: { __html: prepared } });
+  return /* @__PURE__ */ import_react.default.createElement("div", { className: "dsrl-prose", onClick, dangerouslySetInnerHTML: { __html: html2 } });
 }
 
 // src/client/styles.js
@@ -4019,7 +4023,7 @@ var CSS = `
 .dsrl-col { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .dsrl-col + .dsrl-col { border-left: 1px solid var(--dsrl-border); }
 .dsrl-nav { background: var(--dsrl-surface); padding: 10px 8px; }
-.dsrl-detail { display: flex; flex-direction: column; }
+.dsrl-detail { display: flex; flex-direction: column; position: relative; }
 
 @media (max-width: 900px) {
   .dsrl-body { grid-template-columns: 330px minmax(0, 1fr); }
@@ -4197,6 +4201,29 @@ var CSS = `
 }
 .dsrl-img-holder:hover { border-color: var(--dsrl-accent); }
 .dsrl-img-holder:active { transform: scale(0.985); }
+
+/* ---------------------------------------------------------------- \u76EE\u5F55 */
+
+.dsrl-toc {
+  position: absolute; top: 78px; right: 20px; z-index: 20;
+  width: min(320px, 70%); max-height: 60vh; overflow-y: auto;
+  padding: 6px; display: flex; flex-direction: column; gap: 1px;
+  background: var(--dsw-alias-bg-base, #fff);
+  border: 1px solid var(--dsrl-border); border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  animation: dsrl-pop 140ms var(--dsrl-ease);
+}
+.dsrl-toc-item {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  padding: 6px 9px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--dsrl-text); font: inherit; font-size: 12.5px; line-height: 1.45;
+  transition: background 140ms var(--dsrl-ease);
+}
+.dsrl-toc-item:hover { background: var(--dsrl-surface-2); }
+.dsrl-toc-item[data-level="1"] { font-weight: 620; }
+.dsrl-toc-item[data-level="2"] { padding-left: 18px; }
+.dsrl-toc-item[data-level="3"] { padding-left: 30px; color: var(--dsrl-muted); }
+.dsrl-toc-item[data-level="4"] { padding-left: 42px; color: var(--dsrl-muted); font-size: 12px; }
 
 /* ---------------------------------------------------------------- \u72B6\u6001 */
 
@@ -4393,6 +4420,7 @@ var zh_default = {
     hoursAgo: "{n} \u5C0F\u65F6\u524D",
     daysAgo: "{n} \u5929\u524D",
     readingTime: "\u7EA6 {n} \u5206\u949F\u8BFB\u5B8C",
+    toc: "\u76EE\u5F55",
     cancel: "\u53D6\u6D88",
     save: "\u4FDD\u5B58",
     saved: "\u5DF2\u4FDD\u5B58\u3002",
@@ -4498,6 +4526,7 @@ var en_default = {
     hoursAgo: "{n} h ago",
     daysAgo: "{n} d ago",
     readingTime: "~{n} min read",
+    toc: "Contents",
     cancel: "Cancel",
     save: "Save",
     saved: "Saved.",
@@ -4817,20 +4846,34 @@ function SummaryBlock({ summary, t }) {
   return /* @__PURE__ */ import_react4.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-summary-tldr" }, data.tldr || t("summaryFailed")), points.length > 0 ? /* @__PURE__ */ import_react4.default.createElement("ul", { className: "dsrl-summary-points" }, points.map((point, index) => /* @__PURE__ */ import_react4.default.createElement("li", { key: index }, point))) : null, quotes.length > 0 ? /* @__PURE__ */ import_react4.default.createElement("ul", { className: "dsrl-quotes" }, quotes.map((quote, index) => /* @__PURE__ */ import_react4.default.createElement("li", { className: "dsrl-quote", key: index }, quote.at ? /* @__PURE__ */ import_react4.default.createElement("time", null, quote.at) : null, quote.text))) : null, tags.length > 0 ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-tags" }, tags.map((tag, index) => /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-tag", key: index }, tag))) : null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-summary-meta" }, summary.degraded === "local" ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, t("summaryLocal")) : null, summary.fromCache ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, t("summaryCached")) : null, summary.thin ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, t("summaryThin")) : null, summary.truncatedChunks > 0 ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, t("summaryTruncated"), " ", summary.chunkTotal - summary.truncatedChunks, "/", summary.chunkTotal) : null, summary.model ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, summary.model) : null), summary.warnings?.length ? /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-warn" }, summary.warnings.map((warning, index) => /* @__PURE__ */ import_react4.default.createElement("span", { key: index }, warning))) : null);
 }
 function DetailPane({ item, t, summary, summarizing, article, busy, onSummarize, onStar, onToggleRead, onRetryArticle }) {
-  if (!item) {
-    return /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("selectHint")));
-  }
   const video = isVideoUrl(item.url);
   const readingMinutes = article.data?.markdownChars ? Math.max(1, Math.round(article.data.markdownChars / 500)) : 0;
-  return /* @__PURE__ */ import_react4.default.createElement(import_react4.default.Fragment, null, /* @__PURE__ */ import_react4.default.createElement("header", { className: "dsrl-detail-head" }, /* @__PURE__ */ import_react4.default.createElement("h1", { className: "dsrl-detail-title" }, item.title), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-detail-meta" }, /* @__PURE__ */ import_react4.default.createElement("span", null, item.sourceName || t("source")), /* @__PURE__ */ import_react4.default.createElement("span", null, "\xB7"), /* @__PURE__ */ import_react4.default.createElement("span", null, formatTime(item.publishedAt, t)), readingMinutes > 0 ? /* @__PURE__ */ import_react4.default.createElement(import_react4.default.Fragment, null, /* @__PURE__ */ import_react4.default.createElement("span", null, "\xB7"), /* @__PURE__ */ import_react4.default.createElement("span", null, t("readingTime").replace("{n}", String(readingMinutes)))) : null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-detail-actions" }, /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summarize")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onStar(item) }, item.starred ? t("unstar") : t("star")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", disabled: busy, onClick: () => onToggleRead(item) }, item.read ? t("markUnread") : t("markRead"))))), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-detail-scroll" }, summary ? /* @__PURE__ */ import_react4.default.createElement(SummaryBlock, { summary, t }) : /* @__PURE__ */ import_react4.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-summary-empty" }, /* @__PURE__ */ import_react4.default.createElement("span", null, t("noSummary")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summaryCta")))), video ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("videoTitle")), /* @__PURE__ */ import_react4.default.createElement("p", null, t("videoHint")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn dsrl-btn-primary", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump"))) : article.status === "loading" ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-skeleton" }, t("articleLoading")) : article.status === "error" ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("articleFailed")), /* @__PURE__ */ import_react4.default.createElement("p", null, article.error), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => onRetryArticle(item) }, t("retryArticle")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal")))) : article.status === "ready" ? article.data?.html || article.data?.markdown ? /* @__PURE__ */ import_react4.default.createElement(
-    ArticleBody,
+  const prepared = import_react4.default.useMemo(
+    () => article.status === "ready" && !video ? prepareArticle(
+      { html: article.data?.html, markdown: article.data?.markdown, plain: article.data?.plain },
+      t("loadImage")
+    ) : { html: "", headings: [] },
+    [article, video, t]
+  );
+  const [tocOpen, setTocOpen] = import_react4.default.useState(false);
+  import_react4.default.useEffect(() => {
+    setTocOpen(false);
+  }, [item.id]);
+  const jumpTo = (id) => {
+    setTocOpen(false);
+    document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
+  return /* @__PURE__ */ import_react4.default.createElement(import_react4.default.Fragment, null, /* @__PURE__ */ import_react4.default.createElement("header", { className: "dsrl-detail-head" }, /* @__PURE__ */ import_react4.default.createElement("h1", { className: "dsrl-detail-title" }, item.title), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-detail-meta" }, /* @__PURE__ */ import_react4.default.createElement("span", null, item.sourceName || t("source")), /* @__PURE__ */ import_react4.default.createElement("span", null, "\xB7"), /* @__PURE__ */ import_react4.default.createElement("span", null, formatTime(item.publishedAt, t)), readingMinutes > 0 ? /* @__PURE__ */ import_react4.default.createElement(import_react4.default.Fragment, null, /* @__PURE__ */ import_react4.default.createElement("span", null, "\xB7"), /* @__PURE__ */ import_react4.default.createElement("span", null, t("readingTime").replace("{n}", String(readingMinutes)))) : null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-detail-actions" }, prepared.headings.length >= 2 ? /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", "data-active": tocOpen, onClick: () => setTocOpen((open) => !open) }, t("toc")) : null, /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summarize")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onStar(item) }, item.starred ? t("unstar") : t("star")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", disabled: busy, onClick: () => onToggleRead(item) }, item.read ? t("markUnread") : t("markRead"))))), tocOpen && prepared.headings.length > 0 ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-toc", role: "menu" }, prepared.headings.map((heading) => /* @__PURE__ */ import_react4.default.createElement(
+    "button",
     {
-      html: article.data.html,
-      markdown: article.data.markdown,
-      plain: article.data.plain,
-      imageLabel: t("loadImage")
-    }
-  ) : /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("articleEmpty")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null));
+      key: heading.id,
+      type: "button",
+      className: "dsrl-toc-item",
+      "data-level": heading.level,
+      onClick: () => jumpTo(heading.id)
+    },
+    heading.text
+  ))) : null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-detail-scroll" }, summary ? /* @__PURE__ */ import_react4.default.createElement(SummaryBlock, { summary, t }) : /* @__PURE__ */ import_react4.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-summary-empty" }, /* @__PURE__ */ import_react4.default.createElement("span", null, t("noSummary")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summaryCta")))), video ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("videoTitle")), /* @__PURE__ */ import_react4.default.createElement("p", null, t("videoHint")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn dsrl-btn-primary", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump"))) : article.status === "loading" ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-skeleton" }, t("articleLoading")) : article.status === "error" ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("articleFailed")), /* @__PURE__ */ import_react4.default.createElement("p", null, article.error), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => onRetryArticle(item) }, t("retryArticle")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal")))) : article.status === "ready" ? prepared.html ? /* @__PURE__ */ import_react4.default.createElement(ArticleBody, { html: prepared.html }) : /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("articleEmpty")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null));
 }
 function NavPane({ sources, items, total, unread, view, sourceId, t, onView, onSource }) {
   const groups = groupByCategory(sources, t("uncategorized"));
@@ -5100,13 +5143,13 @@ function Panel() {
       onSelect: openItem,
       showSource: sourceId === "" && sources.length > 1
     }
-  ), /* @__PURE__ */ import_react4.default.createElement("section", { className: "dsrl-col dsrl-detail" }, /* @__PURE__ */ import_react4.default.createElement(
+  ), /* @__PURE__ */ import_react4.default.createElement("section", { className: "dsrl-col dsrl-detail" }, selected ? /* @__PURE__ */ import_react4.default.createElement(
     DetailPane,
     {
       item: selected,
       t,
-      summary: selected ? summaries[selected.id] : null,
-      summarizing: summarizing !== "" && summarizing === selected?.id,
+      summary: summaries[selected.id],
+      summarizing: summarizing !== "" && summarizing === selected.id,
       article,
       busy: busy !== "",
       onSummarize,
@@ -5117,7 +5160,7 @@ function Panel() {
         void loadArticle(item);
       }
     }
-  )));
+  ) : /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("selectHint")))));
   return /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-root" }, /* @__PURE__ */ import_react4.default.createElement("style", null, CSS), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-toolbar" }, /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-title" }, t("title")), unread > 0 ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-badge" }, unread) : null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-spacer" }), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy !== "", onClick: () => void run("refresh", { action: "refresh", sourceId: sourceId || void 0 }) }, busy === "refresh" ? t("refreshing") : t("refresh")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy !== "" || unread === 0, onClick: () => void run("readAll", { action: "markRead", all: true }) }, t("markAllRead")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => setAddOpen(true) }, t("add")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", "data-active": manageOpen, onClick: () => setManageOpen((open) => !open) }, manageOpen ? t("done") : t("manage")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => setSettingsOpen(true), title: t("settings") }, "\u2699")), notice ? /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-note", "data-kind": notice.kind }, notice.text) : null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-body", "data-detail": selectedId !== "", "data-manage": manageOpen }, body), addOpen ? /* @__PURE__ */ import_react4.default.createElement(AddDialog, { t, busy: busy !== "", onClose: () => setAddOpen(false), onSubmit: onAdd }) : null, settingsOpen ? /* @__PURE__ */ import_react4.default.createElement(
     SettingsDialog,
     {

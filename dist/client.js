@@ -187,23 +187,35 @@ var CSS = `
 .dsh-rss-lite-btn {
   font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap;
   padding: 5px 11px; border-radius: 7px;
-  border: 1px solid var(--dsw-alias-border-l2, #e2e8f0);
-  background: var(--dsw-alias-bg-layer-1, #f8fafc);
-  color: var(--dsw-alias-label-secondary, #526075);
-  transition: background .12s ease, border-color .12s ease;
+  border: 1px solid var(--dsw-alias-border-l2, #cbd5e1);
+  /* \u80CC\u666F\u900F\u660E + \u7528\u4E3B\u6587\u5B57\u8272\uFF1A\u8FD9\u6837\u5728\u4EAE\u8272/\u6697\u8272\u4E0B\u90FD\u4E0E\u9875\u9762\u6B63\u6587\u540C\u8272\uFF0C\u6C38\u4E0D\u51FA\u73B0\u300C\u767D\u5E95\u767D\u5B57\u300D\u3002
+     \u4E4B\u524D\u7528 bg-layer-1 + label-secondary \u7EC4\u5408\uFF0C\u6697\u8272\u4E0B both \u89E3\u6790\u9519\u5C31\u770B\u4E0D\u89C1\u4E86\u3002 */
+  background: transparent;
+  color: var(--dsw-alias-label-primary, #1e293b);
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+  transition: background .12s ease, border-color .12s ease, opacity .12s ease;
 }
 .dsh-rss-lite-btn:hover:not(:disabled) {
-  background: var(--dsw-alias-interactive-bg-hover, rgba(15,23,42,.045));
-  border-color: var(--dsw-alias-border-l3, #cbd5e1);
+  background: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, .14));
+  border-color: var(--dsw-alias-border-l3, #94a3b8);
 }
-.dsh-rss-lite-btn:disabled { opacity: .5; cursor: default; }
+.dsh-rss-lite-btn:disabled { opacity: .45; cursor: default; }
+/* \u4E3B\u6309\u94AE\uFF1A\u56FA\u5B9A\u7684\u54C1\u724C\u84DD + \u767D\u5B57\u3002**\u4E0D**\u5F15\u7528 *-fill / *-ink \u2014\u2014 \u90A3\u4E24\u4E2A token \u7684\u8BED\u4E49\u5728
+   \u6697\u8272\u4E3B\u9898\u4E0B\u4E0E\u6211\u4EEC\u7684\u5047\u8BBE\u4E0D\u4E00\u81F4\uFF0C\u4F1A\u628A\u5B57\u548C\u5E95\u90FD\u53D8\u6210\u767D\u8272\u3002 */
 .dsh-rss-lite-btn-primary {
-  background: var(--dsw-alias-button-primary-fill, #3b6fe0);
-  border-color: transparent;
-  color: var(--dsw-alias-button-primary-ink, #fff);
+  background: #3b6fe0;
+  border-color: #3b6fe0;
+  color: #fff;
 }
-.dsh-rss-lite-btn-primary:hover:not(:disabled) { background: var(--dsw-alias-button-primary-hover, #2f5fc8); }
-.dsh-rss-lite-btn-ghost { background: transparent; border-color: transparent; }
+.dsh-rss-lite-btn-primary:hover:not(:disabled) { background: #2f5fc8; border-color: #2f5fc8; }
+.dsh-rss-lite-btn-ghost {
+  border-color: transparent;
+  color: var(--dsw-alias-label-primary, #1e293b);
+  opacity: .72;
+}
+.dsh-rss-lite-btn-ghost:hover:not(:disabled) { opacity: 1; border-color: transparent; }
 .dsh-rss-lite-notice {
   padding: 7px 18px; font-size: 12.5px;
   color: var(--dsw-alias-label-secondary, #526075);
@@ -264,14 +276,18 @@ var CSS = `
 .dsh-rss-lite-sources { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 18px; border-bottom: 1px solid var(--dsw-alias-border-l2, #eef2f7); }
 .dsh-rss-lite-chip {
   font-size: 12px; padding: 2px 9px; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--dsw-alias-border-l2, #e2e8f0);
-  background: transparent; color: var(--dsw-alias-label-secondary, #526075);
+  border: 1px solid var(--dsw-alias-border-l2, #cbd5e1);
+  background: transparent;
+  color: var(--dsw-alias-label-primary, #1e293b);
+  opacity: .78;
 }
 .dsh-rss-lite-chip[data-active="true"] {
-  background: var(--dsw-alias-interactive-bg-active, rgba(65,118,230,.11));
-  border-color: transparent; color: var(--dsw-alias-state-business-primary, #3b6fe0);
+  opacity: 1;
+  background: var(--dsw-alias-interactive-bg-active, rgba(65,118,230,.14));
+  border-color: transparent;
+  color: var(--dsw-alias-state-business-primary, #3b6fe0);
 }
-.dsh-rss-lite-chip[data-error="true"] { color: var(--dsw-alias-state-error-primary, #c6392f); }
+.dsh-rss-lite-chip[data-error="true"] { color: var(--dsw-alias-state-error-primary, #d4574b); opacity: 1; }
 `;
 function Styles() {
   return /* @__PURE__ */ import_react.default.createElement("style", null, CSS);
@@ -295,14 +311,23 @@ function Row({ item, t, onOpen, onToggleRead, onStar, busy }) {
         className: "dsh-rss-lite-itemtitle",
         href: item.url,
         title: item.title,
-        onClick: (event) => {
-          event.preventDefault();
-          onOpen(item);
-        }
+        target: "_blank",
+        rel: "noopener noreferrer",
+        onClick: () => onOpen(item)
       },
       item.title
     ), /* @__PURE__ */ import_react.default.createElement("p", { className: "dsh-rss-lite-excerpt" }, item.excerpt || t("noExcerpt"), item.excerptCut ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut", title: t("fromFeed") }, t("truncated")) : null)),
-    /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-actions" }, /* @__PURE__ */ import_react.default.createElement("button", { type: "button", className: "dsh-rss-lite-btn dsh-rss-lite-btn-primary", onClick: () => onOpen(item) }, t("jump")), /* @__PURE__ */ import_react.default.createElement(
+    /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-actions" }, /* @__PURE__ */ import_react.default.createElement(
+      "a",
+      {
+        className: "dsh-rss-lite-btn dsh-rss-lite-btn-primary",
+        href: item.url,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        onClick: () => onOpen(item)
+      },
+      t("jump")
+    ), /* @__PURE__ */ import_react.default.createElement(
       "button",
       {
         type: "button",
@@ -392,11 +417,6 @@ function Panel() {
   );
   const onOpen = import_react.default.useCallback(
     (item) => {
-      const opened = window.open(item.url, "_blank", "noopener,noreferrer");
-      if (!opened && aliveRef.current) {
-        setNotice(`\u6D4F\u89C8\u5668\u62E6\u622A\u4E86\u65B0\u7A97\u53E3\uFF0C\u8BF7\u624B\u52A8\u6253\u5F00\uFF1A${item.url}`);
-        return;
-      }
       if (!item.read) void run("", { action: "markRead", ids: [item.id], read: true });
     },
     [run]

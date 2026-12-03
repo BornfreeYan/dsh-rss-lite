@@ -107,23 +107,35 @@ const CSS = `
 .dsh-rss-lite-btn {
   font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap;
   padding: 5px 11px; border-radius: 7px;
-  border: 1px solid var(--dsw-alias-border-l2, #e2e8f0);
-  background: var(--dsw-alias-bg-layer-1, #f8fafc);
-  color: var(--dsw-alias-label-secondary, #526075);
-  transition: background .12s ease, border-color .12s ease;
+  border: 1px solid var(--dsw-alias-border-l2, #cbd5e1);
+  /* 背景透明 + 用主文字色：这样在亮色/暗色下都与页面正文同色，永不出现「白底白字」。
+     之前用 bg-layer-1 + label-secondary 组合，暗色下 both 解析错就看不见了。 */
+  background: transparent;
+  color: var(--dsw-alias-label-primary, #1e293b);
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+  transition: background .12s ease, border-color .12s ease, opacity .12s ease;
 }
 .dsh-rss-lite-btn:hover:not(:disabled) {
-  background: var(--dsw-alias-interactive-bg-hover, rgba(15,23,42,.045));
-  border-color: var(--dsw-alias-border-l3, #cbd5e1);
+  background: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, .14));
+  border-color: var(--dsw-alias-border-l3, #94a3b8);
 }
-.dsh-rss-lite-btn:disabled { opacity: .5; cursor: default; }
+.dsh-rss-lite-btn:disabled { opacity: .45; cursor: default; }
+/* 主按钮：固定的品牌蓝 + 白字。**不**引用 *-fill / *-ink —— 那两个 token 的语义在
+   暗色主题下与我们的假设不一致，会把字和底都变成白色。 */
 .dsh-rss-lite-btn-primary {
-  background: var(--dsw-alias-button-primary-fill, #3b6fe0);
-  border-color: transparent;
-  color: var(--dsw-alias-button-primary-ink, #fff);
+  background: #3b6fe0;
+  border-color: #3b6fe0;
+  color: #fff;
 }
-.dsh-rss-lite-btn-primary:hover:not(:disabled) { background: var(--dsw-alias-button-primary-hover, #2f5fc8); }
-.dsh-rss-lite-btn-ghost { background: transparent; border-color: transparent; }
+.dsh-rss-lite-btn-primary:hover:not(:disabled) { background: #2f5fc8; border-color: #2f5fc8; }
+.dsh-rss-lite-btn-ghost {
+  border-color: transparent;
+  color: var(--dsw-alias-label-primary, #1e293b);
+  opacity: .72;
+}
+.dsh-rss-lite-btn-ghost:hover:not(:disabled) { opacity: 1; border-color: transparent; }
 .dsh-rss-lite-notice {
   padding: 7px 18px; font-size: 12.5px;
   color: var(--dsw-alias-label-secondary, #526075);
@@ -184,14 +196,18 @@ const CSS = `
 .dsh-rss-lite-sources { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 18px; border-bottom: 1px solid var(--dsw-alias-border-l2, #eef2f7); }
 .dsh-rss-lite-chip {
   font-size: 12px; padding: 2px 9px; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--dsw-alias-border-l2, #e2e8f0);
-  background: transparent; color: var(--dsw-alias-label-secondary, #526075);
+  border: 1px solid var(--dsw-alias-border-l2, #cbd5e1);
+  background: transparent;
+  color: var(--dsw-alias-label-primary, #1e293b);
+  opacity: .78;
 }
 .dsh-rss-lite-chip[data-active="true"] {
-  background: var(--dsw-alias-interactive-bg-active, rgba(65,118,230,.11));
-  border-color: transparent; color: var(--dsw-alias-state-business-primary, #3b6fe0);
+  opacity: 1;
+  background: var(--dsw-alias-interactive-bg-active, rgba(65,118,230,.14));
+  border-color: transparent;
+  color: var(--dsw-alias-state-business-primary, #3b6fe0);
 }
-.dsh-rss-lite-chip[data-error="true"] { color: var(--dsw-alias-state-error-primary, #c6392f); }
+.dsh-rss-lite-chip[data-error="true"] { color: var(--dsw-alias-state-error-primary, #d4574b); opacity: 1; }
 `
 
 function Styles() {
@@ -230,10 +246,9 @@ function Row({ item, t, onOpen, onToggleRead, onStar, busy }) {
           className="dsh-rss-lite-itemtitle"
           href={item.url}
           title={item.title}
-          onClick={(event) => {
-            event.preventDefault()
-            onOpen(item)
-          }}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => onOpen(item)}
         >
           {item.title}
         </a>
@@ -243,9 +258,15 @@ function Row({ item, t, onOpen, onToggleRead, onStar, busy }) {
         </p>
       </div>
       <div className="dsh-rss-lite-actions">
-        <button type="button" className="dsh-rss-lite-btn dsh-rss-lite-btn-primary" onClick={() => onOpen(item)}>
+        <a
+          className="dsh-rss-lite-btn dsh-rss-lite-btn-primary"
+          href={item.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => onOpen(item)}
+        >
           {t('jump')}
-        </button>
+        </a>
         <button
           type="button"
           className="dsh-rss-lite-btn dsh-rss-lite-btn-ghost"
@@ -342,13 +363,16 @@ function Panel() {
     [],
   )
 
+  /**
+   * 跳转交给原生 <a target="_blank" rel="noopener noreferrer">，不调 window.open。
+   *
+   * 原因（实测 bug）：带 `noopener` 特性时 window.open 按规范返回 null，
+   * 用它判断「是否被拦截」必然误报——新窗口明明开出来了，面板却提示
+   * 「浏览器拦截了新窗口，请手动打开」。原生锚点还免费拿到中键点击与右键复制链接。
+   * 这里只负责标记已读。
+   */
   const onOpen = React.useCallback(
     (item) => {
-      const opened = window.open(item.url, '_blank', 'noopener,noreferrer')
-      if (!opened && aliveRef.current) {
-        setNotice(`浏览器拦截了新窗口，请手动打开：${item.url}`)
-        return
-      }
       if (!item.read) void run('', { action: 'markRead', ids: [item.id], read: true })
     },
     [run],

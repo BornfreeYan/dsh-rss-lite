@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+
+# 本地运行时数据（不应进仓库）
+*.db
+*.db-wal
+*.db-shm

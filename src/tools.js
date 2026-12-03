@@ -328,5 +328,57 @@ export function buildTools({ store, service, runtime, config }) {
     },
   })
 
+  tools.push({
+    name: 'rsslite_summarize',
+    description:
+      '对单条内容**按需**生成摘要：文章走正文抽取（L1），视频走字幕（L2，零付费 API）。用 DSH 当前模型，不需要 API Key。结果是结构化的 tldr + 要点 + 金句 + 标签，并按条目缓存；同一内容第二次调用不再花模型钱。',
+    parameters: {
+      type: 'object',
+      properties: {
+        itemId: { type: 'string', description: '条目 id（rsslite_fetch 返回）。与 url 二选一。' },
+        url: { type: 'string', description: '内容地址，可以不订阅直接总结。' },
+        level: { type: 'string', description: 'auto（默认）/ L1（正文）/ L2（字幕）。' },
+        force: { type: 'boolean', description: '忽略缓存重新生成，默认 false。' },
+      },
+      additionalProperties: false,
+    },
+    output: {
+      schema: TEXT_OUTPUT,
+      render: (_args, value) => {
+        if (value.error) return textBlock(`摘要失败：${value.error.code} — ${value.error.message}\n${value.error.hint ?? ''}`)
+        const lines = [value.summary.tldr]
+        if (value.summary.points.length > 0) lines.push('', ...value.summary.points.map((point) => `· ${point}`))
+        if (value.summary.quotes.length > 0) {
+          lines.push('', ...value.summary.quotes.map((quote) => `> ${quote.text}${quote.at ? `  — ${quote.at}` : ''}`))
+        }
+        if (value.summary.tags.length > 0) lines.push('', `标签：${value.summary.tags.join('、')}`)
+        const footer = [
+          value.fromCache ? '（命中缓存，未调用模型）' : '',
+          value.degraded === 'local' ? '（模型不可用，这是本地抽取式摘要）' : '',
+          value.truncatedChunks > 0 ? `（内容过长，只处理了前 ${value.truncatedChunks ? '若干' : ''} 段）` : '',
+        ].filter(Boolean).join(' ')
+        if (footer) lines.push('', footer)
+        if (value.warnings?.length) lines.push(`注意：${value.warnings.join('；')}`)
+        return textBlock(lines.join('\n'))
+      },
+    },
+    timeoutMs: 180000,
+    async execute(args, exec) {
+      try {
+        const result = await service.summarize({
+          itemId: typeof args.itemId === 'string' ? args.itemId.trim() : '',
+          url: typeof args.url === 'string' ? args.url.trim() : '',
+          level: typeof args.level === 'string' ? args.level.trim() : 'auto',
+          force: args.force === true,
+          modelSelection: exec?.modelSelection,
+          signal: exec?.signal,
+        })
+        return { ok: true, error: null, ...result }
+      } catch (error) {
+        return { ok: false, summary: { tldr: '', points: [], quotes: [], tags: [] }, error: describeError(error), fromCache: false, degraded: '', warnings: [] }
+      }
+    },
+  })
+
   return tools
 }

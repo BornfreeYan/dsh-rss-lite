@@ -187,6 +187,23 @@ const CSS = `
 .dsh-rss-lite-actions { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; align-items: stretch; }
 .dsh-rss-lite-empty { padding: 48px 24px; text-align: center; color: var(--dsw-alias-label-secondary, #526075); }
 .dsh-rss-lite-empty h3 { margin: 0 0 8px; font-size: 15px; color: var(--dsw-alias-label-primary, #1e293b); }
+/* 摘要块：左侧一条强调线，与「来自订阅的 L0 摘要」视觉上区分开 */
+.dsh-rss-lite-summary {
+  margin: 8px 0 0; padding: 8px 10px;
+  border-left: 2px solid var(--dsw-alias-state-business-primary, #3b6fe0);
+  background: var(--dsw-alias-bg-layer-1, #f8fafc);
+  border-radius: 0 6px 6px 0;
+}
+.dsh-rss-lite-summary-tldr {
+  margin: 0 0 6px; font-size: 13px; font-weight: 600;
+  color: var(--dsw-alias-label-primary, #1e293b);
+}
+.dsh-rss-lite-summary-points {
+  margin: 0; padding-left: 18px; font-size: 12.5px;
+  color: var(--dsw-alias-label-secondary, #526075);
+}
+.dsh-rss-lite-summary-points li { margin: 2px 0; }
+.dsh-rss-lite-summary-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 .dsh-rss-lite-form {
   display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 18px;
   border-bottom: 1px solid var(--dsw-alias-border-l2, #e2e8f0);
@@ -234,7 +251,7 @@ function RssIcon({ size = 18 }) {
 
 // ---------------------------------------------------------------- 行
 
-function Row({ item, t, onOpen, onToggleRead, onStar, busy }) {
+function Row({ item, t, onOpen, onToggleRead, onStar, onSummarize, summary, summarizing, busy }) {
   return (
     <li
       className="dsh-rss-lite-row"
@@ -262,6 +279,24 @@ function Row({ item, t, onOpen, onToggleRead, onStar, busy }) {
           {item.excerpt || t('noExcerpt')}
           {item.excerptCut ? <span className="dsh-rss-lite-cut" title={t('fromFeed')}>{t('truncated')}</span> : null}
         </p>
+        {summary ? (
+          <div className="dsh-rss-lite-summary">
+            <p className="dsh-rss-lite-summary-tldr">{summary.summary?.tldr || t('summaryFailed')}</p>
+            {summary.summary?.points?.length ? (
+              <ul className="dsh-rss-lite-summary-points">
+                {summary.summary.points.map((point, index) => (
+                  <li key={index}>{point}</li>
+                ))}
+              </ul>
+            ) : null}
+            <div className="dsh-rss-lite-summary-meta">
+              {summary.degraded === 'local' ? <span className="dsh-rss-lite-cut">{t('summaryLocal')}</span> : null}
+              {summary.fromCache ? <span className="dsh-rss-lite-cut">{t('summaryCached')}</span> : null}
+              {summary.truncatedChunks > 0 ? <span className="dsh-rss-lite-cut">{t('summaryTruncated')}</span> : null}
+              {summary.model ? <span className="dsh-rss-lite-cut">{summary.model}</span> : null}
+            </div>
+          </div>
+        ) : null}
       </div>
       <div className="dsh-rss-lite-actions">
         <a
@@ -273,6 +308,14 @@ function Row({ item, t, onOpen, onToggleRead, onStar, busy }) {
         >
           {t('jump')}
         </a>
+        <button
+          type="button"
+          className="dsh-rss-lite-btn dsh-rss-lite-btn-ghost"
+          disabled={busy || summarizing}
+          onClick={() => onSummarize(item)}
+        >
+          {summarizing ? t('summarizing') : summary ? t('summarize') : t('summarize')}
+        </button>
         <button
           type="button"
           className="dsh-rss-lite-btn dsh-rss-lite-btn-ghost"
@@ -380,6 +423,8 @@ function Panel() {
   const [managing, setManaging] = React.useState(false)
   const [pendingDelete, setPendingDelete] = React.useState('')
   const [draft, setDraft] = React.useState({ url: '', name: '' })
+  const [summaries, setSummaries] = React.useState({})
+  const [summarizing, setSummarizing] = React.useState('')
   const aliveRef = React.useRef(true)
 
   React.useEffect(() => {
@@ -467,6 +512,19 @@ function Panel() {
 
   const onToggleSource = (source) => {
     void run('toggle', { action: 'toggle', id: source.id, enabled: !source.enabled })
+  }
+
+  /**
+   * 按需摘要：点一次才跑，且同一个条目第二次命中缓存（服务端保证）。
+   * 这里不做乐观更新——模型调用要几秒，先按真实结果渲染。
+   */
+  const onSummarize = (item) => {
+    setSummarizing(item.id)
+    void run('summary', { action: 'summarize', itemId: item.id }, (result) => {
+      if (result.result) setSummaries((current) => ({ ...current, [item.id]: result.result }))
+    }).finally(() => {
+      if (aliveRef.current) setSummarizing('')
+    })
   }
 
   const onRemoveSource = (source) => {
@@ -648,6 +706,9 @@ function Panel() {
               onOpen={onOpen}
               onToggleRead={onToggleRead}
               onStar={onStar}
+              onSummarize={onSummarize}
+              summary={summaries[item.id]}
+              summarizing={summarizing === item.id}
             />
           ))}
         </ul>

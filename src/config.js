@@ -54,6 +54,56 @@ function optionalInt(parent, key, fallback, { min, max, hint }) {
   return value
 }
 
+const SUMMARY_LANGUAGES = ['zh', 'source', 'both']
+
+/** 摘要相关配置。用户可调的「摘要风格」入口就是这里的 instructions + language。 */
+function resolveSummarizeConfig(block) {
+  const provider = optionalString(block, 'provider')
+  const model = optionalString(block, 'model')
+  if ((provider === '') !== (model === '')) {
+    throw new Error('summarize.provider 与 summarize.model 必须同时给或同时留空（留空 = 继承 DSH 当前模型）。')
+  }
+
+  const language = optionalString(block, 'language', 'zh') || 'zh'
+  if (!SUMMARY_LANGUAGES.includes(language)) {
+    throw new Error(`summarize.language 必须是 ${SUMMARY_LANGUAGES.join(' / ')} 之一（当前「${language}」）。`)
+  }
+
+  const rawTemperature = block.temperature
+  let temperature = 0.2
+  if (rawTemperature !== undefined && rawTemperature !== null) {
+    if (typeof rawTemperature !== 'number' || !Number.isFinite(rawTemperature) || rawTemperature < 0 || rawTemperature > 1) {
+      throw new Error('summarize.temperature 必须是 0 到 1 之间的数字，例如 0.2。')
+    }
+    temperature = rawTemperature
+  }
+
+  const rawLangs = block.videoLangs
+  let videoLangs = ['zh', 'en']
+  if (rawLangs !== undefined && rawLangs !== null) {
+    if (!Array.isArray(rawLangs) || rawLangs.some((lang) => typeof lang !== 'string' || lang === '')) {
+      throw new Error('summarize.videoLangs 必须是语言代码数组，例如 ["zh", "en"]。')
+    }
+    videoLangs = rawLangs
+  }
+
+  return {
+    enabled: optionalBoolean(block, 'enabled', true),
+    provider,
+    model,
+    language,
+    // 用户自主任意控制摘要方式的唯一入口（PRD D-10）：会被拼进系统提示的最后
+    instructions: optionalString(block, 'instructions').slice(0, 2000),
+    chunkChars: optionalInt(block, 'chunkChars', 2000, { min: 400, max: 8000, hint: '字符数，例如 2000' }),
+    chunkOverlap: optionalInt(block, 'chunkOverlap', 200, { min: 0, max: 2000, hint: '字符数，例如 200' }),
+    maxChunks: optionalInt(block, 'maxChunks', 12, { min: 1, max: 40, hint: '块数，例如 12' }),
+    maxTokens: optionalInt(block, 'maxTokens', 1200, { min: 200, max: 8000, hint: 'tokens，例如 1200' }),
+    temperature,
+    cache: optionalBoolean(block, 'cache', true),
+    videoLangs,
+  }
+}
+
 /**
  * @param {unknown} raw
  * @returns {{
@@ -68,6 +118,7 @@ export function resolveConfig(raw) {
   const storage = section(root, 'storage')
   const items = section(root, 'items')
   const schedule = section(root, 'schedule')
+  const summarize = section(root, 'summarize')
 
   const mode = optionalString(network, 'mode', 'system') || 'system'
   if (!NETWORK_MODES.includes(mode)) {
@@ -123,5 +174,6 @@ export function resolveConfig(raw) {
         hint: '分钟，例如 30',
       }),
     },
+    summarize: resolveSummarizeConfig(summarize),
   }
 }

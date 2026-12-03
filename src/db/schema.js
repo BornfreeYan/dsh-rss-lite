@@ -111,6 +111,25 @@ export const MIGRATIONS = [
       'ALTER TABLE sources ADD COLUMN failures INTEGER NOT NULL DEFAULT 0',
     ],
   },
+  {
+    to: 5,
+    statements: [
+      // 摘要缓存（PRD FR-4）：同一内容第二次点「总结」不该再花钱调模型。
+      // payload 存整份 JSON，字段结构随提示词演进，不拆列。
+      `CREATE TABLE IF NOT EXISTS summaries (
+        item_id      TEXT PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE,
+        url          TEXT NOT NULL,
+        content_hash TEXT NOT NULL,
+        level        TEXT NOT NULL CHECK (level IN ('L1','L2')),
+        payload      TEXT NOT NULL,
+        model        TEXT,
+        degraded     TEXT,
+        warnings     TEXT,
+        generated_at TEXT NOT NULL
+      )`,
+      'CREATE INDEX IF NOT EXISTS idx_summaries_url ON summaries(url)',
+    ],
+  },
 ]
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].to

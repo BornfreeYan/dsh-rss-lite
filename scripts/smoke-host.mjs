@@ -4,7 +4,7 @@
  * 目的是在 `install_bundle` 之前把装配错误（拼写、注入、返回值形状）挡掉，
  * 免得在 profile 里反复装卸。
  *
- *   node scripts/smoke-host.mjs            # 只跑 rsslite_health（不发网络）
+ *   node scripts/smoke-host.mjs            # 不发网络：工具形状 + OPML 往返 + 自检
  *   node scripts/smoke-host.mjs --net      # 额外跑 check + add + fetch（真网络）
  */
 
@@ -26,6 +26,7 @@ const ctx = {
     info: (message) => logs.push(`info: ${message}`),
     warn: (message) => logs.push(`warn: ${message}`),
   },
+  get: () => undefined,
   effect(factory, label) {
     const dispose = factory()
     effects.push({ label, dispose })
@@ -52,7 +53,7 @@ apply(ctx, {
 
 const names = Object.keys(tools)
 console.log(`已注册工具（${names.length}）：${names.join(', ')}`)
-if (names.length !== 8) throw new Error(`期望 8 个工具，实际 ${names.length}`)
+if (names.length !== 9) throw new Error(`期望 9 个工具，实际 ${names.length}`)
 for (const toolName of names) {
   if (!toolName.startsWith('rsslite_')) throw new Error(`工具名必须带 rsslite_ 前缀：${toolName}`)
 }
@@ -66,7 +67,7 @@ for (const tool of Object.values(tools)) {
 
 async function run(toolName, args) {
   const tool = tools[toolName]
-  const value = await tool.execute(args ?? {}, { signal: AbortSignal.timeout(120000) })
+  const value = await tool.execute(args ?? {}, { signal: AbortSignal.timeout(180000) })
   const blocks = tool.output.render(args ?? {}, value)
   console.log(`\n[${toolName}] ${blocks.map((block) => block.text).join('\n')}`)
   return value
@@ -94,12 +95,16 @@ if (exported.count !== 2) throw new Error(`导出应含 2 条，实际 ${exporte
 
 if (withNet) {
   await run('rsslite_check', { url: 'https://blog.cloudflare.com/rss/' })
-  await run('rsslite_add', { url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCBJycsmduvYEL83R_U4JriQ', name: 'MKBHD' })
+  await run('rsslite_add', { url: 'https://www.youtube.com/@mkbhd', name: 'MKBHD' })
   const fetched = await run('rsslite_fetch', { name: 'MKBHD', limit: 3 })
   if (!Array.isArray(fetched.items) || fetched.items.some((item) => !item.url)) {
     throw new Error('rsslite_fetch 必须返回带 url 的条目')
   }
-  await run('rsslite_health')
+  // 没接 LLM 时摘要必须降级为本地摘要，而不是抛错
+  const summary = await run('rsslite_summarize', { url: 'https://blog.cloudflare.com/pq-is-still-safe/' })
+  if (summary.ok !== true || summary.degraded !== 'local') {
+    throw new Error(`无 LLM 时应降级为本地摘要，实际 degraded=${JSON.stringify(summary.degraded)}`)
+  }
   await run('rsslite_remove', { name: 'MKBHD' })
 }
 

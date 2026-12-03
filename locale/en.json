@@ -40,6 +40,12 @@
     "neverFetched": "Never fetched",
     "disabled": "Disabled",
     "lastFailed": "Last attempt failed",
-    "noSources": "No subscriptions yet."
+    "noSources": "No subscriptions yet.",
+    "summarize": "Summarize",
+    "summarizing": "Summarizing…",
+    "summaryFailed": "Summarize failed",
+    "summaryCached": "cached",
+    "summaryLocal": "local summary",
+    "summaryTruncated": "Long content: only the first chunks were processed"
   }
 }

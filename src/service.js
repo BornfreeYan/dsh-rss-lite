@@ -10,6 +10,19 @@
 
 import { parseFeed } from './collect/parse.js'
 import { BROWSER_UA, resolveYouTube } from './collect/youtube.js'
+import { chunkText, chunkTranscript } from './digest/chunk.js'
+import { extractArticle } from './digest/extract.js'
+import { completeText, extractJson } from './digest/llm.js'
+import {
+  buildChunkPrompt,
+  buildMergePrompt,
+  buildSystemPrompt,
+  contentHash,
+  extractiveFallback,
+  validateSummary,
+} from './digest/summarize.js'
+import { fetchTranscript, videoIdFromUrl } from './digest/transcript.js'
+import { postJson } from './net/fetch.js'
 import {
   fxProfileUrl,
   parseFxProfile,
@@ -40,12 +53,13 @@ async function mapLimit(items, limit, worker) {
 
 export class RssService {
   /**
-   * @param {{ store: import('./db/store.js').Store, runtime: import('./net/dispatcher.js').NetworkRuntime, config: any }} deps
+   * @param {{ store: import('./db/store.js').Store, runtime: import('./net/dispatcher.js').NetworkRuntime, config: any, llm?: any }} deps
    */
-  constructor({ store, runtime, config }) {
+  constructor({ store, runtime, config, llm }) {
     this.store = store
     this.runtime = runtime
     this.config = config
+    this.llm = llm
   }
 
   /**
@@ -351,10 +365,200 @@ export class RssService {
     }
   }
 
+  // ------------------------------------------------------- 摘要（P4）
+
+  /** 读页面 HTML 并交给 defuddle 抽正文。 */
+  async fetchArticle(url) {
+    const html = await this.fetchHtml(url)
+    return extractArticle({ url, html })
+  }
+
+  /** 取视频字幕（InnerTube 多客户端）。 */
+  async fetchVideoTranscript(url) {
+    const videoId = videoIdFromUrl(url)
+    if (!videoId) {
+      throw new RssError('transcript-missing', '这不是一个可识别的视频地址。', 'YouTube 请用 youtube.com/watch?v=<id> 形式。')
+    }
+    await this.runtime.beginCycle()
+    const dispatcher = this.runtime.dispatcherFor('inherit')
+    const timeoutMs = Math.max(this.config.network.timeoutMs, 15000)
+    const policy = this.runtime.resolvePolicy('inherit')
+
+    return fetchTranscript(videoId, {
+      languages: this.config.summarize.videoLangs,
+      postJson: (target, body, headers) => postJson(target, body, { dispatcher, headers, timeoutMs }),
+      getText: async (target) => {
+        const response = await fetchFeed(target, {
+          dispatcher,
+          timeoutMs,
+          maxBodyBytes: 8 * 1024 * 1024,
+          userAgent: BROWSER_UA,
+          proxyConfigured: policy.kind === 'proxy',
+        })
+        return response.body
+      },
+    })
+  }
+
   /**
-   * 校验地址是否可订阅，不落库（rsslite_check）。
-   * @param {string} input
+   * 对单条内容按需生成摘要（PRD FR-4 的 L1 / L2）。
+   *
+   * 只有被显式调用才跑，绝不随抓取自动执行。
+   *
+   * @param {{ itemId?: string, url?: string, level?: 'auto'|'L1'|'L2', force?: boolean, modelSelection?: any, signal?: AbortSignal }} [input]
    */
+  async summarize(input = {}) {
+    const cfg = this.config.summarize
+    if (!cfg.enabled) {
+      throw new RssError('internal', '摘要功能已被配置关闭（summarize.enabled: false）。', '想用就把这一项改成 true 或删掉。')
+    }
+
+    const item = input.itemId ? this.store.getItemById(String(input.itemId)) : null
+    const url = normalizeUrl(item?.url ?? String(input.url ?? ''))
+    if (!url) {
+      throw new RssError('internal', '没有可用的条目地址。', '给 itemId（先用 rsslite_fetch 取），或直接给一个 http(s) 地址。')
+    }
+
+    const level = input.level === 'L1' || input.level === 'L2'
+      ? input.level
+      : videoIdFromUrl(url) !== ''
+        ? 'L2'
+        : 'L1'
+
+    // 缓存命中就不再抓内容、不再调模型（PRD §5.4-16）
+    if (item && cfg.cache && !input.force) {
+      const cached = this.store.getSummary(item.id)
+      if (cached && cached.level === level) return { ...cached, fromCache: true }
+    }
+
+    const selection = cfg.provider && cfg.model
+      ? { provider: cfg.provider, model: cfg.model, reasoningEffort: input.modelSelection?.reasoningEffort }
+      : input.modelSelection
+
+    /** @type {{ text: string, start: number }[]} */
+    let chunks
+    let sourceText = ''
+    let kind = 'article'
+    /** @type {Record<string, string>} */
+    let meta = { url }
+
+    if (level === 'L2') {
+      const transcript = await this.fetchVideoTranscript(url)
+      kind = 'video'
+      sourceText = transcript.segments.map((segment) => segment.text).join(' ')
+      meta = { title: item?.title ?? '', url }
+      chunks = chunkTranscript(transcript.segments, { size: cfg.chunkChars, overlap: cfg.chunkOverlap })
+    } else {
+      const article = await this.fetchArticle(url)
+      kind = 'article'
+      sourceText = article.markdown
+      meta = {
+        title: article.title || item?.title || '',
+        site: article.site,
+        author: article.author,
+        published: article.published,
+        url,
+      }
+      chunks = chunkText(sourceText, { size: cfg.chunkChars, overlap: cfg.chunkOverlap }).map((text) => ({ text, start: 0 }))
+    }
+
+    if (chunks.length === 0) {
+      throw new RssError('extract-empty', '没拿到可用于摘要的内容。', '可以直接点「跳转」去浏览器读原文。')
+    }
+
+    const limited = chunks.slice(0, cfg.maxChunks)
+    const truncatedChunks = chunks.length - limited.length
+    const system = buildSystemPrompt({ language: cfg.language, instructions: cfg.instructions })
+
+    /** @type {any} */
+    let summary
+    let degraded = ''
+    /** @type {string[]} */
+    let warnings = []
+
+    const ask = async (prompt) => {
+      const output = await completeText({
+        llm: this.llm,
+        selection,
+        system,
+        prompt,
+        maxTokens: cfg.maxTokens,
+        temperature: cfg.temperature,
+        signal: input.signal,
+      })
+      const parsed = extractJson(output.text)
+      if (!parsed) {
+        throw new RssError(
+          'llm-failed',
+          '模型没有返回可解析的 JSON。',
+          `原始输出前 200 字：${output.text.slice(0, 200)}`,
+        )
+      }
+      return parsed
+    }
+
+    try {
+      if (limited.length === 1) {
+        const parsed = await ask(
+          buildChunkPrompt({ chunk: limited[0].text, index: 0, total: 1, meta, kind }),
+        )
+        const checked = validateSummary(parsed, { sourceText, itemUrl: url })
+        summary = checked.summary
+        warnings = checked.warnings
+      } else {
+        /** @type {string[]} */
+        const partials = []
+        for (const [index, chunk] of limited.entries()) {
+          const parsed = await ask(
+            buildChunkPrompt({ chunk: chunk.text, index, total: limited.length, meta, kind }),
+          )
+          // 逐块只保留要点文字，合并时再收敛，避免把长 JSON 全塞回去
+          partials.push(
+            [parsed.tldr ?? '', ...(Array.isArray(parsed.points) ? parsed.points : [])]
+              .filter(Boolean)
+              .join('\n'),
+          )
+        }
+        const merged = await ask(buildMergePrompt({ summaries: partials, meta }))
+        const checked = validateSummary(merged, { sourceText, itemUrl: url })
+        summary = checked.summary
+        warnings = checked.warnings
+      }
+    } catch (error) {
+      // 失败要「部分可用」：退回抽取式摘要并标明，不整条丢掉（PRD FR-4）
+      degraded = 'local'
+      summary = extractiveFallback(sourceText, { title: meta.title })
+      warnings = [`模型不可用，已退回本地抽取式摘要：${error instanceof Error ? error.message : String(error)}`]
+    }
+
+    const result = {
+      url,
+      level,
+      summary,
+      model: selection ? `${selection.provider}/${selection.model}` : '',
+      degraded,
+      warnings,
+      truncatedChunks,
+      generatedAt: new Date().toISOString(),
+      fromCache: false,
+    }
+
+    if (item && cfg.cache) {
+      this.store.putSummary({
+        itemId: item.id,
+        url,
+        contentHash: contentHash(sourceText),
+        level,
+        summary,
+        model: result.model,
+        degraded,
+        warnings,
+      })
+    }
+
+    return result
+  }
+
   async checkUrl(input) {
     // X 单独一条路：存在性用 fxtwitter 判定，条目尽力抓（限流不影响「账号有效」的结论）
     const xTarget = xHandleFromInput(input)

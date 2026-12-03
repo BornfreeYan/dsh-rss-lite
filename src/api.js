@@ -145,6 +145,18 @@ export async function handleApi(request, deps) {
         return respond({ result: { item } })
       }
 
+      case 'summarize': {
+        // 面板触发的摘要没有工具上下文，用 DSH 的默认模型
+        const result = await deps.service.summarize({
+          itemId: typeof body.itemId === 'string' ? body.itemId : '',
+          url: typeof body.url === 'string' ? body.url : '',
+          level: typeof body.level === 'string' ? body.level : 'auto',
+          force: body.force === true,
+          modelSelection: deps.modelSelection?.() ?? undefined,
+        })
+        return respond({ result })
+      }
+
       default:
         return json({ ok: false, error: { code: 'internal', message: `未知动作：${action || '(空)'}` } }, 400)
     }

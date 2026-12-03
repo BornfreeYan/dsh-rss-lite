@@ -23,7 +23,7 @@
 | **P1.5** | YouTube | `@handle`/频道地址/feed 地址三种输入统一解析、真频道名、UULF 推导 | D-05、D-06 | PRD §5.2 全 2 条 |
 | **P2** | X 线 | fxtwitter 校验 → syndication 取条目 → 限流降级；RSSHub 作为稳定路径 | D-07、D-18 ✅ | PRD §5.3 全 2 条 |
 | **P3** | 稳定性加固 | 后台定时（默认关）+ 指数退避、OPML 导入导出、错误分类对齐 | D-08 ✅ | PRD §5.1-6「7 天不重复不崩」仍需真实时间 |
-| **P4** | 消化线 | 正文抽取、字幕获取、分块、LLM 摘要、缓存、降级 | D-09 ~ D-11 | PRD §5.4 全 4 条 |
+| **P4** | 消化线 | 正文抽取（defuddle）、字幕（InnerTube 多客户端）、分块+重叠、结构化摘要、缓存、降级 | D-09 ~ D-11 ✅ | PRD §5.4：14/15/17 已脚本验证，16（缓存）有实现待页面确认 |
 | **P5** | 归档线 | 知识库模板、幂等账本、`AGENTS.md` 注入、通知、B 站、`rss_search` | D-12 ~ D-14 | PRD §5.5 全 3 条 |
 
 **阶段的硬规则**
@@ -48,6 +48,9 @@
 | ~~D-00h~~ | Host 侧用 TypeScript 还是纯 JavaScript | **纯 ESM JavaScript + JSDoc** | [ADR-0004](./adr/0004-plain-esm-host.md)：`@deepseek-ai/*` 的类型包在 profile 里不可达，TS 只会得到 `any` 上下文；省掉 tsc 构建步骤 |
 | ~~D-18~~（原 P2 进场门） | `dsh-daily-brief` 的许可证 | **MIT，Copyright (c) 2026 Mo_XI** | 已核到 [LICENSE 正文](https://github.com/MosesMuxiXie/dsh-daily-brief/blob/main/LICENSE)（1062 B）。可以读、可以借鉴；本次仍按其**契约**（端点与 JSON 路径）自己实现，未复制代码 |
 | ~~D-07~~（原 P2 进场门） | X 是否强制走 RSSHub | **默认引导走 RSSHub，内置 syndication 作为「尽力而为」** | 实测结论见下：X 的两种直连路径在当前环境都不可用 |
+| ~~D-09~~（P4 进场门） | 是否依赖 `defuddle` | **依赖，正文与字幕都走它** | [ADR-0005](./adr/0005-defuddle-for-extraction.md)：2.83 MB、2 个纯 JS 依赖；用户明确接受体积，换取「正文 + YouTube/B 站字幕」一次覆盖 |
+| ~~D-10~~（P4 进场门） | 摘要语言 | **默认「中文 tldr + 原文要点/金句」，且必须可由用户覆盖** | 实现为 `summarize.language` + **`summarize.instructions`**（任意附加要求，拼进系统提示末尾、优先级最高）。用户要的就是「一个默认模式，但细节上能自主控制」 |
+| ~~D-11~~（P4 进场门） | 分块粒度 | **2000 字 / 块，重叠 200 字，最多 12 块** | 全部可配（`chunkChars` / `chunkOverlap` / `maxChunks`）；短素材单块直出，长素材逐块摘要再合并 |
 
 ---
 
@@ -221,6 +224,7 @@
 | P1.5 | 2026-12-03 | ✅ **完成** | `@handle` / `/channel/UC…` / `feeds/videos.xml` 三种输入统一解析；订阅名取自频道页（不再是 `Videos`）；PRD §5.2 两条均满足 |
 | P2 | 2026-12-03 | ✅ **完成** | §5.3-13（降级标注）实测通过；§5.3-12 经 RSSHub 路径实测通过（4 条），口径已写入 PRD v1.2 |
 | P3 | 2026-12-03 | 🟡 **功能完成，长期稳定性待观察** | 后台定时（默认关）+ 指数退避 + OPML 导入导出已落地并测试；「连续 7 天不重复不崩」需要真实时间 |
+| P4 | 2026-12-03 | 🟡 **代码完成，模型调用链待你在页面验证** | 正文抽取（defuddle 实测 6309 字 / 427 ms）、字幕（InnerTube 实测 **798 段人工字幕**）、分块、校验、缓存、降级全部跑通；**「真实调模型」只能在 DSH 进程内验证**——本会话拿不到 `ctx.llm` |
 | P2 | — | — | |
 | P3 | — | — | |
 | P4 | — | — | |
@@ -247,6 +251,12 @@
 | **退避真实生效** | `npm test`（退避用例）+ 迁移检查 | 失败 1 次后 `listDueSources` 不再返回该源；成功后清零并立刻可抓 |
 | **迁移 v3 → v4** | 实测库开库后检查 | `schema_version=4`、`failures` 列存在、2 订阅 / 28 条目无损 |
 | 后台定时默认关 | `resolveConfig({})` | `{ enabled: false, intervalMinutes: 30 }`；越界值报中文错误 |
+| **正文抽取（§5.4-14）** | `service.fetchArticle('https://blog.cloudflare.com/pq-is-still-safe/')` | 291 KB HTML → **6 309 字 Markdown**，标题与站点正确，**427 ms** |
+| **视频字幕（§5.4-15）** | `service.fetchVideoTranscript('https://www.youtube.com/watch?v=ZvqYNSnsIDY')` | **798 段**，语言 en，客户端 `ANDROID`，**人工字幕**（`auto=false`），随后 `parsed 0 段即报错` 的守卫有单测 |
+| **降级（§5.4-17）** | `rsslite_summarize`（无 LLM 的假 ctx） | 不抛错：`degraded='local'`，给出本地抽取式摘要 + 明确警告 |
+| 结构化校验 | `npm test`（digest 用例） | 非逐字金句被丢弃并记警告；编造链接被识别；`language` / `instructions` 进入系统提示 |
+| 工具数 | `node scripts/smoke-host.mjs` | **9 个**，全部 `rsslite_` 前缀 |
+| 单测 | `npm test` | **86 项**全过（新增分块 4、字幕 4、摘要校验 11） |
 | 工具总数与命名 | `node scripts/smoke-host.mjs` | 6 个，全部 `rsslite_` 前缀 |
 
 > **§5.1-6「连续 7 天不重复」的处理方式**：这是时间维度的验收，当前无法压缩。

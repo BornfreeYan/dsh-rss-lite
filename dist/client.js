@@ -85,7 +85,13 @@ var zh_default = {
     neverFetched: "\u8FD8\u6CA1\u6293\u53D6\u8FC7",
     disabled: "\u5DF2\u505C\u7528",
     lastFailed: "\u4E0A\u6B21\u5931\u8D25",
-    noSources: "\u8FD8\u6CA1\u6709\u8BA2\u9605\u3002"
+    noSources: "\u8FD8\u6CA1\u6709\u8BA2\u9605\u3002",
+    summarize: "\u603B\u7ED3",
+    summarizing: "\u603B\u7ED3\u4E2D\u2026",
+    summaryFailed: "\u603B\u7ED3\u5931\u8D25",
+    summaryCached: "\u7F13\u5B58",
+    summaryLocal: "\u672C\u5730\u6458\u8981",
+    summaryTruncated: "\u5185\u5BB9\u8FC7\u957F\uFF0C\u53EA\u5904\u7406\u4E86\u524D\u51E0\u6BB5"
   }
 };
 
@@ -132,7 +138,13 @@ var en_default = {
     neverFetched: "Never fetched",
     disabled: "Disabled",
     lastFailed: "Last attempt failed",
-    noSources: "No subscriptions yet."
+    noSources: "No subscriptions yet.",
+    summarize: "Summarize",
+    summarizing: "Summarizing\u2026",
+    summaryFailed: "Summarize failed",
+    summaryCached: "cached",
+    summaryLocal: "local summary",
+    summaryTruncated: "Long content: only the first chunks were processed"
   }
 };
 
@@ -293,6 +305,23 @@ var CSS = `
 .dsh-rss-lite-actions { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; align-items: stretch; }
 .dsh-rss-lite-empty { padding: 48px 24px; text-align: center; color: var(--dsw-alias-label-secondary, #526075); }
 .dsh-rss-lite-empty h3 { margin: 0 0 8px; font-size: 15px; color: var(--dsw-alias-label-primary, #1e293b); }
+/* \u6458\u8981\u5757\uFF1A\u5DE6\u4FA7\u4E00\u6761\u5F3A\u8C03\u7EBF\uFF0C\u4E0E\u300C\u6765\u81EA\u8BA2\u9605\u7684 L0 \u6458\u8981\u300D\u89C6\u89C9\u4E0A\u533A\u5206\u5F00 */
+.dsh-rss-lite-summary {
+  margin: 8px 0 0; padding: 8px 10px;
+  border-left: 2px solid var(--dsw-alias-state-business-primary, #3b6fe0);
+  background: var(--dsw-alias-bg-layer-1, #f8fafc);
+  border-radius: 0 6px 6px 0;
+}
+.dsh-rss-lite-summary-tldr {
+  margin: 0 0 6px; font-size: 13px; font-weight: 600;
+  color: var(--dsw-alias-label-primary, #1e293b);
+}
+.dsh-rss-lite-summary-points {
+  margin: 0; padding-left: 18px; font-size: 12.5px;
+  color: var(--dsw-alias-label-secondary, #526075);
+}
+.dsh-rss-lite-summary-points li { margin: 2px 0; }
+.dsh-rss-lite-summary-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 .dsh-rss-lite-form {
   display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 18px;
   border-bottom: 1px solid var(--dsw-alias-border-l2, #e2e8f0);
@@ -328,7 +357,7 @@ var RSS_PATH = "M6.18 17.82a2.18 2.18 0 1 1-4.36 0 2.18 2.18 0 0 1 4.36 0ZM1.82 
 function RssIcon({ size = 18 }) {
   return /* @__PURE__ */ import_react.default.createElement("svg", { width: size, height: size, viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" }, /* @__PURE__ */ import_react.default.createElement("path", { d: RSS_PATH, fill: "currentColor" }));
 }
-function Row({ item, t, onOpen, onToggleRead, onStar, busy }) {
+function Row({ item, t, onOpen, onToggleRead, onStar, onSummarize, summary, summarizing, busy }) {
   return /* @__PURE__ */ import_react.default.createElement(
     "li",
     {
@@ -348,7 +377,7 @@ function Row({ item, t, onOpen, onToggleRead, onStar, busy }) {
         onClick: () => onOpen(item)
       },
       item.title
-    ), /* @__PURE__ */ import_react.default.createElement("p", { className: "dsh-rss-lite-excerpt" }, item.excerpt || t("noExcerpt"), item.excerptCut ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut", title: t("fromFeed") }, t("truncated")) : null)),
+    ), /* @__PURE__ */ import_react.default.createElement("p", { className: "dsh-rss-lite-excerpt" }, item.excerpt || t("noExcerpt"), item.excerptCut ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut", title: t("fromFeed") }, t("truncated")) : null), summary ? /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-summary" }, /* @__PURE__ */ import_react.default.createElement("p", { className: "dsh-rss-lite-summary-tldr" }, summary.summary?.tldr || t("summaryFailed")), summary.summary?.points?.length ? /* @__PURE__ */ import_react.default.createElement("ul", { className: "dsh-rss-lite-summary-points" }, summary.summary.points.map((point, index) => /* @__PURE__ */ import_react.default.createElement("li", { key: index }, point))) : null, /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-summary-meta" }, summary.degraded === "local" ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, t("summaryLocal")) : null, summary.fromCache ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, t("summaryCached")) : null, summary.truncatedChunks > 0 ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, t("summaryTruncated")) : null, summary.model ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, summary.model) : null)) : null),
     /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-actions" }, /* @__PURE__ */ import_react.default.createElement(
       "a",
       {
@@ -359,6 +388,15 @@ function Row({ item, t, onOpen, onToggleRead, onStar, busy }) {
         onClick: () => onOpen(item)
       },
       t("jump")
+    ), /* @__PURE__ */ import_react.default.createElement(
+      "button",
+      {
+        type: "button",
+        className: "dsh-rss-lite-btn dsh-rss-lite-btn-ghost",
+        disabled: busy || summarizing,
+        onClick: () => onSummarize(item)
+      },
+      summarizing ? t("summarizing") : summary ? t("summarize") : t("summarize")
     ), /* @__PURE__ */ import_react.default.createElement(
       "button",
       {
@@ -431,6 +469,8 @@ function Panel() {
   const [managing, setManaging] = import_react.default.useState(false);
   const [pendingDelete, setPendingDelete] = import_react.default.useState("");
   const [draft, setDraft] = import_react.default.useState({ url: "", name: "" });
+  const [summaries, setSummaries] = import_react.default.useState({});
+  const [summarizing, setSummarizing] = import_react.default.useState("");
   const aliveRef = import_react.default.useRef(true);
   import_react.default.useEffect(() => {
     aliveRef.current = true;
@@ -501,6 +541,14 @@ function Panel() {
   };
   const onToggleSource = (source) => {
     void run("toggle", { action: "toggle", id: source.id, enabled: !source.enabled });
+  };
+  const onSummarize = (item) => {
+    setSummarizing(item.id);
+    void run("summary", { action: "summarize", itemId: item.id }, (result) => {
+      if (result.result) setSummaries((current) => ({ ...current, [item.id]: result.result }));
+    }).finally(() => {
+      if (aliveRef.current) setSummarizing("");
+    });
   };
   const onRemoveSource = (source) => {
     if (pendingDelete !== source.id) {
@@ -628,7 +676,10 @@ ${t("lastSuccess")} ${formatTime(source.lastSuccessAt, t)}` : ""}` : source.url,
       busy: busy !== "",
       onOpen,
       onToggleRead,
-      onStar
+      onStar,
+      onSummarize,
+      summary: summaries[item.id],
+      summarizing: summarizing === item.id
     }
   ))));
 }

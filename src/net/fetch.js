@@ -51,6 +51,57 @@ function decodeBody(bytes, contentType) {
 }
 
 /**
+ * POST JSON（InnerTube 的 player 端点需要）。返回值已解析。
+ * @param {string} url
+ * @param {unknown} body
+ * @param {{ dispatcher?: import('undici').Dispatcher, headers?: Record<string,string>, timeoutMs?: number, maxBodyBytes?: number, signal?: AbortSignal }} [options]
+ */
+export async function postJson(url, body, options = {}) {
+  const timeoutMs = options.timeoutMs ?? 20000
+  const maxBodyBytes = options.maxBodyBytes ?? 4 * 1024 * 1024
+  const controller = new AbortController()
+  let timedOut = false
+  const timer = setTimeout(() => {
+    timedOut = true
+    controller.abort()
+  }, timeoutMs)
+  const signal = options.signal ? AbortSignal.any([controller.signal, options.signal]) : controller.signal
+
+  try {
+    const response = await undiciFetch(url, {
+      method: 'POST',
+      signal,
+      headers: { 'content-type': 'application/json', ...(options.headers ?? {}) },
+      body: JSON.stringify(body),
+      ...(options.dispatcher ? { dispatcher: options.dispatcher } : {}),
+    })
+    const text = await response.text()
+    if (text.length > maxBodyBytes) {
+      throw new RssError('too-large', '响应超过体积上限，已中止。', '目标返回了异常大的内容。')
+    }
+    if (response.status === 429) {
+      throw new RssError('rate-limited', '被抓取方限流了（HTTP 429）。', '等一会儿再试。')
+    }
+    if (response.status !== 200) {
+      throw new RssError(
+        response.status >= 500 ? 'http-5xx' : 'http-4xx',
+        `请求失败（HTTP ${response.status}）。`,
+        '这是对方的响应，不是本插件的网络问题；稍后重试或换地址。',
+      )
+    }
+    try {
+      return JSON.parse(text)
+    } catch (error) {
+      throw new RssError('parse', '返回的不是合法 JSON。', '接口可能改了，或返回了验证页。', { cause: error })
+    }
+  } catch (error) {
+    throw classifyFetchError(error, { proxyConfigured: Boolean(options.dispatcher), aborted: timedOut || signal.aborted })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/**
  * 抓取一个订阅源。
  * @param {string} url
  * @param {FetchFeedOptions} options

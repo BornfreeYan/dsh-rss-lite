@@ -28,7 +28,17 @@ export function apply(ctx, config) {
 
   const store = new Store({ dbPath: resolved.storage.dbPath })
   const runtime = new NetworkRuntime(resolved.network)
-  const service = new RssService({ store, runtime, config: resolved })
+  // LLM 服务：摘要用用户当前选的模型，插件自己不管端点与密钥（P4 决策）
+  const llm = ctx.get?.('llm') ?? ctx.llm ?? null
+  /** 面板没有工具上下文，摘要用 DSH 的默认模型 */
+  const resolveModelSelection = () => {
+    try {
+      return ctx.get?.('agentDefaultModel')?.currentSelection?.() ?? null
+    } catch {
+      return null
+    }
+  }
+  const service = new RssService({ store, runtime, config: resolved, llm })
 
   ctx.effect(() => () => {
     store.close()
@@ -39,7 +49,7 @@ export function apply(ctx, config) {
     ctx.effect(() => ctx.tools.register(definition), `rss-lite: tool ${definition.name}`)
   }
 
-  installApi(ctx, { store, service, runtime, config: resolved })
+  installApi(ctx, { store, service, runtime, config: resolved, modelSelection: resolveModelSelection })
 
   // 后台定时（默认关）。用全局 setInterval + ctx.effect 自己管生命周期，
   // 不依赖宿主是否挂了 timer 插件。

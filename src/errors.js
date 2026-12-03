@@ -9,7 +9,7 @@
  * @module dsh-rss-lite/errors
  */
 
-/** @typedef {'proxy-refused'|'proxy-timeout'|'dns-timeout'|'dns-fail'|'fake-ip'|'dns-private'|'tls'|'socket'|'timeout'|'too-large'|'not-feed'|'auth'|'http-404'|'http-4xx'|'http-5xx'|'rate-limited'|'x-structure'|'parse'|'empty'|'internal'} ErrorCode */
+/** @typedef {'proxy-refused'|'proxy-timeout'|'dns-timeout'|'dns-fail'|'fake-ip'|'dns-private'|'tls'|'socket'|'timeout'|'too-large'|'not-feed'|'auth'|'http-404'|'http-4xx'|'http-5xx'|'rate-limited'|'x-structure'|'parse'|'empty'|'extract-empty'|'transcript-missing'|'transcript-parse'|'llm-unavailable'|'llm-failed'|'internal'} ErrorCode */
 
 export class RssError extends Error {
   /**

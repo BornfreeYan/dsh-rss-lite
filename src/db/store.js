@@ -380,12 +380,80 @@ export class Store {
     return row ? toItem(row) : null
   }
 
+  /** @param {string} id */
+  getItemById(id) {
+    const row = this.stmt(
+      'SELECT i.*, s.name AS source_name FROM items i JOIN sources s ON s.id = i.source_id WHERE i.id = ?',
+    ).get(id)
+    return row ? toItem(row) : null
+  }
+
   /** @param {string} sourceId */
   clearItems(sourceId) {
     const result = this.stmt('DELETE FROM items WHERE source_id = ?').run(sourceId)
     const changed = Number(result.changes)
     if (changed > 0) this.bumpRevision()
     return changed
+  }
+
+  // ----------------------------------------------------------- summaries
+
+  /** @param {string} itemId */
+  getSummary(itemId) {
+    const row = this.stmt('SELECT * FROM summaries WHERE item_id = ?').get(itemId)
+    if (!row) return null
+    let payload = null
+    try {
+      payload = JSON.parse(row.payload)
+    } catch {
+      return null
+    }
+    return {
+      itemId: row.item_id,
+      url: row.url,
+      contentHash: row.content_hash,
+      level: row.level,
+      summary: payload,
+      model: row.model ?? '',
+      degraded: row.degraded ?? '',
+      warnings: row.warnings ? JSON.parse(row.warnings) : [],
+      generatedAt: row.generated_at,
+    }
+  }
+
+  /**
+   * @param {{ itemId: string, url: string, contentHash: string, level: 'L1'|'L2', summary: any, model?: string, degraded?: string, warnings?: string[] }} input
+   */
+  putSummary(input) {
+    this.stmt(
+      `INSERT INTO summaries (item_id, url, content_hash, level, payload, model, degraded, warnings, generated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(item_id) DO UPDATE SET
+         url = excluded.url,
+         content_hash = excluded.content_hash,
+         level = excluded.level,
+         payload = excluded.payload,
+         model = excluded.model,
+         degraded = excluded.degraded,
+         warnings = excluded.warnings,
+         generated_at = excluded.generated_at`,
+    ).run(
+      input.itemId,
+      input.url,
+      input.contentHash,
+      input.level,
+      JSON.stringify(input.summary),
+      input.model ?? null,
+      input.degraded ?? null,
+      JSON.stringify(input.warnings ?? []),
+      nowIso(),
+    )
+  }
+
+  /** @param {string} itemId */
+  deleteSummary(itemId) {
+    const result = this.stmt('DELETE FROM summaries WHERE item_id = ?').run(itemId)
+    return Number(result.changes)
   }
 
   // ------------------------------------------------------------- upkeep

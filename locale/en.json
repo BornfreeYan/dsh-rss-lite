@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "title": "RSS Lite",
+    "description": "Subscribe to RSS/Atom/JSON Feeds and YouTube: one-line L0 excerpts, one-click open in browser, agent tools. Not a reader.",
+    "detail": "docs/DETAIL.md"
+  },
+  "ui": {
+    "title": "Updates",
+    "refresh": "Refresh",
+    "refreshing": "Fetching…",
+    "markAllRead": "Mark all read",
+    "jump": "Open",
+    "empty": "No subscriptions yet. Ask the agent to add one with rsslite_add, or add it here.",
+    "emptyFiltered": "No unread items.",
+    "truncated": "truncated",
+    "fromFeed": "From feed summary",
+    "timeUnknown": "Time unknown",
+    "noExcerpt": "(feed provided no summary)",
+    "add": "Add",
+    "addHint": "Paste an RSS / Atom / JSON Feed URL, or a YouTube channel URL",
+    "url": "Feed URL",
+    "name": "Name (optional)",
+    "remove": "Remove",
+    "loading": "Loading…",
+    "failed": "Failed to load",
+    "retry": "Retry",
+    "unreadOnly": "Unread only",
+    "showAll": "Show all",
+    "newCount": "new items",
+    "source": "Source"
+  }
+}

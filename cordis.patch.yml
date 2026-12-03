@@ -1,0 +1,13 @@
+# dsh-rss-lite 组合包补丁：把 rss-lite 插件行插入 profile。
+#
+# 本补丁只给默认值。用户应在自己 profile 的 cordis.patch.yml 里按 id 覆盖
+# `- id: rss-lite` 行的 config（覆盖会替换整份 config，见 README 的配置示例）。
+#
+# 注意：network.mode 默认 system —— 读 Windows 系统代理，CONNECT 只发域名。
+# 这是本插件存在的主要原因，不要改成 off 除非你确实不需要代理。
+- insert:
+    - id: rss-lite
+      name: 'dsh-rss-lite'
+      config:
+        network:
+          mode: system

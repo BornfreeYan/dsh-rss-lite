@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "title": "轻量 RSS",
+    "description": "订阅 RSS/Atom/JSON Feed 与 YouTube 更新：L0 摘要一眼可读，一键跳转原文，agent 可调用工具。不做阅读器。",
+    "detail": "docs/DETAIL.md"
+  },
+  "ui": {
+    "title": "更新",
+    "refresh": "刷新",
+    "refreshing": "抓取中…",
+    "markAllRead": "全部已读",
+    "jump": "跳转",
+    "empty": "还没有订阅。让 agent 用 rsslite_add 添加第一个源，或在此点「添加」。",
+    "emptyFiltered": "没有未读条目。",
+    "truncated": "已截断",
+    "fromFeed": "来自订阅摘要",
+    "timeUnknown": "时间未知",
+    "noExcerpt": "（订阅源未提供摘要）",
+    "add": "添加",
+    "addHint": "粘贴 RSS / Atom / JSON Feed 地址，或 YouTube 频道地址",
+    "url": "订阅地址",
+    "name": "显示名（可选）",
+    "remove": "删除",
+    "loading": "加载中…",
+    "failed": "加载失败",
+    "retry": "重试",
+    "unreadOnly": "只看未读",
+    "showAll": "看全部",
+    "newCount": "条新内容",
+    "source": "来源"
+  }
+}

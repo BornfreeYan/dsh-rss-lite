@@ -1,0 +1,179 @@
+/**
+ * 面板 API：一条已鉴权路由，GET 取快照，POST 发动作（ADR-0003）。
+ *
+ * 只注册 connection.fetch 这一条：v1 没有独立设置页，不注册需要自己写守卫的裸 HTTP 路由。
+ *
+ * @module dsh-rss-lite/api
+ */
+
+import { describeError, RssError } from './errors.js'
+
+export const API_PATH = '/api/rss-lite/rss'
+
+const MAX_BODY_BYTES = 64 * 1024
+const MAX_IDS = 500
+
+/** @param {unknown} error */
+function errorPayload(error) {
+  const described = describeError(error)
+  return { ok: false, error: described }
+}
+
+function json(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  })
+}
+
+/**
+ * @param {{ store: import('./db/store.js').Store, service: import('./service.js').RssService, runtime: import('./net/dispatcher.js').NetworkRuntime, config: any }} deps
+ * @param {{ unreadOnly?: boolean, limit?: number, sourceId?: string }} [query]
+ */
+function snapshot(deps, query = {}) {
+  const { store, runtime, config } = deps
+  const limit = Math.min(Math.max(Number(query.limit) || config.items.pageSize, 1), 500)
+  const counts = store.counts()
+
+  return {
+    ok: true,
+    revision: store.revision(),
+    counts,
+    sources: store.listSources(),
+    items: store.listItems({
+      unreadOnly: Boolean(query.unreadOnly),
+      sourceId: query.sourceId || undefined,
+      limit,
+    }),
+    config: {
+      excerptMaxChars: config.items.excerptMaxChars,
+      retentionDays: config.items.retentionDays,
+      pageSize: config.items.pageSize,
+      networkMode: config.network.mode,
+    },
+    network: runtime.describe('inherit'),
+  }
+}
+
+/**
+ * @param {Request} request
+ * @param {any} deps
+ */
+export async function handleApi(request, deps) {
+  const url = new URL(request.url)
+
+  if (request.method === 'GET') {
+    return json(
+      snapshot(deps, {
+        unreadOnly: url.searchParams.get('unreadOnly') === '1',
+        limit: Number(url.searchParams.get('limit')) || undefined,
+        sourceId: url.searchParams.get('sourceId') || undefined,
+      }),
+    )
+  }
+
+  if (request.method !== 'POST') {
+    return json({ ok: false, error: { code: 'internal', message: '只支持 GET 和 POST。' } }, 405)
+  }
+
+  const declared = Number(request.headers.get('content-length') ?? 0)
+  if (declared > MAX_BODY_BYTES) {
+    return json({ ok: false, error: { code: 'internal', message: '请求体过大。' } }, 413)
+  }
+
+  /** @type {any} */
+  let body
+  try {
+    const text = await request.text()
+    if (text.length > MAX_BODY_BYTES) {
+      return json({ ok: false, error: { code: 'internal', message: '请求体过大。' } }, 413)
+    }
+    body = text === '' ? {} : JSON.parse(text)
+  } catch {
+    return json({ ok: false, error: { code: 'internal', message: '请求体不是合法 JSON。' } }, 400)
+  }
+
+  const action = String(body?.action ?? '')
+  const { store, service } = deps
+  const unreadOnly = Boolean(body?.unreadOnly)
+  const limit = Number(body?.limit) || undefined
+  const respond = (extra) => json({ ok: true, ...extra, snapshot: snapshot(deps, { unreadOnly, limit }) })
+
+  try {
+    switch (action) {
+      case 'refresh': {
+        const result = await service.refresh({
+          sourceId: typeof body.sourceId === 'string' && body.sourceId !== '' ? body.sourceId : undefined,
+        })
+        return respond({ result })
+      }
+
+      case 'add': {
+        const result = await service.addSubscription({
+          url: String(body.url ?? ''),
+          name: typeof body.name === 'string' ? body.name : undefined,
+          category: typeof body.category === 'string' ? body.category : undefined,
+        })
+        return respond({
+          result: { created: result.created, itemCount: result.itemCount, note: result.note ?? '' },
+        })
+      }
+
+      case 'remove': {
+        const id = String(body.id ?? '')
+        const removed = id !== '' && store.removeSource(id)
+        return respond({ result: { removed } })
+      }
+
+      case 'toggle': {
+        const source = store.updateSource(String(body.id ?? ''), { enabled: Boolean(body.enabled) })
+        return respond({ result: { source } })
+      }
+
+      case 'markRead': {
+        if (body.all === true) {
+          const changed = store.markAllRead()
+          return respond({ result: { changed } })
+        }
+        const ids = Array.isArray(body.ids) ? body.ids.slice(0, MAX_IDS) : []
+        const changed = store.markRead(ids, body.read !== false)
+        return respond({ result: { changed } })
+      }
+
+      case 'star': {
+        const item = store.setStarred(String(body.id ?? ''), Boolean(body.starred))
+        return respond({ result: { item } })
+      }
+
+      default:
+        return json({ ok: false, error: { code: 'internal', message: `未知动作：${action || '(空)'}` } }, 400)
+    }
+  } catch (error) {
+    if (error instanceof RssError) return json({ ...errorPayload(error), snapshot: snapshot(deps, { unreadOnly, limit }) })
+    return json({ ...errorPayload(error) }, 400)
+  }
+}
+
+/**
+ * @param {import('@deepseek-ai/cordis').Context|any} ctx
+ * @param {any} deps
+ */
+export function installApi(ctx, deps) {
+  ctx.inject(['connection'], (host) => {
+    const register = host.connection?.fetch?.register
+    if (typeof register !== 'function') {
+      host.logger?.warn?.('dsh-rss-lite: 宿主没有 connection.fetch.register，面板接口未注册（agent 工具不受影响）')
+      return
+    }
+    host.effect(
+      () =>
+        register.call(host.connection.fetch, {
+          path: API_PATH,
+          methods: ['GET', 'POST'],
+          requestBody: 'buffered',
+          fetch: (request) => handleApi(request, deps),
+        }),
+      'rss-lite: api route',
+    )
+  })
+}

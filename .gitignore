@@ -1,5 +1,4 @@
 node_modules/
-dist/
 *.log
 *.tsbuildinfo
 .DS_Store
@@ -9,3 +8,7 @@ Thumbs.db
 *.db
 *.db-wal
 *.db-shm
+
+# dist/ 故意不忽略：本仓库按「克隆即可安装」交付，
+# 客户端产物需要在 install_bundle 之前就存在（install 是 link，不跑构建）。
+# 改了 src/client 之后务必 npm run build 再提交。

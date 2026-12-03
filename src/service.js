@@ -9,6 +9,7 @@
  */
 
 import { parseFeed } from './collect/parse.js'
+import { BROWSER_UA, resolveYouTube } from './collect/youtube.js'
 import { describeError, RssError } from './errors.js'
 import { fetchFeed } from './net/fetch.js'
 import { feedUrlFor, guessSourceType, normalizeUrl } from './url.js'
@@ -128,13 +129,42 @@ export class RssService {
     }
   }
 
+  /** 抓一个 HTML 页面（只用于解析 YouTube 频道 ID 与频道名）。 */
+  async fetchHtml(url) {
+    await this.runtime.beginCycle()
+    const policy = this.runtime.resolvePolicy('inherit')
+    const response = await fetchFeed(url, {
+      dispatcher: this.runtime.dispatcherFor('inherit'),
+      timeoutMs: this.config.network.timeoutMs,
+      maxBodyBytes: 4 * 1024 * 1024,
+      userAgent: BROWSER_UA,
+      proxyConfigured: policy.kind === 'proxy',
+    })
+    return response.body
+  }
+
   /**
    * 添加订阅：先抓取校验，再落库（PRD FR-1）。校验通过顺手把条目存进去，
    * 用户点完「添加」立刻能看到内容。
    * @param {{ url: string, name?: string, category?: string, networkMode?: string }} input
    */
   async addSubscription(input) {
-    const converted = feedUrlFor(input.url)
+    const explicitName = typeof input.name === 'string' ? input.name.trim() : ''
+
+    // YouTube 先解析（@handle → channelId → UULF），非 YouTube 返回 null 走通用流程
+    const youtube = await resolveYouTube(input.url, {
+      fetchHtml: (pageUrl) => this.fetchHtml(pageUrl),
+      wantName: explicitName === '',
+    })
+    if (youtube && !youtube.feedUrl) {
+      throw new RssError(
+        'not-feed',
+        youtube.note || '这条 YouTube 地址无法解析成订阅地址。',
+        '可以改用频道主页地址 /channel/UC… 或直接贴 feeds/videos.xml 地址。',
+      )
+    }
+
+    const converted = feedUrlFor(youtube?.feedUrl || input.url)
     if (!converted.url) {
       throw new RssError(
         'not-feed',
@@ -167,7 +197,9 @@ export class RssService {
 
     const { source, created } = this.store.addSource({
       url,
-      name: input.name?.trim() || feed.title || url,
+      // 命名优先级：用户显式给的 > 频道页解析出的真名 > 订阅源标题 > 地址
+      // （UULF 播放列表的标题永远只是 "Videos"，所以频道名必须来自频道页）
+      name: explicitName || youtube?.channelName || feed.title || url,
       category: input.category,
       sourceType: guessSourceType(url) === 'youtube' ? 'youtube' : feed.kind,
       networkMode: mode,
@@ -190,6 +222,7 @@ export class RssService {
       kind: feed.kind,
       feedTitle: feed.title,
       note: [
+        youtube?.note,
         converted.note,
         feed.items.length === 0 ? '该源当前没有条目（可能暂无更新）。' : '',
         skippedOld > 0 ? `${skippedOld} 条早于 ${this.config.items.retentionDays} 天窗口的旧条目已忽略。` : '',
@@ -204,7 +237,17 @@ export class RssService {
    * @param {string} input
    */
   async checkUrl(input) {
-    const converted = feedUrlFor(input)
+    const youtube = await resolveYouTube(input, { fetchHtml: (pageUrl) => this.fetchHtml(pageUrl) })
+    if (youtube && !youtube.feedUrl) {
+      return {
+        ok: false,
+        url: '',
+        note: youtube.note,
+        error: { code: 'not-feed', message: youtube.note || '这条 YouTube 地址无法解析成订阅地址', hint: '改用 /channel/UC… 或 feeds/videos.xml 地址。' },
+      }
+    }
+
+    const converted = feedUrlFor(youtube?.feedUrl || input)
     if (!converted.url) {
       return {
         ok: false,
@@ -233,14 +276,22 @@ export class RssService {
         ok: true,
         url,
         kind: feed.kind,
-        title: feed.title,
+        title: youtube?.channelName || feed.title,
+        feedTitle: feed.title,
+        channelId: youtube?.channelId || '',
         itemCount: feed.items.length,
         sample: feed.items.slice(0, 3).map((item) => ({ title: item.title, url: item.url, publishedAt: item.publishedAt })),
-        note: converted.note,
+        note: [youtube?.note, converted.note].filter(Boolean).join(' '),
         network: this.runtime.describe('inherit'),
       }
     } catch (error) {
-      return { ok: false, url, note: converted.note, error: describeError(error), network: this.runtime.describe('inherit') }
+      return {
+        ok: false,
+        url,
+        note: [youtube?.note, converted.note].filter(Boolean).join(' '),
+        error: describeError(error),
+        network: this.runtime.describe('inherit'),
+      }
     }
   }
 }

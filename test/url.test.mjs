@@ -51,10 +51,10 @@ test('feedUrlFor: 频道地址推导 UULF', () => {
   assert.equal(result.url, 'https://www.youtube.com/feeds/videos.xml?playlist_id=UULFBJycsmduvYEL83R_U4JriQ')
 })
 
-test('feedUrlFor: @handle 明确拒绝而不是猜', () => {
+test('feedUrlFor: @handle 明确拒绝而不是猜（抓页面由 service 负责）', () => {
   const result = feedUrlFor('https://www.youtube.com/@mkbhd')
   assert.equal(result.url, '')
-  assert.match(result.note, /P1\.5/)
+  assert.match(result.note, /channel\/UC|feeds\/videos\.xml/)
 })
 
 test('guessSourceType', () => {

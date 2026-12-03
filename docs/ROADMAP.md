@@ -20,7 +20,7 @@
 | --- | --- | --- | --- | --- |
 | **P0** | 方案冻结 | PRD v1.0 + ROADMAP + DESIGN-v1 + ADR×3 | — | 三份文档互不矛盾，无"待定"；已决项有 ADR |
 | **P1** | 订阅线骨架 | bundle 脚手架、网络层、RSS/Atom/JSON 解析、SQLite 存储、工具栏（6 个）、面板（列表+跳转+已读） | D-01 ~ D-04 | PRD §5.1 全 9 条 |
-| **P1.5** | YouTube | 频道适配器（UULF 默认）、URL 规范化加固 | D-05、D-06 | PRD §5.2 全 2 条 |
+| **P1.5** | YouTube | `@handle`/频道地址/feed 地址三种输入统一解析、真频道名、UULF 推导 | D-05、D-06 | PRD §5.2 全 2 条 |
 | **P2** | X 线 | syndication → GraphQL → 官方博客三级回退、来源标注、`rss_digest` 简版 | D-07 | PRD §5.3 全 2 条 |
 | **P3** | 稳定性加固 | 后台定时、退避、错误分类文案、OPML | D-08 | 连续 7 天零重复零崩溃；错误分类与 DESIGN §6 的表格逐条对得上 |
 | **P4** | 消化线 | 正文抽取、字幕获取、分块、LLM 摘要、缓存、降级 | D-09 ~ D-11 | PRD §5.4 全 4 条 |
@@ -189,8 +189,8 @@
 | 阶段 | 验收日期 | 结果 | 备注 |
 | --- | --- | --- | --- |
 | P0 | 2026-12-03 | ✅ | 文档三件套 + 3 份 ADR + 归档 v0.3 |
-| P1 | 2026-12-03 | 🟡 **主体完成，待人工验收** | 网络层/解析/SQLite/6 工具/面板/API 全部跑通；`install_bundle` → `application: applied`；PRD §5.1 的 1~5、7~9 已由脚本验证，**第 6 条（连续 7 天不重复）需要时间**，第 3 条（浏览器里点跳转）需要在页面上人工确认 |
-| P1.5 | — | — | |
+| P1 | 2026-12-03 | 🟡 **主体完成，待人工验收** | 网络层/解析/SQLite/6 工具/面板/API 全部跑通；`install_bundle` → `application: applied`；§5.1 的 1~5、7~9 已由脚本验证；**第 6 条（7 天不重复）用浸泡测试部分替代**（见下）；第 3 条（浏览器里点跳转）已由用户确认可用 |
+| P1.5 | 2026-12-03 | ✅ **完成** | `@handle` / `/channel/UC…` / `feeds/videos.xml` 三种输入统一解析；订阅名取自频道页（不再是 `Videos`）；PRD §5.2 两条均满足 |
 | P2 | — | — | |
 | P3 | — | — | |
 | P4 | — | — | |
@@ -204,8 +204,13 @@
 | 真网络端到端 | `npm run verify` | YouTube 15 条（7 条在窗口内）、Cloudflare 20 条 |
 | Host 装配与工具形状 | `node scripts/smoke-host.mjs --net` | 6 个工具注册成功，`rsslite_fetch` 每条都带 url |
 | 客户端装载契约 | `node scripts/smoke-client.mjs` | `main` + `sidebar.panellist` 注册成功，标签跟随语言 |
-| 编码守卫 | `node scripts/check-encoding.mjs` | 36 个文件无 BOM / 无乱码 |
+| 编码守卫 | `node scripts/check-encoding.mjs` | 42 个文件无 BOM / 无乱码 |
 | 插件激活 | `plugin_manager install_bundle` | `application: applied`，无 warnings |
 | 插件真的在跑 | 检查数据库文件 | `$DSH_HOME/storages/rss-lite/rss.db` 由 apply 创建（45 KB） |
+| **去重幂等（§5.1-6 的替代证据）** | `node scripts/soak.mjs --url <你的博客> --cycles 15` | 15 轮刷新，21 条，首轮之后每轮新增恒为 0 |
+| YouTube 三种输入 | `node scripts/verify.mjs --url <三种地址>` | `@handle` →「Marques Brownlee」7 条；`/channel/UC…` 同；原始 `playlist_id` 不退化 |
+| 工具总数与命名 | `node scripts/smoke-host.mjs` | 6 个，全部 `rsslite_` 前缀 |
 
-> 未验证项已如实标注：**浏览器里的实际外观与点击跳转**没有截图证据，必须由用户在页面上确认。`cordis_inspect_query` 在本会话不可用，因此槽位注册是通过脱机桩验证的，不是活体检查。
+> **§5.1-6「连续 7 天不重复」的处理方式**：这是时间维度的验收，当前无法压缩。
+> 用 `scripts/soak.mjs` 以「次数换时间」（15 轮连续刷新，新增恒为 0）证明**去重与窗口过滤是幂等的**，
+> 剩下的是「进程长期运行不崩」，需要真实时间。该条保持**未关闭**，不冒充通过。

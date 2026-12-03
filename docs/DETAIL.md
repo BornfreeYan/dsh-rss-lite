@@ -22,15 +22,19 @@
 
 > 工具名带 `rsslite_` 前缀，是因为 `dsh-rss` 已占用 `rss_*`，DSH 不允许重名。两个插件的数据互不相通，可以并存。
 
-## 订阅 YouTube 的正确地址
+## 订阅 YouTube：三种地址都能用
 
-```
-https://www.youtube.com/feeds/videos.xml?playlist_id=UULF<频道ID去掉UC前缀>
-```
+| 粘这个 | 效果 |
+| --- | --- |
+| `https://www.youtube.com/@mkbhd` | 解析出频道 ID 与真频道名，再推导订阅地址 |
+| `https://www.youtube.com/channel/UC…` | 直接推导；为了取名字抓一次频道页 |
+| `https://www.youtube.com/feeds/videos.xml?channel_id=UC…` | 自动换成 `UULF` 版本，滤掉 Shorts 与直播回放 |
+| `https://www.youtube.com/feeds/videos.xml?playlist_id=UULF…` | 原样使用 |
 
-`UULF` 是该频道的上传播放列表，只含长视频，能滤掉 Shorts 与直播回放。也可以直接粘频道地址 `https://www.youtube.com/channel/UC…`，插件会自动推导。
+统一落到 `…?playlist_id=UULF<频道ID去掉UC前缀>`。
 
-**注意**：`UULF` 后面如果保留了 `UC` 前缀，YouTube 会返回 404，而错误信息里看不出原因。
+- 手写时**不要保留 `UC` 前缀**，否则 YouTube 返回 404 且看不出原因。
+- 订阅名来自频道页，因为 UULF 播放列表的标题永远只是 `Videos`。
 
 ## 数据与保留策略
 
@@ -62,7 +66,7 @@ https://www.youtube.com/feeds/videos.xml?playlist_id=UULF<频道ID去掉UC前缀
 ## 已知限制
 
 - 不支持需要登录/Cookie 的源（会明确报「需要登录」）。
-- 不支持 `@handle` 形式的 YouTube 地址（要 `/channel/UC…` 或 `feeds/videos.xml?…`）；P1.5 会补。
+- 某个 `@handle` 解析不出频道 ID 时（可能是已改名或页面结构变化），会提示改用 `/channel/UC…`。
 - 需要 Node ^22.19 或 >=24（`node:sqlite`）。**已验证 web profile；Desktop（Electron）未验证。**
 - v1 不抓正文、不做摘要、不写知识库——那是 P4/P5 的事。
 

@@ -138,7 +138,7 @@ export function feedUrlFor(input) {
     if (url.pathname.startsWith('/@')) {
       return {
         url: '',
-        note: '不支持直接订阅 @handle：请用频道地址 /channel/UC… 或 feeds/videos.xml 地址（P1.5 会支持自动解析）',
+        note: '解析 @handle 需要抓频道页（由 service 层负责）；纯 URL 推导做不到。请用 /channel/UC… 或 feeds/videos.xml 地址。',
       }
     }
   }

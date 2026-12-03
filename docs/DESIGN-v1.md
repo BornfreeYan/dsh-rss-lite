@@ -698,6 +698,28 @@ try {
 
 ---
 
+### 13.5 YouTube 的频道名不在订阅源里
+
+UULF 播放列表 feed 的 `<title>` 永远只是 `Videos`（有时是 `Uploads`）。直接用它当订阅名，结果是**所有 YouTube 订阅都叫同一个名字**，面板分不出来。
+
+所以 P1.5 的做法是：
+
+1. 从输入推导 `channelId`（`@handle` 抓页面解析；`/channel/UC…` 直接取；`UULF{rest}` 反推 `UC{rest}`）。
+2. 需要名字时抓一次 `https://www.youtube.com/channel/<id>`，取 `<meta property="og:title">`。
+3. 命名优先级：**用户显式给的 > 频道页真名 > feed 标题 > 地址**。
+
+实测：`@mkbhd` 解析出「Marques Brownlee」，而不是 `Videos`。
+
+抓 HTML 时换用浏览器 UA（`Mozilla/5.0 … Chrome/131…`）：YouTube 对非浏览器 UA 可能返回不含频道信息的降级页。feed 请求仍用插件自己的 UA。
+
+### 13.6 不要把「新窗口是否被拦截」建立在 `window.open` 的返回值上
+
+`window.open(url, '_blank', 'noopener,noreferrer')` 在带 `noopener` 特性时**按规范返回 `null`**，即使窗口正常打开。用它判断拦截必然误报——用户实测到「新窗口开了，但面板提示『浏览器拦截了新窗口，请手动打开』」。
+
+最终做法：跳转交给原生 `<a href target="_blank" rel="noopener noreferrer">`，JS 只负责标记已读。顺带免费拿到中键点击与右键复制链接。
+
+---
+
 ## 14. 本设计明确不做
 
 - ❌ 不做 FTS 全文索引（P3 的 `rss_search` 用 `LIKE` 就够，先不引入 FTS 的复杂度）

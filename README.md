@@ -34,13 +34,31 @@ npm test           # 离线单测，不联网
 
 装进 DSH：用 `plugin_manager` 的 `install_bundle`，目标指向本目录绝对路径。重装需要先 `remove_bundle`（link 方式安装、模块有缓存）。
 
-订阅 YouTube 请用：
+## 订阅 YouTube：三种地址都能用
 
-```
-https://www.youtube.com/feeds/videos.xml?playlist_id=UULF<频道ID去掉UC前缀>
-```
+| 你粘什么 | 会发生什么 |
+| --- | --- |
+| `https://www.youtube.com/@mkbhd` | 抓频道页解析出频道 ID 与**真频道名**，再推导订阅地址（多一次页面请求） |
+| `https://www.youtube.com/channel/UCBJycsmduvYEL83R_U4JriQ` | ID 就在地址里，直接推导；只为取名字抓一次页面 |
+| `https://www.youtube.com/feeds/videos.xml?playlist_id=UULF…` | 原样使用；能从 `UULF` 反推频道去取名字 |
+| `https://www.youtube.com/feeds/videos.xml?channel_id=UC…` | 自动换成 `UULF` 版本 |
 
-`UULF` 只含长视频，滤掉 Shorts 与直播回放。保留 `UC` 前缀会 404 且看不出原因。
+统一落到 `…?playlist_id=UULF<频道ID去掉UC前缀>`。三点要知道：
+
+- **手写时不要保留 `UC` 前缀**，否则 YouTube 返回 404，而错误信息里看不出原因。
+- **订阅名来自频道页，不是订阅源**：UULF 播放列表的 `<title>` 永远只是 `Videos`。
+- `@handle` 需要多抓一次频道页，抓不到时会明确提示改用 `/channel/UC…`。
+
+## 装完之后怎么测
+
+1. 刷新 <http://127.0.0.1:3080>，侧栏点「更新」。
+2. 点「添加」，分别试这四条，每条都应能加进来并显示条目：
+   - `https://bornfreeyan.github.io/Blog/rss.xml`（普通 RSS）
+   - `https://blog.cloudflare.com/rss/`（普通 RSS）
+   - `https://www.youtube.com/@mkbhd`（`@handle`）
+   - `https://www.youtube.com/channel/UCBJycsmduvYEL83R_U4JriQ`（频道地址）
+3. 看三处：**订阅名是不是真频道名**（不该是 `Videos`）、**条目 URL 是不是 `watch?v=…`**、**点「跳转」是否在新标签页打开且没有多余的 `utm_` 参数**。
+4. 让 agent 跑一遍：`rsslite_health`（不发网络）、`rsslite_check <地址>`、`rsslite_fetch name=<订阅名>`。
 
 ## 工具（带 `rsslite_` 前缀）
 
@@ -75,7 +93,7 @@ https://www.youtube.com/feeds/videos.xml?playlist_id=UULF<频道ID去掉UC前缀
 | --- | --- | --- |
 | P0 | 方案冻结 | ✅ 2026-12-03 |
 | P1 | 订阅线（RSS/Atom/JSON + 面板 + 6 工具） | 🟡 主体完成，待人工验收 |
-| P1.5 | YouTube 专用适配（@handle 解析、频道头像） | 待开始 |
+| P1.5 | YouTube 适配（`@handle` 解析、真频道名、UULF 推导） | ✅ 2026-12-03 |
 | P2 | X 线 + `rsslite_digest` | — |
 | P3 | 稳定性加固（定时、退避、OPML） | — |
 | P4 | 消化线（按需摘要） | — |

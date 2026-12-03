@@ -542,10 +542,14 @@ export class RssService {
         warnings = checked.warnings
       }
     } catch (error) {
-      // 失败要「部分可用」：退回抽取式摘要并标明，不整条丢掉（PRD FR-4）
+      // 失败要「部分可用」：退回抽取式摘要并标明，不整条丢掉（PRD FR-4）。
+      // 诊断信息（hint）必须一起带出来，否则面板上只剩一个错误码，无法判断原因。
       degraded = 'local'
       summary = extractiveFallback(sourceText, { title: meta.title })
-      warnings = [`模型不可用，已退回本地抽取式摘要：${error instanceof Error ? error.message : String(error)}`]
+      const described = describeError(error)
+      warnings = [
+        `模型不可用，已退回本地抽取式摘要：${described.message}${described.hint ? `（${described.hint}）` : ''}`,
+      ]
     }
 
     const result = {

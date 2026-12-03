@@ -87,10 +87,12 @@ export async function completeText(input) {
   if (kind === 'error' || kind === 'aborted') {
     const failure = finish?.failure
     const code = String(failure?.code ?? kind)
+    // 上游的真实原因必须一路带到面板上：400/401 这类只有对方能说清。
+    const detail = String(failure?.message ?? failure?.details?.message ?? '').trim()
     throw new RssError(
       'llm-failed',
-      `模型返回失败（${code}）。`,
-      `失败详情：${failure?.message ?? '无'}。可以换一个模型再试。`,
+      `模型返回失败（${code}）${detail ? `：${detail}` : ''}`,
+      `provider=${selection.provider} model=${selection.model}`,
     )
   }
 

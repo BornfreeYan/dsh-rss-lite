@@ -69,11 +69,23 @@ function resolveSummarizeConfig(block) {
     throw new Error(`summarize.language 必须是 ${SUMMARY_LANGUAGES.join(' / ')} 之一（当前「${language}」）。`)
   }
 
+  // temperature / maxTokens 默认**不发**：agent loop 自己发请求时也不带这两个，
+  // 而有些网关（含 opencode-go 这类聚合）对不支持采样的模型直接返回 400。
+  // 只有用户显式配置时才携带，避免我们自己造出一个上游不接受的请求。
+  const rawMaxTokens = block.maxTokens
+  let maxTokens
+  if (rawMaxTokens !== undefined && rawMaxTokens !== null) {
+    if (typeof rawMaxTokens !== 'number' || !Number.isInteger(rawMaxTokens) || rawMaxTokens < 1 || rawMaxTokens > 8000) {
+      throw new Error('summarize.maxTokens 必须是 1 到 8000 之间的整数（不配就不发这个字段）。')
+    }
+    maxTokens = rawMaxTokens
+  }
+
   const rawTemperature = block.temperature
-  let temperature = 0.2
+  let temperature
   if (rawTemperature !== undefined && rawTemperature !== null) {
     if (typeof rawTemperature !== 'number' || !Number.isFinite(rawTemperature) || rawTemperature < 0 || rawTemperature > 1) {
-      throw new Error('summarize.temperature 必须是 0 到 1 之间的数字，例如 0.2。')
+      throw new Error('summarize.temperature 必须是 0 到 1 之间的数字（不配就不发这个字段）。')
     }
     temperature = rawTemperature
   }
@@ -100,7 +112,7 @@ function resolveSummarizeConfig(block) {
     chunkChars: optionalInt(block, 'chunkChars', 2000, { min: 400, max: 8000, hint: '字符数，例如 2000' }),
     chunkOverlap: optionalInt(block, 'chunkOverlap', 200, { min: 0, max: 2000, hint: '字符数，例如 200' }),
     maxChunks: optionalInt(block, 'maxChunks', 12, { min: 1, max: 40, hint: '块数，例如 12' }),
-    maxTokens: optionalInt(block, 'maxTokens', 1200, { min: 200, max: 8000, hint: 'tokens，例如 1200' }),
+    maxTokens,
     temperature,
     // 默认**关**（用户决定）：摘要是「看一眼简介」，默认不做持久化缓存；
     // 想要「同一内容不重复花钱」就显式开 cache: true。

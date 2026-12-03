@@ -510,11 +510,13 @@ export class RssService {
       language: read('language', base.language) || 'zh',
       reasoningEffort: read('reasoningEffort', base.reasoningEffort),
       instructions: read('instructions', base.instructions),
+      // 界面偏好：默认不显示已读（用户要求，避免列表越堆越长）
+      hideRead: stored['ui.hideRead'] !== '0',
     }
   }
 
   /**
-   * @param {{ provider?: string, model?: string, language?: string, reasoningEffort?: string, instructions?: string }} patch
+   * @param {{ provider?: string, model?: string, language?: string, reasoningEffort?: string, instructions?: string, hideRead?: boolean }} patch
    */
   saveSettings(patch) {
     const languages = ['zh', 'source', 'both']
@@ -534,6 +536,7 @@ export class RssService {
     for (const key of ['provider', 'model', 'language', 'reasoningEffort', 'instructions']) {
       if (patch[key] !== undefined) this.store.setSetting(`summarize.${key}`, patch[key])
     }
+    if (patch.hideRead !== undefined) this.store.setSetting('ui.hideRead', patch.hideRead ? '1' : '0')
     return this.settings()
   }
 

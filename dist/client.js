@@ -4074,7 +4074,14 @@ var CSS = `
   background: var(--dsrl-accent-soft);
   border-color: rgba(59, 111, 224, 0.32);
 }
-.dsrl-item[data-read="true"] .dsrl-item-title { font-weight: 500; color: var(--dsrl-muted); }
+/* \u5DF2\u8BFB = \u7EAF\u7070\uFF1B\u672A\u8BFB = \u66F4\u4EAE + \u52A0\u7C97 + \u84DD\u70B9\u3002\u4E09\u4E2A\u4E00\u8D77\u505A\uFF0C\u53EA\u505A\u5176\u4E2D\u4E00\u4E2A\u90FD\u8FD8\u4E0D\u591F\u9192\u76EE */
+.dsrl-item[data-read="false"] .dsrl-item-title {
+  font-weight: 680; color: var(--dsrl-text);
+}
+.dsrl-item[data-read="true"]:not([data-active="true"]) {
+  color: var(--dsrl-muted); opacity: 0.78;
+}
+.dsrl-item[data-read="true"] .dsrl-item-title { font-weight: 500; }
 .dsrl-item-title {
   margin: 0 0 3px; font-size: 13.5px; font-weight: 600; line-height: 1.4;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -4301,6 +4308,8 @@ var CSS = `
 .dsrl-hint { margin: 0 0 10px; font-size: 11.5px; line-height: 1.55; color: var(--dsrl-muted); }
 .dsrl-hint-inline { margin: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dsrl-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dsrl-check label { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--dsrl-text); cursor: pointer; }
+.dsrl-check input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--dsrl-accent); cursor: pointer; }
 
 /* ------------------------------------------------------------ \u7BA1\u7406\u5DE5\u4F5C\u533A */
 
@@ -4347,17 +4356,17 @@ var zh_default = {
   },
   ui: {
     title: "\u66F4\u65B0",
-    refresh: "\u5237\u65B0",
-    refreshing: "\u6293\u53D6\u4E2D\u2026",
-    markAllRead: "\u5168\u90E8\u5DF2\u8BFB",
-    jump: "\u8DF3\u8F6C",
+    refresh: "\u{1F504}",
+    refreshing: "\u23F3",
+    markAllRead: "\u2713 \u5168\u90E8\u5DF2\u8BFB",
+    jump: "\u539F\u6587 \u2197",
     empty: "\u8FD8\u6CA1\u6709\u8BA2\u9605\u3002\u8BA9 agent \u7528 rsslite_add \u6DFB\u52A0\u7B2C\u4E00\u4E2A\u6E90\uFF0C\u6216\u5728\u6B64\u70B9\u300C\u6DFB\u52A0\u300D\u3002",
     emptyFiltered: "\u8FD9\u91CC\u8FD8\u6CA1\u6709\u5185\u5BB9\u3002",
     truncated: "\u5DF2\u622A\u65AD",
     fromFeed: "\u6765\u81EA\u8BA2\u9605\u6458\u8981",
     timeUnknown: "\u65F6\u95F4\u672A\u77E5",
     noExcerpt: "\uFF08\u8BA2\u9605\u6E90\u672A\u63D0\u4F9B\u6458\u8981\uFF09",
-    add: "\u6DFB\u52A0",
+    add: "\uFF0B \u6DFB\u52A0",
     addHint: "\u7C98\u8D34 RSS / Atom / JSON Feed \u5730\u5740\uFF0C\u6216 YouTube \u9891\u9053\u5730\u5740",
     url: "\u8BA2\u9605\u5730\u5740",
     name: "\u663E\u793A\u540D\uFF08\u53EF\u9009\uFF09",
@@ -4371,7 +4380,7 @@ var zh_default = {
     showAll: "\u770B\u5168\u90E8",
     newCount: "\u6761\u65B0\u5185\u5BB9",
     source: "\u6765\u6E90",
-    manage: "\u7BA1\u7406",
+    manage: "\u2699 \u7BA1\u7406",
     done: "\u5B8C\u6210",
     enable: "\u542F\u7528",
     disable: "\u505C\u7528",
@@ -4384,7 +4393,7 @@ var zh_default = {
     disabled: "\u5DF2\u505C\u7528",
     lastFailed: "\u4E0A\u6B21\u5931\u8D25",
     noSources: "\u8FD8\u6CA1\u6709\u8BA2\u9605\u3002",
-    summarize: "\u603B\u7ED3",
+    summarize: "\u2727 \u603B\u7ED3",
     summarizing: "\u603B\u7ED3\u4E2D\u2026",
     summaryFailed: "\u603B\u7ED3\u5931\u8D25",
     summaryCached: "\u7F13\u5B58",
@@ -4409,6 +4418,9 @@ var zh_default = {
     videoHint: "\u89C6\u9891\u4E0D\u505A\u672C\u9875\u9605\u8BFB\u2014\u2014\u5B57\u5E55\u6CA1\u6709\u753B\u9762\u548C\u65F6\u95F4\u8F74\uFF0C\u8BFB\u8D77\u6765\u662F\u6298\u78E8\u3002\u70B9\u300C\u8DF3\u8F6C\u300D\u53BB\u89C6\u9891\u9875\u9762\u770B\u3002",
     loadImage: "\u70B9\u51FB\u52A0\u8F7D\u56FE\u7247",
     imageHint: "\u56FE\u7247\u4E0D\u4F1A\u81EA\u52A8\u52A0\u8F7D\uFF1A\u907F\u514D\u6DF1\u8272\u4E3B\u9898\u523A\u773C\uFF0C\u4E5F\u907F\u514D\u5411\u7B2C\u4E09\u65B9\u66B4\u9732\u4F60\u7684 IP\u3002",
+    display: "\u663E\u793A",
+    hideRead: "\u4E0D\u663E\u793A\u5DF2\u8BFB\u6587\u7AE0",
+    hideReadHint: "\u6253\u5F00\u540E\u5217\u8868\u53EA\u7559\u672A\u8BFB\uFF1B\u5173\u6389\u5219\u5DF2\u8BFB\u4E5F\u7559\u5728\u5217\u8868\u91CC\uFF08\u53D8\u7070\uFF09\u3002",
     summaryCta: "\u751F\u6210\u6458\u8981",
     noSummary: "\u8FD8\u6CA1\u6709\u6458\u8981\u3002",
     star: "\u6536\u85CF",
@@ -4453,17 +4465,17 @@ var en_default = {
   },
   ui: {
     title: "Updates",
-    refresh: "Refresh",
-    refreshing: "Fetching\u2026",
-    markAllRead: "Mark all read",
-    jump: "Open",
+    refresh: "\u{1F504}",
+    refreshing: "\u23F3",
+    markAllRead: "\u2713 Mark all read",
+    jump: "Original \u2197",
     empty: "No subscriptions yet. Ask the agent to run rsslite_add, or click Add here.",
     emptyFiltered: "Nothing here yet.",
     truncated: "truncated",
     fromFeed: "from the feed",
     timeUnknown: "time unknown",
     noExcerpt: "(feed provided no summary)",
-    add: "Add",
+    add: "\uFF0B Add",
     addHint: "Paste an RSS / Atom / JSON Feed URL, or a YouTube channel URL",
     url: "Feed URL",
     name: "Display name (optional)",
@@ -4477,7 +4489,7 @@ var en_default = {
     showAll: "Show all",
     newCount: "new items",
     source: "Source",
-    manage: "Manage",
+    manage: "\u2699 Manage",
     done: "Done",
     enable: "Enable",
     disable: "Disable",
@@ -4490,7 +4502,7 @@ var en_default = {
     disabled: "disabled",
     lastFailed: "Last failure",
     noSources: "No subscriptions yet.",
-    summarize: "Summarize",
+    summarize: "\u2727 Summarize",
     summarizing: "Summarizing\u2026",
     summaryFailed: "Summarize failed",
     summaryCached: "cached",
@@ -4515,6 +4527,9 @@ var en_default = {
     videoHint: "Videos are not read in place \u2014 transcripts without picture or timeline are painful. Click Open to watch it.",
     loadImage: "Click to load image",
     imageHint: "Images do not load automatically: easier on the eyes in dark mode, and no IP leak to third parties.",
+    display: "Display",
+    hideRead: "Hide read items",
+    hideReadHint: "When on, the list only shows unread items. Off keeps read items in the list (greyed out).",
     summaryCta: "Summarize",
     noSummary: "No summary yet.",
     star: "Star",
@@ -4698,7 +4713,8 @@ function SettingsDialog({ t, settings, busy, onClose, onSave }) {
     model: settings?.model ?? "",
     language: settings?.language ?? "zh",
     reasoningEffort: settings?.reasoningEffort ?? "low",
-    instructions: settings?.instructions ?? ""
+    instructions: settings?.instructions ?? "",
+    hideRead: settings?.hideRead !== false
   });
   return /* @__PURE__ */ import_react3.default.createElement(
     Dialog,
@@ -4708,6 +4724,15 @@ function SettingsDialog({ t, settings, busy, onClose, onSave }) {
       actions: /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: onClose }, t("cancel")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-primary", disabled: busy, onClick: () => onSave(draft) }, t("save")))
     },
     /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("settingsModelHint")),
+    /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field dsrl-check" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-hideread" }, /* @__PURE__ */ import_react3.default.createElement(
+      "input",
+      {
+        id: "dsrl-hideread",
+        type: "checkbox",
+        checked: draft.hideRead,
+        onChange: (event) => setDraft({ ...draft, hideRead: event.target.checked })
+      }
+    ), /* @__PURE__ */ import_react3.default.createElement("span", null, t("hideRead"))), /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("hideReadHint"))),
     /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-grid-2" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-provider" }, t("provider")), /* @__PURE__ */ import_react3.default.createElement(
       "input",
       {
@@ -4965,6 +4990,7 @@ function Panel() {
   const counts = snapshot?.counts ?? {};
   const total = counts.items ?? counts.total ?? items.length;
   const unread = counts.unread ?? 0;
+  const hideRead = snapshot?.settings?.hideRead !== false;
   const visible = view === "starred" ? items.filter((item) => item.starred) : items;
   const selected = items.find((item) => item.id === selectedId) ?? null;
   const load = import_react4.default.useCallback(async () => {
@@ -4972,7 +4998,7 @@ function Panel() {
     setError("");
     try {
       const params = new URLSearchParams();
-      if (view === "unread") params.set("unreadOnly", "1");
+      if (view === "unread" || view === "all" && hideRead) params.set("unreadOnly", "1");
       if (sourceId) params.set("sourceId", sourceId);
       const query = params.toString();
       const data = await callApi(query ? `?${query}` : "");
@@ -4982,7 +5008,7 @@ function Panel() {
     } finally {
       if (alive.current) setLoading(false);
     }
-  }, [view, sourceId]);
+  }, [view, sourceId, hideRead]);
   import_react4.default.useEffect(() => {
     void load();
   }, [load]);
@@ -4991,7 +5017,11 @@ function Panel() {
       setBusy(label);
       setNotice(null);
       try {
-        const result = await postAction({ ...payload, unreadOnly: view === "unread", sourceId: sourceId || void 0 });
+        const result = await postAction({
+          ...payload,
+          unreadOnly: view === "unread" || view === "all" && hideRead,
+          sourceId: sourceId || void 0
+        });
         if (!alive.current) return;
         if (result.snapshot) setSnapshot(result.snapshot);
         if (result.ok === false) {
@@ -5005,7 +5035,7 @@ function Panel() {
         if (alive.current) setBusy("");
       }
     },
-    [view, sourceId]
+    [view, sourceId, hideRead]
   );
   const loadArticle = import_react4.default.useCallback(async (item) => {
     const cached = articleCache.current.get(item.id);
@@ -5046,7 +5076,7 @@ function Panel() {
         const result = await postAction({
           action: "summarize",
           itemId: item.id,
-          unreadOnly: view === "unread",
+          unreadOnly: view === "unread" || view === "all" && hideRead,
           sourceId: sourceId || void 0
         });
         if (!alive.current) return;
@@ -5061,7 +5091,7 @@ function Panel() {
         if (alive.current) setSummarizing("");
       }
     },
-    [view, sourceId]
+    [view, sourceId, hideRead]
   );
   const onStar = import_react4.default.useCallback(
     (item) => void run("star", { action: "star", id: item.id, starred: !item.starred }),

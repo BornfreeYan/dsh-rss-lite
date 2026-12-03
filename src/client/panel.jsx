@@ -371,6 +371,9 @@ export function Panel() {
   const counts = snapshot?.counts ?? {}
   const total = counts.items ?? counts.total ?? items.length
   const unread = counts.unread ?? 0
+  // 默认不显示已读（设置里可关）。「全部」视图在开启时也按未读查询，
+  // 这样分页仍然有效，而不是在客户端把一页行删到只剩几条。
+  const hideRead = snapshot?.settings?.hideRead !== false
   const visible = view === 'starred' ? items.filter((item) => item.starred) : items
   const selected = items.find((item) => item.id === selectedId) ?? null
 
@@ -381,7 +384,7 @@ export function Panel() {
     setError('')
     try {
       const params = new URLSearchParams()
-      if (view === 'unread') params.set('unreadOnly', '1')
+      if (view === 'unread' || (view === 'all' && hideRead)) params.set('unreadOnly', '1')
       if (sourceId) params.set('sourceId', sourceId)
       const query = params.toString()
       const data = await callApi(query ? `?${query}` : '')
@@ -391,7 +394,7 @@ export function Panel() {
     } finally {
       if (alive.current) setLoading(false)
     }
-  }, [view, sourceId])
+  }, [view, sourceId, hideRead])
 
   React.useEffect(() => {
     void load()
@@ -403,7 +406,11 @@ export function Panel() {
       setNotice(null)
       try {
         // 带上当前筛选，服务端据此返回同一视角的快照
-        const result = await postAction({ ...payload, unreadOnly: view === 'unread', sourceId: sourceId || undefined })
+        const result = await postAction({
+          ...payload,
+          unreadOnly: view === 'unread' || (view === 'all' && hideRead),
+          sourceId: sourceId || undefined,
+        })
         if (!alive.current) return
         if (result.snapshot) setSnapshot(result.snapshot)
         if (result.ok === false) {
@@ -417,10 +424,8 @@ export function Panel() {
         if (alive.current) setBusy('')
       }
     },
-    [view, sourceId],
+    [view, sourceId, hideRead],
   )
-
-  // ------------------------------------------------------------ 打开条目
 
   const loadArticle = React.useCallback(async (item) => {
     const cached = articleCache.current.get(item.id)
@@ -465,7 +470,7 @@ export function Panel() {
         const result = await postAction({
           action: 'summarize',
           itemId: item.id,
-          unreadOnly: view === 'unread',
+          unreadOnly: view === 'unread' || (view === 'all' && hideRead),
           sourceId: sourceId || undefined,
         })
         if (!alive.current) return
@@ -480,7 +485,7 @@ export function Panel() {
         if (alive.current) setSummarizing('')
       }
     },
-    [view, sourceId],
+    [view, sourceId, hideRead],
   )
 
   const onStar = React.useCallback(

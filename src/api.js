@@ -205,6 +205,7 @@ export async function handleApi(request, deps) {
           ...(typeof body.language === 'string' ? { language: body.language.trim() } : {}),
           ...(typeof body.reasoningEffort === 'string' ? { reasoningEffort: body.reasoningEffort.trim() } : {}),
           ...(typeof body.instructions === 'string' ? { instructions: body.instructions } : {}),
+          ...(typeof body.hideRead === 'boolean' ? { hideRead: body.hideRead } : {}),
         })
         return respond({ result: { settings } })
       }

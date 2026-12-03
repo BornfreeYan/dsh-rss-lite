@@ -136,6 +136,7 @@ export function SettingsDialog({ t, settings, busy, onClose, onSave }) {
     language: settings?.language ?? 'zh',
     reasoningEffort: settings?.reasoningEffort ?? 'low',
     instructions: settings?.instructions ?? '',
+    hideRead: settings?.hideRead !== false,
   })
 
   return (
@@ -154,6 +155,20 @@ export function SettingsDialog({ t, settings, busy, onClose, onSave }) {
       }
     >
       <p className="dsrl-hint">{t('settingsModelHint')}</p>
+
+      <div className="dsrl-field dsrl-check">
+        <label htmlFor="dsrl-hideread">
+          <input
+            id="dsrl-hideread"
+            type="checkbox"
+            checked={draft.hideRead}
+            onChange={(event) => setDraft({ ...draft, hideRead: event.target.checked })}
+          />
+          <span>{t('hideRead')}</span>
+        </label>
+        <p className="dsrl-hint">{t('hideReadHint')}</p>
+      </div>
+
       <div className="dsrl-grid-2">
         <div className="dsrl-field">
           <label htmlFor="dsrl-provider">{t('provider')}</label>

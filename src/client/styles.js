@@ -126,7 +126,14 @@ export const CSS = `
   background: var(--dsrl-accent-soft);
   border-color: rgba(59, 111, 224, 0.32);
 }
-.dsrl-item[data-read="true"] .dsrl-item-title { font-weight: 500; color: var(--dsrl-muted); }
+/* 已读 = 纯灰；未读 = 更亮 + 加粗 + 蓝点。三个一起做，只做其中一个都还不够醒目 */
+.dsrl-item[data-read="false"] .dsrl-item-title {
+  font-weight: 680; color: var(--dsrl-text);
+}
+.dsrl-item[data-read="true"]:not([data-active="true"]) {
+  color: var(--dsrl-muted); opacity: 0.78;
+}
+.dsrl-item[data-read="true"] .dsrl-item-title { font-weight: 500; }
 .dsrl-item-title {
   margin: 0 0 3px; font-size: 13.5px; font-weight: 600; line-height: 1.4;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -353,6 +360,8 @@ export const CSS = `
 .dsrl-hint { margin: 0 0 10px; font-size: 11.5px; line-height: 1.55; color: var(--dsrl-muted); }
 .dsrl-hint-inline { margin: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dsrl-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dsrl-check label { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--dsrl-text); cursor: pointer; }
+.dsrl-check input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--dsrl-accent); cursor: pointer; }
 
 /* ------------------------------------------------------------ 管理工作区 */
 

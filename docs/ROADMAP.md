@@ -44,6 +44,8 @@
 | ~~D-00d~~ | 抓取触发模型 | **打开面板按需刷新 + 可选后台定时（默认关）** | 符合「订阅与消化解耦」；v1 不依赖调度器 |
 | ~~D-00e~~ | 网络层怎么走代理 | **CONNECT 只发域名，永不 pin IP** | [ADR-0002](./adr/0002-network-layer.md)，2026-12-03 实测复核通过 |
 | ~~D-00f~~ | 面板挂在哪里 | **`main` slot 全页 + `sidebar.panellist` 入口** | [ADR-0003](./adr/0003-ui-surface.md) |
+| ~~D-00g~~ | 工具叫什么名字 | **全部带 `rsslite_` 前缀** | **硬约束**：DSH 拒绝重复工具名，`dsh-rss` 已占用 `rss_*`。2026-12-03 在 `install_bundle` 阶段实测被拒，非偏好问题。已写入 [PRD v1.1](./PRD.md#变更记录) |
+| ~~D-00h~~ | Host 侧用 TypeScript 还是纯 JavaScript | **纯 ESM JavaScript + JSDoc** | [ADR-0004](./adr/0004-plain-esm-host.md)：`@deepseek-ai/*` 的类型包在 profile 里不可达，TS 只会得到 `any` 上下文；省掉 tsc 构建步骤 |
 
 ---
 
@@ -187,9 +189,23 @@
 | 阶段 | 验收日期 | 结果 | 备注 |
 | --- | --- | --- | --- |
 | P0 | 2026-12-03 | ✅ | 文档三件套 + 3 份 ADR + 归档 v0.3 |
-| P1 | — | — | |
+| P1 | 2026-12-03 | 🟡 **主体完成，待人工验收** | 网络层/解析/SQLite/6 工具/面板/API 全部跑通；`install_bundle` → `application: applied`；PRD §5.1 的 1~5、7~9 已由脚本验证，**第 6 条（连续 7 天不重复）需要时间**，第 3 条（浏览器里点跳转）需要在页面上人工确认 |
 | P1.5 | — | — | |
 | P2 | — | — | |
 | P3 | — | — | |
 | P4 | — | — | |
 | P5 | — | — | |
+
+### P1 验收证据（可复跑）
+
+| 检查 | 命令 | 结果 |
+| --- | --- | --- |
+| 离线单测（URL/解析/存储） | `npm test` | 33 项全过 |
+| 真网络端到端 | `npm run verify` | YouTube 15 条（7 条在窗口内）、Cloudflare 20 条 |
+| Host 装配与工具形状 | `node scripts/smoke-host.mjs --net` | 6 个工具注册成功，`rsslite_fetch` 每条都带 url |
+| 客户端装载契约 | `node scripts/smoke-client.mjs` | `main` + `sidebar.panellist` 注册成功，标签跟随语言 |
+| 编码守卫 | `node scripts/check-encoding.mjs` | 36 个文件无 BOM / 无乱码 |
+| 插件激活 | `plugin_manager install_bundle` | `application: applied`，无 warnings |
+| 插件真的在跑 | 检查数据库文件 | `$DSH_HOME/storages/rss-lite/rss.db` 由 apply 创建（45 KB） |
+
+> 未验证项已如实标注：**浏览器里的实际外观与点击跳转**没有截图证据，必须由用户在页面上确认。`cordis_inspect_query` 在本会话不可用，因此槽位注册是通过脱机桩验证的，不是活体检查。

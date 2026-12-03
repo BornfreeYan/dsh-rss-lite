@@ -39,49 +39,51 @@ dsh-rss-lite (bundle)
 
 ## 2. 仓库结构
 
+> 下面是 **P1 实际落地的结构**（纯 ESM JavaScript，见 [ADR-0004](./adr/0004-plain-esm-host.md)），不是最初的 TS 草图。
+
 ```
 dsh-rss-lite/
 ├── package.json              # dsh.bundle.patch + dsh.client
 ├── cordis.patch.yml          # 插入 - id: rss-lite 行
-├── tsconfig.json
-├── docs/                     # PRD / ROADMAP / DESIGN / adr
+├── docs/                     # PRD / ROADMAP / DESIGN / adr / DETAIL.md
 ├── locale/
-│   ├── zh.json               # meta.title / meta.description + UI 文案
+│   ├── zh.json               # meta.title / meta.description + UI 文案（客户端构建时内联）
 │   └── en.json
 ├── icon.svg
 ├── src/
-│   ├── index.ts              # 入口：export function apply(ctx, config)
-│   ├── config.ts             # export const Config（schemastery）
+│   ├── index.js              # 入口：apply(ctx, config)，只做装配
+│   ├── config.js             # 手工解析配置（不导出 schemastery Config）
+│   ├── service.js            # 抓取编排：refresh / addSubscription / checkUrl
+│   ├── errors.js             # RssError + 错误分类（ErrorCode 以此为准）
+│   ├── url.js                # 规范化 + YouTube 归一 + feedUrlFor
+│   ├── tools.js              # 6 个工具（裸 JSON Schema）
+│   ├── api.js                # GET 快照 / POST 动作 + connection.fetch 注册
 │   ├── db/
-│   │   ├── open.ts           # 打开/PRAGMA/迁移
-│   │   ├── schema.ts         # DDL + 迁移表
-│   │   └── store.ts          # 仓储方法
+│   │   ├── open.js           # 打开 / PRAGMA / 迁移 / node:sqlite 探测
+│   │   ├── schema.js         # DDL + 迁移表
+│   │   └── store.js          # 仓储：所有 SQL 只在这里
 │   ├── net/
-│   │   ├── dispatcher.ts     # 4 种模式 → undici Dispatcher
-│   │   ├── system-proxy.ts   # 读 Windows 注册表
-│   │   ├── fetch.ts          # 带超时/体积上限的 fetch
-│   │   └── errors.ts         # 错误分类
+│   │   ├── dispatcher.js     # 4 种模式 → undici Dispatcher + 调度器缓存
+│   │   ├── system-proxy.js   # 读 Windows 注册表 + 环境变量兜底
+│   │   └── fetch.js          # 超时 / 体积上限 / 条件请求 / charset
 │   ├── collect/
-│   │   ├── types.ts          # Collector 接口
-│   │   ├── rss.ts            # RSS 2.0 / Atom
-│   │   ├── jsonfeed.ts       # JSON Feed
-│   │   └── index.ts          # 按 URL/sourceType 选择采集器
-│   ├── url.ts                # 规范化 + YouTube 归一
-│   ├── tools.ts              # 6 个工具定义
-│   ├── api.ts                # GET 快照 / POST 动作
+│   │   └── parse.js          # RSS / Atom / JSON Feed + L0 摘要
 │   └── client/
-│       ├── index.tsx         # 面板
-│       ├── panel.module.css
-│       └── api.ts            # fetch 封装
-├── scripts/build-client.mjs  # esbuild + 模块外壳
-├── dist/                     # 构建产物：client.js
+│       └── index.jsx         # 面板（React，JSX，esbuild 打包）
+├── scripts/
+│   ├── build-client.mjs      # esbuild + 模块外壳
+│   ├── verify.mjs            # 真网络端到端
+│   ├── smoke-host.mjs        # 假 ctx 装配冒烟
+│   ├── smoke-client.mjs      # 产物装载契约冒烟
+│   └── check-encoding.mjs    # 编码守卫（BOM / U+FFFD / 乱码 / JSON 合法性）
+├── dist/client.js            # 已提交：install_bundle 是 link，不跑构建
 └── test/
     ├── url.test.mjs
-    ├── parser.test.mjs
+    ├── parse.test.mjs
     └── store.test.mjs
 ```
 
-构建产物口径：Host 侧 `tsc` 直出 ESM（不打包）；Client 侧 `esbuild` 打成单文件 + 外壳。
+构建口径：**Host 侧没有构建步骤**（Node 直接跑 ESM）；只有 Client 侧过 `esbuild`，产物提交进仓库。
 
 ---
 
@@ -182,12 +184,17 @@ try {
 
 `INSERT OR IGNORE` 的 `changes` 之和就是"新增条数"，直接用于 UI 的"3 条新内容"。
 
+> **实现修正（P1 实测发现）**：只在写入后 `prune` 是不够的。窗口外的条目会「插入 → 被 prune → 下次刷新再插入」，导致每次刷新都虚报「N 条新增」，还白写一遍盘。实测一次 YouTube 刷新虚报 8 条。
+>
+> 现在的做法是**两条一起**：写入前先算 cutoff，比 cutoff 老的条目**根本不插**（计入 `skippedOld` 并在 `rsslite_add` 的 note 里说明）；写入后再跑一次 `prune` 清理历史遗留。`prune` 的 `WHERE` 带 `starred = 0`，收藏的条目永不被清理。
+
 ### 3.4 滚动窗口（PRD FR-3 最后一条）
 
 ```sql
 DELETE FROM items
-WHERE COALESCE(published_at, fetched_at)
-    < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ? || ' days');
+WHERE starred = 0
+  AND COALESCE(published_at, fetched_at)
+    < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?);
 ```
 
 - 阈值用 `strftime` 生成 **ISO-8601** 字符串，而不是 `datetime('now')`（后者是 `YYYY-MM-DD HH:MM:SS`，带空格，和带 `T` 的 ISO 串做字符串比较在**同一天**会判错）。
@@ -205,18 +212,19 @@ WHERE COALESCE(published_at, fetched_at)
 ### 4.1 依赖方向（单向，不允许回指）
 
 ```
-index.ts
- ├─ config.ts
- ├─ db/store.ts ──► db/schema.ts ──► db/open.ts
- ├─ collect/index.ts ──► collect/rss.ts, collect/jsonfeed.ts
- │                     └─► net/fetch.ts ──► net/dispatcher.ts, net/errors.ts
- ├─ url.ts
- ├─ tools.ts ──► db/store.ts, collect/index.ts
- ├─ api.ts  ──► db/store.ts, collect/index.ts
- └─ client/  （独立，只能通过 api.ts 的 HTTP 路由拿数据）
+index.js
+ ├─ config.js                （无依赖，纯函数）
+ ├─ db/store.js ──► db/schema.js ──► db/open.js ──► node:sqlite
+ ├─ service.js ──► collect/parse.js
+ │              └─► net/fetch.js ──► net/dispatcher.js ──► net/system-proxy.js
+ │                                   └─► errors.js
+ ├─ url.js                   （无依赖，纯函数）
+ ├─ tools.js ──► db/store.js, service.js, errors.js
+ ├─ api.js   ──► db/store.js, service.js
+ └─ client/                  （独立，只能通过 api.js 的 HTTP 路由拿数据）
 ```
 
-`url.ts` 与 `net/*` 不允许 import 任何 db 模块——它们要能被单测直接跑。
+`url.js`、`errors.js`、`collect/parse.js` 不允许 import 任何 db 或 net 模块——它们要能被单测直接跑（`parse.js` 只依赖 `url.js` 与 `errors.js`）。`db/*` 不许 import `net/*`。
 
 ### 4.2 `apply()` 的形状
 
@@ -333,22 +341,28 @@ class DispatcherCache {
 
 | `code` | 判定依据 | 给用户的话（要点） |
 | --- | --- | --- |
-| `proxy-refused` | `ECONNREFUSED` / 连代理端口失败 | 代理没开或端口不对，检查 `127.0.0.1:7890` |
+| `proxy-refused` | `ECONNREFUSED` 且配了代理 | 代理没开或端口不对，检查 `127.0.0.1:7890` |
 | `proxy-timeout` | `UND_ERR_CONNECT_TIMEOUT` 且走了代理 | 代理连不上目标；确认规则／换节点 |
-| `dns-timeout` | `UND_ERR_CONNECT_TIMEOUT` 且直连 | 直连解析或连接超时；**建议改用代理模式** |
+| `dns-timeout` | `UND_ERR_CONNECT_TIMEOUT` 且直连 | 直连超时，**很可能是 DNS 污染**；建议改用代理模式 |
+| `dns-fail` | `ENOTFOUND` / `EAI_AGAIN`，或直连时 `ECONNREFUSED` | 域名解析失败或连接被拒；检查地址拼写 |
 | `fake-ip` | 解析结果落在 `198.18.0.0/15` | 「当前 DNS 被代理接管，请用代理模式（域名 CONNECT），不要直连」 |
 | `dns-private` | 解析到私网/保留地址 | 直连模式拒绝；提示改代理 |
 | `tls` | `ERR_TLS_*` / `CERT_*` | 证书或中间人问题 |
+| `socket` | `UND_ERR_SOCKET` | 连接中途被关闭，重试通常能解决 |
 | `not-feed` | 返回 HTML 且解析不出 feed | 「这是网页不是订阅源；YouTube 请用 `feeds/videos.xml?playlist_id=`」 |
-| `auth` | 401 / 403 | 需要登录；提示补 Cookie |
+| `auth` | 401 / 403 | 需要登录；v1 不支持需 Cookie 的源 |
 | `http-404` | 404 | **地址不存在（说明网络是通的）**——把 §5.4 的判据直接写进文案 |
+| `http-4xx` | 其它 4xx | 请求被拒绝；检查是否需要额外参数 |
 | `http-5xx` | 5xx | 源站故障，稍后重试 |
 | `too-large` | 超过 `maxBodyBytes` | 响应过大已中止 |
 | `timeout` | 总超时 | 抓取超时 |
 | `parse` | XML/JSON 结构损坏 | 源格式异常 |
 | `empty` | 解析成功但 0 条目 | 该源暂无内容（**不是错误**，`status: 'degraded'`） |
+| `internal` | 其它异常 | 未归类；附原文反馈 |
 
 `empty` 单独成一类很重要：不少订阅源会间歇性返回 0 条，不能报成失败。
+
+> 这张表是**实现里真实存在的全集**（`src/errors.js` 的 `ErrorCode`）。改代码时同步这张表；ROADMAP 的 P3 出口以它为准。
 
 ---
 
@@ -448,20 +462,20 @@ ctx.tools.register(defineTool({
 
 | 工具 | 参数 | 返回（要点） |
 | --- | --- | --- |
-| `rss_list` | — | `feeds[]`、`total` |
-| `rss_add` | `url` 必填，`name?`、`category?` | 先抓取校验；成功返回 `{ ok, feed: { id, name, itemCount } }`，失败返回带 `code` 的分类错误 |
-| `rss_remove` | `id` 或 `url` 或 `name`，三者至少一个 | 归一化后删除；同名全删并报告数量 |
-| `rss_check` | `url` | 不发写操作；返回 `{ ok, title, type, itemCount }` |
-| `rss_fetch` | `id` 或 `url` 或 `name`；`limit?`（1–100，默认 20） | 抓取并**落库**，返回 `items[]`（含 `url`） |
-| `rss_health` | — | **不发网络请求**：订阅数、库文件路径与大小、schema 版本、配置有效性、上次抓取时间 |
+| `rsslite_list` | — | `feeds[]`、`total` |
+| `rsslite_add` | `url` 必填，`name?`、`category?` | 先抓取校验；成功返回 `{ ok, created, itemCount, note, feed }`，失败返回带 `code` 的分类错误 |
+| `rsslite_remove` | `id` 或 `url` 或 `name`，三者至少一个 | 归一化后删除；同名全删并报告数量 |
+| `rsslite_check` | `url` | 不发写操作；返回 `{ ok, kind, title, itemCount, sample }` |
+| `rsslite_fetch` | `id` 或 `url` 或 `name`；`limit?`（1–100，默认 20） | 抓取并**落库**，返回 `items[]`（含 `url`） |
+| `rsslite_health` | — | **不发网络请求**：订阅数、库文件路径与大小、schema 版本、网络策略、配置有效性 |
 
 三条纪律：
 
-1. **`rss_health` 绝不发网络请求**（PRD §5.1-7）。它要能在断网时回答"我坏了没有"。
+1. **`rsslite_health` 绝不发网络请求**（PRD §5.1-7）。它要能在断网时回答"我坏了没有"。
 2. **错误必须是中文 + 可执行建议**，且带 `code`，与 §6 的表格一致。
-3. **工具的输出是给模型看的**，所以 `rss_fetch` 返回里每条必须带 `url`——否则 agent 无法把内容递给浏览器。
+3. **工具的输出是给模型看的**，所以 `rsslite_fetch` 返回里每条必须带 `url`——否则 agent 无法把内容递给浏览器。
 
-> ⚠️ **待现场确认**：`defineTool` 的 `parameters` 是 DSH 自己的 schema DSL（`string`/`number`/`object`/`array`/`oneOf`…）。P1 第一天要用真实安装的 `dsh-tools` 校一遍签名与输出声明（`output`），不要凭本文实现。
+> **工具定义用裸 JSON Schema，不用 `defineTool`。** 实测 `@deepseek-ai/dsh-tools` 在 profile 的解析路径上不可达，而 registry 直接接受 `{ name, description, parameters, output: { schema, render }, execute }` 形状的裸定义（同生态 `dsh-rss` 即为裸定义）。`parameters` 是标准 JSON Schema（`{ type: 'object', properties, required }`），不是 DSH 的 schema DSL。详见 [ADR-0004](./adr/0004-plain-esm-host.md)。
 
 ---
 
@@ -555,43 +569,63 @@ apply(ctx) {
 
 ## 12. 构建与安装
 
-### 12.1 `package.json` 关键字段
+### 12.1 `package.json` 关键字段（实际值）
 
 ```json
 {
   "name": "dsh-rss-lite",
   "version": "0.1.0",
   "type": "module",
-  "main": "dist/index.js",
+  "main": "src/index.js",
   "exports": {
-    ".": "./dist/index.js",
+    ".": "./src/index.js",
     "./client": "./dist/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["dist", "cordis.patch.yml", "locale/*.json", "docs", "icon.svg"],
+  "files": ["src", "dist", "cordis.patch.yml", "locale/*.json", "docs", "icon.svg", "README.md"],
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
-    "client": { "platform": "web", "immediately": true, "inject": [] }
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-layout", "@deepseek-ai/dsh-client-ui-sidebar"]
+    }
   },
   "engines": { "node": "^22.19.0 || >=24.0.0", "dsh": ">=0.2.2-rc.5" },
-  "dependencies": { "fast-xml-parser": "^5.0.0", "undici": "^8.12.1", "schemastery": "^3.18.0" },
-  "devDependencies": { "esbuild": "^0.25.0", "typescript": "^5.6.0" }
+  "dependencies": { "fast-xml-parser": "^5.12.1", "undici": "^8.14.0" },
+  "devDependencies": { "esbuild": "^0.28.2" }
 }
 ```
 
-`dependencies` 只有 3 个包，全部 MIT，全部零原生依赖。`node:sqlite` 不进依赖。
+`dependencies` 只有 **2 个**包，全部 MIT、全部零原生依赖。`node:sqlite` 是 Node 内置，不进依赖；`schemastery` 已移除（不导出 `Config`，见 §12.4）。
+
+`dsh.client.inject` 只用来**排序激活**：`main` slot 由 layout 提供，`sidebar.panellist` 由 sidebar 提供。
 
 ### 12.2 构建
 
 ```json
 "scripts": {
-  "build": "tsc -p tsconfig.json && node scripts/build-client.mjs",
-  "test": "npm run build && node --test \"test/*.test.mjs\""
+  "build": "node scripts/build-client.mjs",
+  "test": "node --test test/",
+  "verify": "node scripts/verify.mjs"
 }
 ```
 
-`scripts/build-client.mjs`：`esbuild` 打 `src/client/index.tsx` → bundle（`external: ['react']`）→ 前后拼外壳 → 写 `dist/client.js`。
+`scripts/build-client.mjs`：`esbuild` 打 `src/client/index.jsx` → CJS bundle（`external: ['react']`，`jsx: transform` + `jsxFactory: React.createElement`）→ 前后拼 `window.__ModuleLoader__.load` 外壳 → 写 `dist/client.js`（约 25 KB）。
+
+**Host 侧没有构建**：Node 直接跑 ESM。代价是没有类型检查，所以用三重保险替代：单测（`node --test`）、假 ctx 装配冒烟（`scripts/smoke-host.mjs`）、产物装载契约冒烟（`scripts/smoke-client.mjs`）。
+
+### 12.4 为什么不导出 `Config`（schemastery）
+
+DSH 允许插件导出 `Config` 在激活时校验配置。本插件**故意不导出**，改用手工解析（`src/config.js`），理由：
+
+1. schema 校验失败只会给一句泛泛的类型错误；手工解析能给「`network.proxyUrl` 必须是 http(s) 地址；SOCKS 代理不被支持」这种**可执行**的中文提示。
+2. 少一个依赖，少一处与 DSH 版本的耦合（`schemastery` 在宿主和插件里各有一份，版本漂移时行为不一定一致）。
+3. 同生态的 `dsh-rss` 也是手工解析，路径已验证。
+
+代价：配置项在插件详情页没有图形化表单（本来 v1 也没有设置页，见 [ADR-0003](./adr/0003-ui-surface.md)）。
 
 ### 12.3 加载期自检（模块顶层，早于 `apply`）
 

@@ -75,7 +75,7 @@
     "rsshub": "RSSHub",
     "rsshubBase": "My RSSHub instance",
     "rsshubDocs": "Official instance list ↗",
-    "rsshubHint": "When set, pasting space.bilibili.com/<uid> is converted into a feed URL. When empty, no instance is guessed — paste the full RSSHub URL instead. Public instances often disable the Bilibili routes.",    "summaryCta": "Summarize",
+    "rsshubHint": "Multiple instances allowed, separated by commas — the next one is tried automatically. When set, pasting space.bilibili.com/<uid> is converted into a feed URL. When empty, no instance is guessed — paste the full RSSHub URL instead. Public instances often disable the Bilibili routes.",    "summaryCta": "Summarize",
     "noSummary": "No summary yet.",
     "star": "Star",
     "unstar": "Unstar",

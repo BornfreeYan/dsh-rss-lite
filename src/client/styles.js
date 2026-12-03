@@ -30,6 +30,20 @@ export const CSS = `
   --dsrl-ease: ${EASE};
 }
 
+/* 列宽拖拽把手：视觉上是一条线，命中区 7px 宽，方便抓 */
+.dsrl-splitter {
+  position: absolute; top: 0; bottom: 0; width: 7px;
+  cursor: col-resize; z-index: 5; background: transparent;
+  touch-action: none;
+}
+.dsrl-splitter::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 3px; width: 1px;
+  background: var(--dsrl-border);
+  transition: background 140ms var(--dsrl-ease), width 140ms var(--dsrl-ease);
+}
+.dsrl-splitter:hover::after,
+.dsrl-splitter:active::after { background: var(--dsrl-accent); width: 2px; }
+
 /* ---------------------------------------------------------------- 工具条 */
 
 .dsrl-toolbar {
@@ -69,8 +83,8 @@ export const CSS = `
 /* ------------------------------------------------------------------ 布局 */
 
 .dsrl-body {
-  display: grid; grid-template-columns: 196px 372px minmax(0, 1fr);
-  flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: 196px var(--dsrl-list-w, 372px) minmax(0, 1fr);
+  flex: 1 1 auto; min-height: 0; position: relative;
 }
 .dsrl-col { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .dsrl-col + .dsrl-col { border-left: 1px solid var(--dsrl-border); }
@@ -80,6 +94,7 @@ export const CSS = `
 @media (max-width: 900px) {
   .dsrl-body { grid-template-columns: 330px minmax(0, 1fr); }
   .dsrl-nav { display: none; }
+  .dsrl-splitter { display: none; }
 }
 @media (max-width: 660px) {
   .dsrl-body { grid-template-columns: minmax(0, 1fr); }

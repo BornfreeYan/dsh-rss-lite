@@ -75,7 +75,7 @@
     "rsshub": "RSSHub",
     "rsshubBase": "我的 RSSHub 实例",
     "rsshubDocs": "官方实例列表 ↗",
-    "rsshubHint": "填了它，贴 space.bilibili.com/<uid> 就能自动转换成订阅地址。留空则不猜实例——订阅 B 站时需要你直接贴完整的 RSSHub 地址。注意公共实例常禁用 B 站路由。",    "summaryCta": "生成摘要",
+    "rsshubHint": "可填多个，用英文逗号隔开（一个不行自动换下一个）。填了它，贴 space.bilibili.com/<uid> 就能自动转换成订阅地址。留空则不猜实例——订阅 B 站时需要你直接贴完整的 RSSHub 地址。注意公共实例常禁用 B 站路由。",    "summaryCta": "生成摘要",
     "noSummary": "还没有摘要。",
     "star": "收藏",
     "unstar": "取消收藏",

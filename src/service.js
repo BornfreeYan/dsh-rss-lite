@@ -9,7 +9,7 @@
  */
 
 import { parseFeed } from './collect/parse.js'
-import { bilibiliFeedUrl, bilibiliUidFromInput } from './collect/bilibili.js'
+import { bilibiliFeedUrl, bilibiliUidFromInput, parseRsshubInstances } from './collect/bilibili.js'
 import { BROWSER_UA, resolveYouTube } from './collect/youtube.js'
 import { chunkText, chunkTranscript } from './digest/chunk.js'
 import { extractArticle } from './digest/extract.js'
@@ -405,54 +405,57 @@ export class RssService {
     if (uid === '') return null
 
     // 实例不再写死（P6g）：公共实例今天活明天死，写死等于把过期依赖塞进代码。
-    // 用户没配实例时不猜，直接说清两条路。
-    const base = String(this.settings().rsshubBase ?? '').trim().replace(/\/+$/, '')
-    if (base === '') {
+    // 允许一次配多个，按顺序试，第一个能返回条目的就用它。
+    const instances = parseRsshubInstances(this.settings().rsshubBase)
+    if (instances.length === 0) {
       throw new RssError(
         'not-feed',
         '订阅 B 站 UP 主需要先配置你的 RSSHub 实例。',
-        '两条路：① 设置 → RSSHub 里填你的实例地址（官方实例列表见设置里的链接），之后贴 space.bilibili.com/<uid> 就能自动转换；② 直接贴完整的 RSSHub 地址，例如 https://你的实例/bilibili/user/video/946974。',
+        '两条路：① 设置 → RSSHub 里填你的实例（可填多个，用英文逗号隔开，官方实例列表见设置里的链接），之后贴 space.bilibili.com/<uid> 就能自动转换；② 直接贴完整的 RSSHub 地址，例如 https://你的实例/bilibili/user/video/946974。',
       )
     }
 
-    const feedUrl = bilibiliFeedUrl(uid, base)
     await this.runtime.beginCycle()
     const policy = this.runtime.resolvePolicy('inherit')
-    try {
-      const response = await fetchFeed(feedUrl, {
-        dispatcher: this.runtime.dispatcherFor('inherit'),
-        timeoutMs: Math.max(this.config.network.timeoutMs, 20000),
-        maxBodyBytes: this.config.network.maxBodyBytes,
-        userAgent: this.config.network.userAgent,
-        proxyConfigured: policy.kind === 'proxy',
-      })
-      const feed = parseFeed(response.body, {
-        contentType: response.contentType,
-        feedUrl,
-        excerptMaxChars: this.config.items.excerptMaxChars,
-      })
-      if (feed.items.length === 0) {
-        throw new RssError(
-          'not-feed',
-          `实例连上了，但这个 UP 主（UID ${uid}）没有返回条目。`,
-          `地址：${feedUrl}。可能是 UID 写错，或该实例没有开启 bilibili 路由。`,
-        )
+    /** @type {string[]} */
+    const failures = []
+
+    for (const instance of instances) {
+      const feedUrl = bilibiliFeedUrl(uid, instance)
+      try {
+        const response = await fetchFeed(feedUrl, {
+          dispatcher: this.runtime.dispatcherFor('inherit'),
+          timeoutMs: Math.max(this.config.network.timeoutMs, 20000),
+          maxBodyBytes: this.config.network.maxBodyBytes,
+          userAgent: this.config.network.userAgent,
+          proxyConfigured: policy.kind === 'proxy',
+        })
+        const feed = parseFeed(response.body, {
+          contentType: response.contentType,
+          feedUrl,
+          excerptMaxChars: this.config.items.excerptMaxChars,
+        })
+        if (feed.items.length === 0) {
+          failures.push(`${instance}：连上了但 0 条（可能没开 bilibili 路由）`)
+          continue
+        }
+        return {
+          feedUrl,
+          uid,
+          items: feed.items.length,
+          instance,
+          note: `B 站 UP 主（UID ${uid}）经 ${instance} 订阅，${feed.items.length} 条。`,
+        }
+      } catch (error) {
+        failures.push(`${instance}：${error instanceof Error ? error.message : String(error)}`)
       }
-      return {
-        feedUrl,
-        uid,
-        items: feed.items.length,
-        instance: base,
-        note: `B 站 UP 主（UID ${uid}）经你的 RSSHub 实例订阅，${feed.items.length} 条。`,
-      }
-    } catch (error) {
-      if (error instanceof RssError) throw error
-      throw new RssError(
-        'not-feed',
-        `用你的 RSSHub 实例抓 B 站失败（UID ${uid}）。`,
-        `地址：${feedUrl}。错误：${error instanceof Error ? error.message : String(error)}。可能是实例不可达，或该实例没有开启 bilibili 路由（B 站路由常被公共实例禁用）。也可以直接贴完整的 RSSHub 地址。`,
-      )
     }
+
+    throw new RssError(
+      'not-feed',
+      `试了 ${instances.length} 个 RSSHub 实例都没能订阅这个 UP 主（UID ${uid}）。`,
+      `${failures.join('；')}。检查实例地址是否可达、是否开启了 bilibili 路由；也可以直接贴完整的 RSSHub 地址。`,
+    )
   }
 
   // ------------------------------------------------------- 摘要（P4）
@@ -512,13 +515,15 @@ export class RssService {
       instructions: read('instructions', base.instructions),
       // 界面偏好：默认不显示已读（用户要求，避免列表越堆越长）
       hideRead: stored['ui.hideRead'] !== '0',
-      // RSSHub 实例：用户自己的实例，不写死公共实例（P6g）
+      // RSSHub 实例：用户自己的实例，不写死公共实例（P6g）。可填多个，逗号分隔。
       rsshubBase: stored['rsshub.baseUrl'] ?? this.config.rsshub?.baseUrl ?? '',
+      // 列表栏宽度（可拖动）：0 表示用默认值
+      listWidth: Number(stored['ui.listWidth']) || 0,
     }
   }
 
   /**
-   * @param {{ provider?: string, model?: string, language?: string, reasoningEffort?: string, instructions?: string, hideRead?: boolean, rsshubBase?: string }} patch
+   * @param {{ provider?: string, model?: string, language?: string, reasoningEffort?: string, instructions?: string, hideRead?: boolean, rsshubBase?: string, listWidth?: number }} patch
    */
   saveSettings(patch) {
     const languages = ['zh', 'source', 'both']
@@ -540,11 +545,31 @@ export class RssService {
     }
     if (patch.hideRead !== undefined) this.store.setSetting('ui.hideRead', patch.hideRead ? '1' : '0')
     if (patch.rsshubBase !== undefined) {
-      const base = String(patch.rsshubBase).trim()
-      if (base !== '' && !/^https?:\/\//i.test(base)) {
-        throw new RssError('internal', 'RSSHub 实例地址必须以 http:// 或 https:// 开头。')
+      const text = String(patch.rsshubBase).trim()
+      if (text !== '') {
+        // 允许一次填多个实例（英文/中文逗号、空格、换行分隔），逐个校验后统一存成逗号分隔
+        const instances = parseRsshubInstances(text)
+        const rawCount = text.split(/[,，\s]+/).filter((item) => item.trim() !== '').length
+        if (instances.length === 0) {
+          throw new RssError('internal', 'RSSHub 实例地址必须以 http:// 或 https:// 开头。')
+        }
+        if (instances.length !== rawCount) {
+          throw new RssError(
+            'internal',
+            `有 ${rawCount - instances.length} 个实例地址不合法（必须以 http:// 或 https:// 开头）。`,
+          )
+        }
+        this.store.setSetting('rsshub.baseUrl', instances.join(','))
+      } else {
+        this.store.setSetting('rsshub.baseUrl', '')
       }
-      this.store.setSetting('rsshub.baseUrl', base.replace(/\/+$/, ''))
+    }
+    if (patch.listWidth !== undefined) {
+      const width = Math.round(Number(patch.listWidth))
+      if (!Number.isFinite(width) || width < 180 || width > 1200) {
+        throw new RssError('internal', '列表栏宽度超出范围（180–1200）。')
+      }
+      this.store.setSetting('ui.listWidth', String(width))
     }
     return this.settings()
   }

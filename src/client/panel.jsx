@@ -22,6 +22,11 @@ const VIEWS = [
   { id: 'starred', label: 'viewStarred' },
 ]
 
+/** 列表栏的默认/最窄宽度。最窄与第一栏同宽（用户要求：不能比导航栏还窄）。 */
+const LIST_WIDTH_DEFAULT = 372
+const LIST_WIDTH_MIN = 196
+const LIST_WIDTH_MAX = 1200
+
 /** 视频条目不做本页阅读（用户决定）。 */
 function isVideoUrl(url) {
   return /(?:^https?:\/\/(?:www\.)?youtube\.com\/watch|^https?:\/\/youtu\.be\/)/i.test(String(url ?? ''))
@@ -362,6 +367,9 @@ export function Panel() {
   const [manageOpen, setManageOpen] = React.useState(false)
   const [settingsOpen, setSettingsOpen] = React.useState(false)
   const [pendingDelete, setPendingDelete] = React.useState('')
+  // 列表栏宽度：可拖动，落在 settings 里（ui.listWidth），刷新后保留
+  const [listWidth, setListWidth] = React.useState(LIST_WIDTH_DEFAULT)
+  const dragRef = React.useRef(null)
 
   const alive = React.useRef(true)
   const articleCache = React.useRef(new Map())
@@ -432,6 +440,41 @@ export function Panel() {
   React.useEffect(() => {
     setPinned(null)
   }, [view, sourceId])
+
+  // 从设置里恢复列宽（0 表示还没存过）
+  React.useEffect(() => {
+    const stored = Number(snapshot?.settings?.listWidth) || 0
+    if (stored >= LIST_WIDTH_MIN) {
+      setListWidth(Math.min(stored, LIST_WIDTH_MAX))
+    }
+  }, [snapshot?.settings?.listWidth])
+
+  const onSplitterDown = React.useCallback(
+    (event) => {
+      event.preventDefault()
+      event.currentTarget.setPointerCapture?.(event.pointerId)
+      dragRef.current = { startX: event.clientX, startWidth: listWidth }
+    },
+    [listWidth],
+  )
+
+  const onSplitterMove = React.useCallback((event) => {
+    const drag = dragRef.current
+    if (!drag) return
+    const next = drag.startWidth + (event.clientX - drag.startX)
+    setListWidth(Math.min(Math.max(LIST_WIDTH_MIN, Math.round(next)), LIST_WIDTH_MAX))
+  }, [])
+
+  const onSplitterUp = React.useCallback(
+    (event) => {
+      if (!dragRef.current) return
+      dragRef.current = null
+      event.currentTarget.releasePointerCapture?.(event.pointerId)
+      // 松手才落库，拖动过程中不发请求
+      void postAction({ action: 'saveSettings', listWidth }).catch(() => {})
+    },
+    [listWidth],
+  )
 
   const run = React.useCallback(
     async (label, payload, done) => {
@@ -685,8 +728,25 @@ export function Panel() {
         </p>
       ) : null}
 
-      <div className="dsrl-body" data-detail={selectedId !== ''} data-manage={manageOpen}>
+      <div
+        className="dsrl-body"
+        data-detail={selectedId !== ''}
+        data-manage={manageOpen}
+        style={{ '--dsrl-list-w': `${listWidth}px` }}
+      >
         {body}
+        {!manageOpen ? (
+          <div
+            className="dsrl-splitter"
+            style={{ left: `calc(196px + ${listWidth}px - 3px)` }}
+            role="separator"
+            aria-orientation="vertical"
+            onPointerDown={onSplitterDown}
+            onPointerMove={onSplitterMove}
+            onPointerUp={onSplitterUp}
+            onPointerCancel={onSplitterUp}
+          />
+        ) : null}
       </div>
 
       {addOpen ? <AddDialog t={t} busy={busy !== ''} onClose={() => setAddOpen(false)} onSubmit={onAdd} /> : null}

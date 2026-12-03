@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { BILIBILI_INSTANCES, bilibiliFeedUrl, bilibiliUidFromInput } from '../src/collect/bilibili.js'
+import { BILIBILI_INSTANCES, bilibiliFeedUrl, bilibiliUidFromInput, parseRsshubInstances } from '../src/collect/bilibili.js'
 import { stripFrontmatter, stripLeadingMetadataBlock } from '../src/client/text.js'
 
 // ------------------------------------------------------------------ B 站
@@ -29,6 +29,26 @@ test('bilibiliFeedUrl：拼出 RSSHub 路径且处理尾部斜杠', () => {
 test('实例列表非空且都是 https', () => {
   assert.ok(BILIBILI_INSTANCES.length > 0)
   for (const instance of BILIBILI_INSTANCES) assert.match(instance, /^https:\/\//)
+})
+
+test('parseRsshubInstances：多个实例按逗号/空格/换行切分', () => {
+  assert.deepEqual(
+    parseRsshubInstances('https://a.example, https://b.example'),
+    ['https://a.example', 'https://b.example'],
+  )
+  assert.deepEqual(
+    parseRsshubInstances('https://a.example，https://b.example\nhttps://c.example'),
+    ['https://a.example', 'https://b.example', 'https://c.example'],
+  )
+})
+
+test('parseRsshubInstances：去重、去尾部斜杠、丢掉非法项', () => {
+  assert.deepEqual(
+    parseRsshubInstances('https://a.example//, https://a.example, ftp://b.example, 随便写的'),
+    ['https://a.example'],
+  )
+  assert.deepEqual(parseRsshubInstances(''), [])
+  assert.deepEqual(parseRsshubInstances('   '), [])
 })
 
 // -------------------------------------------------------- frontmatter

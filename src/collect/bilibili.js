@@ -41,6 +41,24 @@ export function bilibiliUidFromInput(input) {
 }
 
 /**
+ * 解析用户填的 RSSHub 实例列表。
+ *
+ * 用户会有多个实例（一个挂了换另一个），所以允许一次填多个：
+ * 英文逗号、中文逗号、空格、换行都当分隔符。去重、去尾部斜杠、丢掉非法项。
+ *
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function parseRsshubInstances(text) {
+  const raw = String(text ?? '')
+    .split(/[,，\s]+/)
+    .map((item) => item.trim().replace(/\/+$/, ''))
+    .filter((item) => item !== '')
+  const valid = raw.filter((item) => /^https?:\/\/[^\s/]+/i.test(item))
+  return [...new Set(valid)]
+}
+
+/**
  * @param {string} uid
  * @param {string} instance
  * @returns {string}

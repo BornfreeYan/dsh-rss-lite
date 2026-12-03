@@ -36,17 +36,4169 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/client/index.jsx
 var index_exports = {};
 __export(index_exports, {
-  apply: () => apply,
+  apply: () => apply3,
   inject: () => inject
 });
 module.exports = __toCommonJS(index_exports);
+var import_react4 = __toESM(require("react"), 1);
+
+// src/client/panel.jsx
+var import_react3 = __toESM(require("react"), 1);
+
+// src/client/prose.jsx
 var import_react = __toESM(require("react"), 1);
+
+// node_modules/dompurify/dist/purify.es.mjs
+function _OverloadYield(e, d) {
+  this.v = e, this.k = d;
+}
+function _arrayLikeToArray(r, a) {
+  (null == a || a > r.length) && (a = r.length);
+  for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e];
+  return n;
+}
+function _iterableToArrayLimit(r, t) {
+  var e = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"];
+  if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r;
+  if (null != e) {
+    var l3, n, i, a, u = [], o = true, f = false;
+    try {
+      if (i = (e = e.call(r)).next, 0 === t) {
+        if (Object(e) !== e) return;
+        o = false;
+      } else for (; !(o = (l3 = i.call(e)).done) && (u.push(l3.value), u.length !== t); o = true) ;
+    } catch (r2) {
+      f = true, n = r2;
+    } finally {
+      try {
+        if (!o && null != e.return && (a = e.return(), Object(a) !== a)) return;
+      } finally {
+        if (f) throw n;
+      }
+    }
+    return u;
+  }
+}
+function _nonIterableRest() {
+  throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
+}
+function _slicedToArray(r, e) {
+  return _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest();
+}
+function _unsupportedIterableToArray(r, a) {
+  if (r) {
+    if ("string" == typeof r) return _arrayLikeToArray(r, a);
+    var t = {}.toString.call(r).slice(8, -1);
+    return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0;
+  }
+}
+function AsyncGenerator(e) {
+  var t, n;
+  function resume(t2, n2) {
+    try {
+      var r = e[t2](n2), o = r.value, u = o instanceof _OverloadYield;
+      Promise.resolve(u ? o.v : o).then(function(n3) {
+        if (u) {
+          var i = "return" === t2 && o.k ? t2 : "next";
+          if (!o.k || n3.done) return resume(i, n3);
+          n3 = e[i](n3).value;
+        }
+        settle(!!r.done, n3);
+      }, function(e2) {
+        resume("throw", e2);
+      });
+    } catch (e2) {
+      settle(2, e2);
+    }
+  }
+  function settle(e2, r) {
+    2 === e2 ? t.reject(r) : t.resolve({
+      value: r,
+      done: e2
+    }), (t = t.next) ? resume(t.key, t.arg) : n = null;
+  }
+  this._invoke = function(e2, r) {
+    return new Promise(function(o, u) {
+      var i = {
+        key: e2,
+        arg: r,
+        resolve: o,
+        reject: u,
+        next: null
+      };
+      n ? n = n.next = i : (t = n = i, resume(e2, r));
+    });
+  }, "function" != typeof e.return && (this.return = void 0);
+}
+AsyncGenerator.prototype["function" == typeof Symbol && Symbol.asyncIterator || "@@asyncIterator"] = function() {
+  return this;
+}, AsyncGenerator.prototype.next = function(e) {
+  return this._invoke("next", e);
+}, AsyncGenerator.prototype.throw = function(e) {
+  return this._invoke("throw", e);
+}, AsyncGenerator.prototype.return = function(e) {
+  return this._invoke("return", e);
+};
+var entries = Object.entries;
+var objectKeys = Object.keys;
+var setPrototypeOf = Object.setPrototypeOf;
+var isFrozen = Object.isFrozen;
+var getPrototypeOf = Object.getPrototypeOf;
+var getOwnPropertyDescriptor = Object.getOwnPropertyDescriptor;
+var freeze = Object.freeze;
+var seal = Object.seal;
+var create = Object.create;
+var _ref = typeof Reflect !== "undefined" && Reflect;
+var apply = _ref.apply;
+var construct = _ref.construct;
+if (!freeze) freeze = function freeze2(x) {
+  return x;
+};
+if (!seal) seal = function seal2(x) {
+  return x;
+};
+if (!apply) apply = function apply2(func, thisArg) {
+  for (var _len = arguments.length, args = new Array(_len > 2 ? _len - 2 : 0), _key = 2; _key < _len; _key++) args[_key - 2] = arguments[_key];
+  return func.apply(thisArg, args);
+};
+if (!construct) construct = function construct2(Func) {
+  for (var _len2 = arguments.length, args = new Array(_len2 > 1 ? _len2 - 1 : 0), _key2 = 1; _key2 < _len2; _key2++) args[_key2 - 1] = arguments[_key2];
+  return new Func(...args);
+};
+var arrayForEach = unapply(Array.prototype.forEach);
+var arrayLastIndexOf = unapply(Array.prototype.lastIndexOf);
+var arrayPop = unapply(Array.prototype.pop);
+var arrayPush = unapply(Array.prototype.push);
+var arraySlice = unapply(Array.prototype.slice);
+var arraySplice = unapply(Array.prototype.splice);
+var arrayIsArray = Array.isArray;
+var setCreate = unconstruct(Set);
+var setAdd = unapply(Set.prototype.add);
+var setHas = unapply(Set.prototype.has);
+var setDelete = unapply(Set.prototype.delete);
+var mapCreate = unconstruct(Map);
+var mapGet = unapply(Map.prototype.get);
+var mapSet = unapply(Map.prototype.set);
+var stringToLowerCase = unapply(String.prototype.toLowerCase);
+var stringToString = unapply(String.prototype.toString);
+var stringMatch = unapply(String.prototype.match);
+var stringReplace = unapply(String.prototype.replace);
+var stringIndexOf = unapply(String.prototype.indexOf);
+var stringTrim = unapply(String.prototype.trim);
+var numberToString = unapply(Number.prototype.toString);
+var booleanToString = unapply(Boolean.prototype.toString);
+var bigintToString = typeof BigInt === "undefined" ? null : unapply(BigInt.prototype.toString);
+var symbolToString = typeof Symbol === "undefined" ? null : unapply(Symbol.prototype.toString);
+var objectHasOwnProperty = unapply(Object.prototype.hasOwnProperty);
+var objectToString = unapply(Object.prototype.toString);
+var regExpTestRaw = RegExp.prototype.test;
+var regExpTest = function regExpTest2(regExp, value) {
+  if (regExp instanceof RegExp) regExp.lastIndex = 0;
+  return apply(regExpTestRaw, regExp, [value]);
+};
+var typeErrorCreate = unconstruct(TypeError);
+function unapply(func) {
+  return function(thisArg) {
+    for (var _len3 = arguments.length, args = new Array(_len3 > 1 ? _len3 - 1 : 0), _key3 = 1; _key3 < _len3; _key3++) args[_key3 - 1] = arguments[_key3];
+    return apply(func, thisArg, args);
+  };
+}
+function unconstruct(Func) {
+  return function() {
+    for (var _len4 = arguments.length, args = new Array(_len4), _key4 = 0; _key4 < _len4; _key4++) args[_key4] = arguments[_key4];
+    return construct(Func, args);
+  };
+}
+function addToSet(set, array) {
+  let transformCaseFunc = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : stringToLowerCase;
+  if (setPrototypeOf) setPrototypeOf(set, null);
+  if (!arrayIsArray(array)) return set;
+  let l3 = array.length;
+  while (l3--) {
+    let element = array[l3];
+    if (typeof element === "string") {
+      const lcElement = transformCaseFunc(element);
+      if (lcElement !== element) {
+        if (!isFrozen(array)) array[l3] = lcElement;
+        element = lcElement;
+      }
+    }
+    set[element] = true;
+  }
+  return set;
+}
+function cleanArray(array) {
+  for (let index = 0; index < array.length; index++) if (!objectHasOwnProperty(array, index)) array[index] = null;
+  return array;
+}
+function clone(object) {
+  const newObject = create(null);
+  for (const _ref2 of entries(object)) {
+    var _ref3 = _slicedToArray(_ref2, 2);
+    const property = _ref3[0];
+    const value = _ref3[1];
+    if (objectHasOwnProperty(object, property)) {
+      if (arrayIsArray(value)) newObject[property] = cleanArray(value);
+      else if (value && typeof value === "object" && value.constructor === Object) newObject[property] = clone(value);
+      else newObject[property] = value;
+    }
+  }
+  return newObject;
+}
+function cloneSet(set) {
+  const newSet = create(null);
+  const keys = objectKeys(set);
+  let l3 = keys.length;
+  while (l3--) newSet[keys[l3]] = set[keys[l3]];
+  return newSet;
+}
+function stringifyValue(value) {
+  switch (typeof value) {
+    case "string":
+      return value;
+    case "number":
+      return numberToString(value);
+    case "boolean":
+      return booleanToString(value);
+    case "bigint":
+      return bigintToString ? bigintToString(value) : "0";
+    case "symbol":
+      return symbolToString ? symbolToString(value) : "Symbol()";
+    case "undefined":
+      return objectToString(value);
+    case "function":
+    case "object": {
+      if (value === null) return objectToString(value);
+      const valueAsRecord = value;
+      const valueToString = lookupGetter(valueAsRecord, "toString");
+      if (typeof valueToString === "function") {
+        const stringified = valueToString(valueAsRecord);
+        return typeof stringified === "string" ? stringified : objectToString(stringified);
+      }
+      return objectToString(value);
+    }
+    default:
+      return objectToString(value);
+  }
+}
+function lookupGetter(object, prop) {
+  while (object !== null) {
+    const desc = getOwnPropertyDescriptor(object, prop);
+    if (desc) {
+      if (desc.get) return unapply(desc.get);
+      if (typeof desc.value === "function") return unapply(desc.value);
+    }
+    object = getPrototypeOf(object);
+  }
+  function fallbackValue() {
+    return null;
+  }
+  return fallbackValue;
+}
+function lookupAccessor(object, prop) {
+  while (object !== null) {
+    const desc = getOwnPropertyDescriptor(object, prop);
+    if (desc) return desc.get ? unapply(desc.get) : null;
+    object = getPrototypeOf(object);
+  }
+  return null;
+}
+function isRegex(value) {
+  if (!value) return false;
+  try {
+    regExpTest(value, "");
+    return true;
+  } catch (_unused) {
+    return false;
+  }
+}
+var html$1 = freeze([
+  "a",
+  "abbr",
+  "acronym",
+  "address",
+  "area",
+  "article",
+  "aside",
+  "audio",
+  "b",
+  "bdi",
+  "bdo",
+  "big",
+  "blink",
+  "blockquote",
+  "body",
+  "br",
+  "button",
+  "canvas",
+  "caption",
+  "center",
+  "cite",
+  "code",
+  "col",
+  "colgroup",
+  "content",
+  "data",
+  "datalist",
+  "dd",
+  "decorator",
+  "del",
+  "details",
+  "dfn",
+  "dialog",
+  "dir",
+  "div",
+  "dl",
+  "dt",
+  "element",
+  "em",
+  "fieldset",
+  "figcaption",
+  "figure",
+  "font",
+  "footer",
+  "form",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "head",
+  "header",
+  "hgroup",
+  "hr",
+  "html",
+  "i",
+  "img",
+  "input",
+  "ins",
+  "kbd",
+  "label",
+  "legend",
+  "li",
+  "main",
+  "map",
+  "mark",
+  "marquee",
+  "menu",
+  "menuitem",
+  "meter",
+  "nav",
+  "nobr",
+  "ol",
+  "optgroup",
+  "option",
+  "output",
+  "p",
+  "picture",
+  "pre",
+  "progress",
+  "q",
+  "rp",
+  "rt",
+  "ruby",
+  "s",
+  "samp",
+  "search",
+  "section",
+  "select",
+  "shadow",
+  "slot",
+  "small",
+  "source",
+  "spacer",
+  "span",
+  "strike",
+  "strong",
+  "style",
+  "sub",
+  "summary",
+  "sup",
+  "table",
+  "tbody",
+  "td",
+  "template",
+  "textarea",
+  "tfoot",
+  "th",
+  "thead",
+  "time",
+  "tr",
+  "track",
+  "tt",
+  "u",
+  "ul",
+  "var",
+  "video",
+  "wbr"
+]);
+var svg$1 = freeze([
+  "svg",
+  "a",
+  "altglyph",
+  "altglyphdef",
+  "altglyphitem",
+  "animatecolor",
+  "animatemotion",
+  "animatetransform",
+  "circle",
+  "clippath",
+  "defs",
+  "desc",
+  "ellipse",
+  "filter",
+  "font",
+  "g",
+  "glyph",
+  "glyphref",
+  "hkern",
+  "image",
+  "line",
+  "lineargradient",
+  "marker",
+  "mask",
+  "metadata",
+  "mpath",
+  "path",
+  "pattern",
+  "polygon",
+  "polyline",
+  "radialgradient",
+  "rect",
+  "stop",
+  "style",
+  "switch",
+  "symbol",
+  "text",
+  "textpath",
+  "title",
+  "tref",
+  "tspan",
+  "view",
+  "vkern"
+]);
+var svgFilters = freeze([
+  "feBlend",
+  "feColorMatrix",
+  "feComponentTransfer",
+  "feComposite",
+  "feConvolveMatrix",
+  "feDiffuseLighting",
+  "feDisplacementMap",
+  "feDistantLight",
+  "feDropShadow",
+  "feFlood",
+  "feFuncA",
+  "feFuncB",
+  "feFuncG",
+  "feFuncR",
+  "feGaussianBlur",
+  "feImage",
+  "feMerge",
+  "feMergeNode",
+  "feMorphology",
+  "feOffset",
+  "fePointLight",
+  "feSpecularLighting",
+  "feSpotLight",
+  "feTile",
+  "feTurbulence"
+]);
+var svgDisallowed = freeze([
+  "animate",
+  "color-profile",
+  "cursor",
+  "discard",
+  "font-face",
+  "font-face-format",
+  "font-face-name",
+  "font-face-src",
+  "font-face-uri",
+  "foreignobject",
+  "hatch",
+  "hatchpath",
+  "mesh",
+  "meshgradient",
+  "meshpatch",
+  "meshrow",
+  "missing-glyph",
+  "script",
+  "set",
+  "solidcolor",
+  "unknown",
+  "use"
+]);
+var mathMl$1 = freeze([
+  "math",
+  "menclose",
+  "merror",
+  "mfenced",
+  "mfrac",
+  "mglyph",
+  "mi",
+  "mlabeledtr",
+  "mmultiscripts",
+  "mn",
+  "mo",
+  "mover",
+  "mpadded",
+  "mphantom",
+  "mroot",
+  "mrow",
+  "ms",
+  "mspace",
+  "msqrt",
+  "mstyle",
+  "msub",
+  "msup",
+  "msubsup",
+  "mtable",
+  "mtd",
+  "mtext",
+  "mtr",
+  "munder",
+  "munderover",
+  "mprescripts"
+]);
+var mathMlDisallowed = freeze([
+  "maction",
+  "maligngroup",
+  "malignmark",
+  "mlongdiv",
+  "mscarries",
+  "mscarry",
+  "msgroup",
+  "mstack",
+  "msline",
+  "msrow",
+  "semantics",
+  "annotation",
+  "annotation-xml",
+  "mprescripts",
+  "none"
+]);
+var text = freeze(["#text"]);
+var html = freeze([
+  "accept",
+  "action",
+  "align",
+  "alt",
+  "autocapitalize",
+  "autocomplete",
+  "autopictureinpicture",
+  "autoplay",
+  "background",
+  "bgcolor",
+  "border",
+  "capture",
+  "cellpadding",
+  "cellspacing",
+  "checked",
+  "cite",
+  "class",
+  "clear",
+  "color",
+  "cols",
+  "colspan",
+  "command",
+  "commandfor",
+  "controls",
+  "controlslist",
+  "coords",
+  "crossorigin",
+  "datetime",
+  "decoding",
+  "default",
+  "dir",
+  "disabled",
+  "disablepictureinpicture",
+  "disableremoteplayback",
+  "download",
+  "draggable",
+  "enctype",
+  "enterkeyhint",
+  "exportparts",
+  "face",
+  "for",
+  "headers",
+  "height",
+  "hidden",
+  "high",
+  "href",
+  "hreflang",
+  "id",
+  "inert",
+  "inputmode",
+  "integrity",
+  "ismap",
+  "kind",
+  "label",
+  "lang",
+  "list",
+  "loading",
+  "loop",
+  "low",
+  "max",
+  "maxlength",
+  "media",
+  "method",
+  "min",
+  "minlength",
+  "multiple",
+  "muted",
+  "name",
+  "nonce",
+  "noshade",
+  "novalidate",
+  "nowrap",
+  "open",
+  "optimum",
+  "part",
+  "pattern",
+  "placeholder",
+  "playsinline",
+  "popover",
+  "popovertarget",
+  "popovertargetaction",
+  "poster",
+  "preload",
+  "pubdate",
+  "radiogroup",
+  "readonly",
+  "rel",
+  "required",
+  "rev",
+  "reversed",
+  "role",
+  "rows",
+  "rowspan",
+  "spellcheck",
+  "scope",
+  "selected",
+  "shape",
+  "size",
+  "sizes",
+  "slot",
+  "span",
+  "srclang",
+  "start",
+  "src",
+  "srcset",
+  "step",
+  "style",
+  "summary",
+  "tabindex",
+  "title",
+  "translate",
+  "type",
+  "usemap",
+  "valign",
+  "value",
+  "width",
+  "wrap",
+  "xmlns"
+]);
+var svg = freeze([
+  "accent-height",
+  "accumulate",
+  "additive",
+  "alignment-baseline",
+  "amplitude",
+  "ascent",
+  "attributename",
+  "attributetype",
+  "azimuth",
+  "basefrequency",
+  "baseline-shift",
+  "begin",
+  "bias",
+  "by",
+  "class",
+  "clip",
+  "clippathunits",
+  "clip-path",
+  "clip-rule",
+  "color",
+  "color-interpolation",
+  "color-interpolation-filters",
+  "color-profile",
+  "color-rendering",
+  "cx",
+  "cy",
+  "d",
+  "dx",
+  "dy",
+  "diffuseconstant",
+  "direction",
+  "display",
+  "divisor",
+  "dominant-baseline",
+  "dur",
+  "edgemode",
+  "elevation",
+  "end",
+  "exponent",
+  "fill",
+  "fill-opacity",
+  "fill-rule",
+  "filter",
+  "filterunits",
+  "flood-color",
+  "flood-opacity",
+  "font-family",
+  "font-size",
+  "font-size-adjust",
+  "font-stretch",
+  "font-style",
+  "font-variant",
+  "font-weight",
+  "fx",
+  "fy",
+  "g1",
+  "g2",
+  "glyph-name",
+  "glyphref",
+  "gradientunits",
+  "gradienttransform",
+  "height",
+  "href",
+  "id",
+  "image-rendering",
+  "in",
+  "in2",
+  "intercept",
+  "k",
+  "k1",
+  "k2",
+  "k3",
+  "k4",
+  "kerning",
+  "keypoints",
+  "keysplines",
+  "keytimes",
+  "lang",
+  "lengthadjust",
+  "letter-spacing",
+  "kernelmatrix",
+  "kernelunitlength",
+  "lighting-color",
+  "local",
+  "marker-end",
+  "marker-mid",
+  "marker-start",
+  "markerheight",
+  "markerunits",
+  "markerwidth",
+  "maskcontentunits",
+  "maskunits",
+  "max",
+  "mask",
+  "mask-type",
+  "media",
+  "method",
+  "mode",
+  "min",
+  "name",
+  "numoctaves",
+  "offset",
+  "operator",
+  "opacity",
+  "order",
+  "orient",
+  "orientation",
+  "origin",
+  "overflow",
+  "paint-order",
+  "path",
+  "pathlength",
+  "patterncontentunits",
+  "patterntransform",
+  "patternunits",
+  "pointer-events",
+  "points",
+  "preservealpha",
+  "preserveaspectratio",
+  "primitiveunits",
+  "r",
+  "rx",
+  "ry",
+  "radius",
+  "refx",
+  "refy",
+  "repeatcount",
+  "repeatdur",
+  "restart",
+  "result",
+  "rotate",
+  "scale",
+  "seed",
+  "shape-rendering",
+  "slope",
+  "specularconstant",
+  "specularexponent",
+  "spreadmethod",
+  "startoffset",
+  "stddeviation",
+  "stitchtiles",
+  "stop-color",
+  "stop-opacity",
+  "stroke-dasharray",
+  "stroke-dashoffset",
+  "stroke-linecap",
+  "stroke-linejoin",
+  "stroke-miterlimit",
+  "stroke-opacity",
+  "stroke",
+  "stroke-width",
+  "style",
+  "surfacescale",
+  "systemlanguage",
+  "tabindex",
+  "tablevalues",
+  "targetx",
+  "targety",
+  "transform",
+  "transform-origin",
+  "text-anchor",
+  "text-decoration",
+  "text-orientation",
+  "text-rendering",
+  "textlength",
+  "type",
+  "u1",
+  "u2",
+  "unicode",
+  "values",
+  "vector-effect",
+  "viewbox",
+  "visibility",
+  "version",
+  "vert-adv-y",
+  "vert-origin-x",
+  "vert-origin-y",
+  "width",
+  "word-spacing",
+  "wrap",
+  "writing-mode",
+  "xchannelselector",
+  "ychannelselector",
+  "x",
+  "x1",
+  "x2",
+  "xmlns",
+  "y",
+  "y1",
+  "y2",
+  "z",
+  "zoomandpan"
+]);
+var mathMl = freeze([
+  "accent",
+  "accentunder",
+  "align",
+  "bevelled",
+  "close",
+  "columnalign",
+  "columnlines",
+  "columnspacing",
+  "columnspan",
+  "denomalign",
+  "depth",
+  "dir",
+  "display",
+  "displaystyle",
+  "encoding",
+  "fence",
+  "frame",
+  "height",
+  "href",
+  "id",
+  "largeop",
+  "length",
+  "linethickness",
+  "lquote",
+  "lspace",
+  "mathbackground",
+  "mathcolor",
+  "mathsize",
+  "mathvariant",
+  "maxsize",
+  "minsize",
+  "movablelimits",
+  "notation",
+  "numalign",
+  "open",
+  "rowalign",
+  "rowlines",
+  "rowspacing",
+  "rowspan",
+  "rspace",
+  "rquote",
+  "scriptlevel",
+  "scriptminsize",
+  "scriptsizemultiplier",
+  "selection",
+  "separator",
+  "separators",
+  "stretchy",
+  "subscriptshift",
+  "supscriptshift",
+  "symmetric",
+  "voffset",
+  "width",
+  "xmlns"
+]);
+var xml = freeze([
+  "xlink:href",
+  "xml:id",
+  "xlink:title",
+  "xml:space",
+  "xmlns:xlink"
+]);
+var MUSTACHE_EXPR = seal(/{{[\w\W]*|^[\w\W]*}}/g);
+var ERB_EXPR = seal(/<%[\w\W]*|^[\w\W]*%>/g);
+var TMPLIT_EXPR = seal(/\${[\w\W]*/g);
+var TMPL_MARKER = seal(/{{|}}|\${|<%|%>/);
+var NON_WHITESPACE = seal(/[^\t\n\f\r ]/);
+var NUL = seal(/\u0000/g);
+var DATA_ATTR = seal(/^data-[\-\w.\u00B7-\uFFFF]+$/);
+var ARIA_ATTR = seal(/^aria-[\-\w]+$/);
+var IS_ALLOWED_URI = seal(/^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|matrix):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i);
+var IS_SCRIPT_OR_DATA = seal(/^(?:\w+script|data):/i);
+var ATTR_WHITESPACE = seal(/[\u0000-\u0020\u00A0\u1680\u180E\u2000-\u2029\u205F\u3000]/g);
+var DOCTYPE_NAME = seal(/^html$/i);
+var CUSTOM_ELEMENT = seal(/^[a-z][.\w]*(-[.\w]+)+$/i);
+var ELEMENT_MARKUP_PROBE = seal(/<[/\w!]/g);
+var COMMENT_MARKUP_PROBE = seal(/<[/\w]/g);
+var COMMENT_UNSAFE = seal(/<[/\w]|^-?>|--!?>|<!-$/g);
+var FALLBACK_TAG_CLOSE = seal(/<\/no(script|embed|frames)/i);
+var SELF_CLOSING_TAG = seal(/\/>/i);
+var ATTR_VALUE_BREAKOUT = seal(/((--!?|])>)|<\/(style|script|title|xmp|textarea|noscript|iframe|noembed|noframes)/i);
+var LEADING_WHITESPACE = seal(/^[\r\n\t ]+/);
+var NODE_TYPE = {
+  element: 1,
+  text: 3,
+  processingInstruction: 7,
+  comment: 8,
+  document: 9,
+  documentFragment: 11
+};
+var LITERAL_TEXT_ELEMENTS = freeze(addToSet({}, [
+  "style",
+  "script",
+  "xmp",
+  "iframe",
+  "noembed",
+  "noframes",
+  "plaintext",
+  "noscript"
+]));
+var ESCAPABLE_TEXT_ELEMENTS = freeze(addToSet({}, ["textarea", "title"]));
+var VOID_ELEMENTS = freeze(addToSet({}, [
+  "area",
+  "base",
+  "basefont",
+  "bgsound",
+  "br",
+  "col",
+  "embed",
+  "frame",
+  "hr",
+  "img",
+  "input",
+  "keygen",
+  "link",
+  "meta",
+  "param",
+  "source",
+  "track",
+  "wbr"
+]));
+var getGlobal = function getGlobal2() {
+  return typeof window === "undefined" ? null : window;
+};
+var _createTrustedTypesPolicy = function _createTrustedTypesPolicy2(trustedTypes, purifyHostElement) {
+  if (typeof trustedTypes !== "object" || typeof trustedTypes.createPolicy !== "function") return null;
+  let suffix = null;
+  const ATTR_NAME = "data-tt-policy-suffix";
+  if (purifyHostElement && purifyHostElement.hasAttribute(ATTR_NAME)) suffix = purifyHostElement.getAttribute(ATTR_NAME);
+  const policyName = "dompurify" + (suffix ? "#" + suffix : "");
+  try {
+    return trustedTypes.createPolicy(policyName, {
+      createHTML(html2) {
+        return html2;
+      },
+      createScriptURL(scriptUrl) {
+        return scriptUrl;
+      }
+    });
+  } catch (_) {
+    console.warn("TrustedTypes policy " + policyName + " could not be created.");
+    return null;
+  }
+};
+var _createHooksMap = function _createHooksMap2() {
+  return {
+    afterSanitizeAttributes: [],
+    afterSanitizeElements: [],
+    afterSanitizeShadowDOM: [],
+    beforeSanitizeAttributes: [],
+    beforeSanitizeElements: [],
+    beforeSanitizeShadowDOM: [],
+    uponSanitizeAttribute: [],
+    uponSanitizeElement: [],
+    uponSanitizeShadowNode: []
+  };
+};
+var _resolveSetOption = function _resolveSetOption2(cfg, key, fallback, options) {
+  return objectHasOwnProperty(cfg, key) && arrayIsArray(cfg[key]) ? addToSet(options.base ? cloneSet(options.base) : {}, cfg[key], options.transform) : fallback;
+};
+var _resolveObjectOption = function _resolveObjectOption2(cfg, key, fallback) {
+  const value = objectHasOwnProperty(cfg, key) ? cfg[key] : void 0;
+  return value && typeof value === "object" ? clone(value) : fallback;
+};
+function createDOMPurify() {
+  let window2 = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : getGlobal();
+  const DOMPurify = (root) => createDOMPurify(root);
+  DOMPurify.version = "3.5.1";
+  DOMPurify.removed = [];
+  if (!window2 || !window2.document || window2.document.nodeType !== NODE_TYPE.document || !window2.Element) {
+    DOMPurify.isSupported = false;
+    return DOMPurify;
+  }
+  let document2 = window2.document;
+  const originalDocument = document2;
+  const currentScript = originalDocument.currentScript;
+  const HTMLTemplateElement = window2.HTMLTemplateElement, Node = window2.Node, Element = window2.Element, NodeFilter = window2.NodeFilter, DOMParser2 = window2.DOMParser, MutationObserver = window2.MutationObserver, trustedTypes = window2.trustedTypes;
+  const ElementPrototype = Element.prototype;
+  const remove = lookupGetter(ElementPrototype, "remove");
+  const removeChild = lookupGetter(ElementPrototype, "removeChild");
+  const removeAttributeNode = lookupGetter(ElementPrototype, "removeAttributeNode");
+  const getNextSibling = lookupGetter(ElementPrototype, "nextSibling");
+  const getChildNodes = lookupGetter(ElementPrototype, "childNodes");
+  const getParentNode = lookupGetter(ElementPrototype, "parentNode");
+  const getShadowRoot = lookupGetter(ElementPrototype, "shadowRoot");
+  const getAttributes = lookupGetter(ElementPrototype, "attributes");
+  const getNodeType = Node && Node.prototype ? lookupGetter(Node.prototype, "nodeType") : null;
+  const getNodeName = Node && Node.prototype ? lookupGetter(Node.prototype, "nodeName") : null;
+  const getOwnerDocument = Node && Node.prototype ? lookupGetter(Node.prototype, "ownerDocument") : null;
+  const _readNodeType = function _readNodeType2(node) {
+    return getNodeType ? getNodeType(node) : node.nodeType;
+  };
+  const _readNodeName = function _readNodeName2(node) {
+    return getNodeName ? getNodeName(node) : node.nodeName;
+  };
+  const getNamespaceURI = lookupAccessor(ElementPrototype, "namespaceURI");
+  const _readNamespaceURI = function _readNamespaceURI2(element) {
+    return getNamespaceURI ? getNamespaceURI(element) : element.namespaceURI;
+  };
+  const _readAttributes = function _readAttributes2(node) {
+    return _readNodeType(node) === NODE_TYPE.element ? getAttributes(node) : null;
+  };
+  if (typeof HTMLTemplateElement === "function") {
+    const template = document2.createElement("template");
+    if (template.content && template.content.ownerDocument) document2 = template.content.ownerDocument;
+  }
+  let trustedTypesPolicy;
+  let emptyHTML = "";
+  let defaultTrustedTypesPolicy;
+  let defaultTrustedTypesPolicyResolved = false;
+  let IN_TRUSTED_TYPES_POLICY = 0;
+  const _assertNotInTrustedTypesPolicy = function _assertNotInTrustedTypesPolicy2() {
+    if (IN_TRUSTED_TYPES_POLICY > 0) throw typeErrorCreate('A configured TRUSTED_TYPES_POLICY callback (createHTML or createScriptURL) must not call DOMPurify.sanitize, as that causes infinite recursion. Do not pass a policy whose callbacks wrap DOMPurify as TRUSTED_TYPES_POLICY; see the "DOMPurify and Trusted Types" section of the README.');
+  };
+  const _createTrustedHTML = function _createTrustedHTML2(html2) {
+    _assertNotInTrustedTypesPolicy();
+    IN_TRUSTED_TYPES_POLICY++;
+    try {
+      return trustedTypesPolicy.createHTML(html2);
+    } finally {
+      IN_TRUSTED_TYPES_POLICY--;
+    }
+  };
+  const _signOutput = function _signOutput2(html2) {
+    return trustedTypesPolicy && RETURN_TRUSTED_TYPE ? _createTrustedHTML(html2) : html2;
+  };
+  const _createTrustedScriptURL = function _createTrustedScriptURL2(scriptUrl) {
+    _assertNotInTrustedTypesPolicy();
+    IN_TRUSTED_TYPES_POLICY++;
+    try {
+      return trustedTypesPolicy.createScriptURL(scriptUrl);
+    } finally {
+      IN_TRUSTED_TYPES_POLICY--;
+    }
+  };
+  const _getDefaultTrustedTypesPolicy = function _getDefaultTrustedTypesPolicy2() {
+    if (!defaultTrustedTypesPolicyResolved) {
+      defaultTrustedTypesPolicy = _createTrustedTypesPolicy(trustedTypes, currentScript);
+      defaultTrustedTypesPolicyResolved = true;
+    }
+    return defaultTrustedTypesPolicy;
+  };
+  const _document = document2, implementation = _document.implementation, createNodeIterator = _document.createNodeIterator, createDocumentFragment = _document.createDocumentFragment, getElementsByTagName = _document.getElementsByTagName;
+  const importNode = originalDocument.importNode;
+  let hooks = _createHooksMap();
+  DOMPurify.isSupported = typeof entries === "function" && typeof getParentNode === "function" && implementation && implementation.createHTMLDocument !== void 0;
+  const MUSTACHE_EXPR$1 = MUSTACHE_EXPR, ERB_EXPR$1 = ERB_EXPR, TMPLIT_EXPR$1 = TMPLIT_EXPR, DATA_ATTR$1 = DATA_ATTR, ARIA_ATTR$1 = ARIA_ATTR, IS_SCRIPT_OR_DATA$1 = IS_SCRIPT_OR_DATA, ATTR_WHITESPACE$1 = ATTR_WHITESPACE, CUSTOM_ELEMENT$1 = CUSTOM_ELEMENT;
+  let IS_ALLOWED_URI$1 = IS_ALLOWED_URI;
+  let ALLOWED_TAGS = null;
+  const DEFAULT_ALLOWED_TAGS = addToSet({}, [
+    ...html$1,
+    ...svg$1,
+    ...svgFilters,
+    ...mathMl$1,
+    ...text
+  ]);
+  let ALLOWED_ATTR = null;
+  const DEFAULT_ALLOWED_ATTR = addToSet({}, [
+    ...html,
+    ...svg,
+    ...mathMl,
+    ...xml
+  ]);
+  let CUSTOM_ELEMENT_HANDLING = null;
+  let FORBID_TAGS2 = null;
+  let FORBID_ATTR2 = null;
+  const EXTRA_ELEMENT_HANDLING = Object.seal(create(null, {
+    tagCheck: {
+      writable: true,
+      configurable: false,
+      enumerable: true,
+      value: null
+    },
+    attributeCheck: {
+      writable: true,
+      configurable: false,
+      enumerable: true,
+      value: null
+    }
+  }));
+  let ALLOW_ARIA_ATTR = true;
+  let ALLOW_DATA_ATTR = true;
+  let ALLOW_UNKNOWN_PROTOCOLS = false;
+  let ALLOW_SELF_CLOSE_IN_ATTR = true;
+  let SAFE_FOR_TEMPLATES = false;
+  let SAFE_FOR_XML = true;
+  let WHOLE_DOCUMENT = false;
+  let SET_CONFIG = false;
+  let SET_CONFIG_ALLOWED_TAGS = null;
+  let SET_CONFIG_ALLOWED_ATTR = null;
+  let FORCE_BODY = false;
+  let RETURN_DOM = false;
+  let RETURN_DOM_FRAGMENT = false;
+  let RETURN_TRUSTED_TYPE = false;
+  let SANITIZE_DOM = true;
+  let SANITIZE_NAMED_PROPS = false;
+  const SANITIZE_NAMED_PROPS_PREFIX = "user-content-";
+  let KEEP_CONTENT = true;
+  let IN_PLACE = false;
+  let IN_PLACE_VISITED = null;
+  let IN_PLACE_RETURNS = null;
+  let USE_PROFILES = false;
+  let FORBID_CONTENTS = null;
+  const DEFAULT_FORBID_CONTENTS = addToSet({}, [
+    "annotation-xml",
+    "audio",
+    "colgroup",
+    "desc",
+    "foreignobject",
+    "head",
+    "iframe",
+    "math",
+    "mi",
+    "mn",
+    "mo",
+    "ms",
+    "mtext",
+    "noembed",
+    "noframes",
+    "noscript",
+    "plaintext",
+    "script",
+    "selectedcontent",
+    "style",
+    "svg",
+    "template",
+    "thead",
+    "title",
+    "video",
+    "xmp"
+  ]);
+  let DATA_URI_TAGS = null;
+  const DEFAULT_DATA_URI_TAGS = addToSet({}, [
+    "audio",
+    "video",
+    "img",
+    "source",
+    "image",
+    "track"
+  ]);
+  let URI_SAFE_ATTRIBUTES = null;
+  const DEFAULT_URI_SAFE_ATTRIBUTES = addToSet({}, [
+    "alt",
+    "class",
+    "for",
+    "id",
+    "label",
+    "name",
+    "pattern",
+    "placeholder",
+    "role",
+    "summary",
+    "title",
+    "value",
+    "style",
+    "xmlns"
+  ]);
+  const MATHML_NAMESPACE = "http://www.w3.org/1998/Math/MathML";
+  const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+  const HTML_NAMESPACE = "http://www.w3.org/1999/xhtml";
+  let NAMESPACE = HTML_NAMESPACE;
+  let IS_EMPTY_INPUT = false;
+  let ALLOWED_NAMESPACES = null;
+  const DEFAULT_ALLOWED_NAMESPACES = addToSet({}, [
+    MATHML_NAMESPACE,
+    SVG_NAMESPACE,
+    HTML_NAMESPACE
+  ], stringToString);
+  const DEFAULT_MATHML_TEXT_INTEGRATION_POINTS = freeze(addToSet({}, [
+    "mi",
+    "mo",
+    "mn",
+    "ms",
+    "mtext"
+  ]));
+  let MATHML_TEXT_INTEGRATION_POINTS = null;
+  const DEFAULT_HTML_INTEGRATION_POINTS = freeze(addToSet({}, ["annotation-xml"]));
+  let HTML_INTEGRATION_POINTS = null;
+  const DEFAULT_CUSTOM_ELEMENT_HANDLING = freeze(create(null));
+  const COMMON_SVG_AND_HTML_ELEMENTS = addToSet({}, [
+    "title",
+    "style",
+    "font",
+    "a",
+    "script"
+  ]);
+  let PARSER_MEDIA_TYPE = null;
+  const SUPPORTED_PARSER_MEDIA_TYPES = ["application/xhtml+xml", "text/html"];
+  const DEFAULT_PARSER_MEDIA_TYPE = "text/html";
+  let transformCaseFunc = null;
+  let CONFIG = null;
+  let ACTIVE_CONFIG = null;
+  const formElement = document2.createElement("form");
+  const isRegexOrFunction = function isRegexOrFunction2(testValue) {
+    return testValue instanceof RegExp || testValue instanceof Function;
+  };
+  const _parseConfig = function _parseConfig2() {
+    let cfg = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : {};
+    if (!cfg || typeof cfg !== "object") cfg = {};
+    cfg = clone(cfg);
+    PARSER_MEDIA_TYPE = SUPPORTED_PARSER_MEDIA_TYPES.indexOf(cfg.PARSER_MEDIA_TYPE) === -1 ? DEFAULT_PARSER_MEDIA_TYPE : cfg.PARSER_MEDIA_TYPE;
+    transformCaseFunc = PARSER_MEDIA_TYPE === "application/xhtml+xml" ? stringToString : stringToLowerCase;
+    ALLOWED_TAGS = _resolveSetOption(cfg, "ALLOWED_TAGS", DEFAULT_ALLOWED_TAGS, { transform: transformCaseFunc });
+    ALLOWED_ATTR = _resolveSetOption(cfg, "ALLOWED_ATTR", DEFAULT_ALLOWED_ATTR, { transform: transformCaseFunc });
+    ALLOWED_NAMESPACES = _resolveSetOption(cfg, "ALLOWED_NAMESPACES", DEFAULT_ALLOWED_NAMESPACES, { transform: stringToString });
+    URI_SAFE_ATTRIBUTES = _resolveSetOption(cfg, "ADD_URI_SAFE_ATTR", DEFAULT_URI_SAFE_ATTRIBUTES, {
+      transform: transformCaseFunc,
+      base: DEFAULT_URI_SAFE_ATTRIBUTES
+    });
+    DATA_URI_TAGS = _resolveSetOption(cfg, "ADD_DATA_URI_TAGS", DEFAULT_DATA_URI_TAGS, {
+      transform: transformCaseFunc,
+      base: DEFAULT_DATA_URI_TAGS
+    });
+    FORBID_CONTENTS = _resolveSetOption(cfg, "FORBID_CONTENTS", DEFAULT_FORBID_CONTENTS, { transform: transformCaseFunc });
+    FORBID_TAGS2 = _resolveSetOption(cfg, "FORBID_TAGS", create(null), { transform: transformCaseFunc });
+    FORBID_ATTR2 = _resolveSetOption(cfg, "FORBID_ATTR", create(null), { transform: transformCaseFunc });
+    USE_PROFILES = objectHasOwnProperty(cfg, "USE_PROFILES") ? cfg.USE_PROFILES && typeof cfg.USE_PROFILES === "object" ? clone(cfg.USE_PROFILES) : cfg.USE_PROFILES : false;
+    ALLOW_ARIA_ATTR = cfg.ALLOW_ARIA_ATTR !== false;
+    ALLOW_DATA_ATTR = cfg.ALLOW_DATA_ATTR !== false;
+    ALLOW_UNKNOWN_PROTOCOLS = cfg.ALLOW_UNKNOWN_PROTOCOLS || false;
+    ALLOW_SELF_CLOSE_IN_ATTR = cfg.ALLOW_SELF_CLOSE_IN_ATTR !== false;
+    SAFE_FOR_TEMPLATES = cfg.SAFE_FOR_TEMPLATES || false;
+    SAFE_FOR_XML = cfg.SAFE_FOR_XML !== false;
+    WHOLE_DOCUMENT = cfg.WHOLE_DOCUMENT || false;
+    RETURN_DOM = cfg.RETURN_DOM || false;
+    RETURN_DOM_FRAGMENT = cfg.RETURN_DOM_FRAGMENT || false;
+    RETURN_TRUSTED_TYPE = cfg.RETURN_TRUSTED_TYPE || false;
+    FORCE_BODY = cfg.FORCE_BODY || false;
+    SANITIZE_DOM = cfg.SANITIZE_DOM !== false;
+    SANITIZE_NAMED_PROPS = cfg.SANITIZE_NAMED_PROPS || false;
+    KEEP_CONTENT = cfg.KEEP_CONTENT !== false;
+    IN_PLACE = cfg.IN_PLACE || false;
+    IS_ALLOWED_URI$1 = isRegex(cfg.ALLOWED_URI_REGEXP) ? cfg.ALLOWED_URI_REGEXP : IS_ALLOWED_URI;
+    NAMESPACE = typeof cfg.NAMESPACE === "string" ? cfg.NAMESPACE : HTML_NAMESPACE;
+    MATHML_TEXT_INTEGRATION_POINTS = _resolveObjectOption(cfg, "MATHML_TEXT_INTEGRATION_POINTS", DEFAULT_MATHML_TEXT_INTEGRATION_POINTS);
+    HTML_INTEGRATION_POINTS = _resolveObjectOption(cfg, "HTML_INTEGRATION_POINTS", DEFAULT_HTML_INTEGRATION_POINTS);
+    const customElementHandling = _resolveObjectOption(cfg, "CUSTOM_ELEMENT_HANDLING", DEFAULT_CUSTOM_ELEMENT_HANDLING);
+    CUSTOM_ELEMENT_HANDLING = create(null);
+    if (objectHasOwnProperty(customElementHandling, "tagNameCheck") && isRegexOrFunction(customElementHandling.tagNameCheck)) CUSTOM_ELEMENT_HANDLING.tagNameCheck = customElementHandling.tagNameCheck;
+    if (objectHasOwnProperty(customElementHandling, "attributeNameCheck") && isRegexOrFunction(customElementHandling.attributeNameCheck)) CUSTOM_ELEMENT_HANDLING.attributeNameCheck = customElementHandling.attributeNameCheck;
+    if (objectHasOwnProperty(customElementHandling, "allowCustomizedBuiltInElements") && typeof customElementHandling.allowCustomizedBuiltInElements === "boolean") CUSTOM_ELEMENT_HANDLING.allowCustomizedBuiltInElements = customElementHandling.allowCustomizedBuiltInElements;
+    seal(CUSTOM_ELEMENT_HANDLING);
+    if (SAFE_FOR_TEMPLATES) ALLOW_DATA_ATTR = false;
+    if (RETURN_DOM_FRAGMENT) RETURN_DOM = true;
+    if (USE_PROFILES) {
+      if ((objectHasOwnProperty(cfg, "ALLOWED_TAGS") || objectHasOwnProperty(cfg, "ALLOWED_ATTR")) && typeof console !== "undefined" && typeof console.warn === "function") console.warn("DOMPurify: USE_PROFILES overrides ALLOWED_TAGS and ALLOWED_ATTR. Do not use these options together.");
+      ALLOWED_TAGS = addToSet({}, text);
+      ALLOWED_ATTR = create(null);
+      if (USE_PROFILES.html === true) {
+        addToSet(ALLOWED_TAGS, html$1);
+        addToSet(ALLOWED_ATTR, html);
+      }
+      if (USE_PROFILES.svg === true) {
+        addToSet(ALLOWED_TAGS, svg$1);
+        addToSet(ALLOWED_ATTR, svg);
+        addToSet(ALLOWED_ATTR, xml);
+      }
+      if (USE_PROFILES.svgFilters === true) {
+        addToSet(ALLOWED_TAGS, svgFilters);
+        addToSet(ALLOWED_ATTR, svg);
+        addToSet(ALLOWED_ATTR, xml);
+      }
+      if (USE_PROFILES.mathMl === true) {
+        addToSet(ALLOWED_TAGS, mathMl$1);
+        addToSet(ALLOWED_ATTR, mathMl);
+        addToSet(ALLOWED_ATTR, xml);
+      }
+    }
+    EXTRA_ELEMENT_HANDLING.tagCheck = null;
+    EXTRA_ELEMENT_HANDLING.attributeCheck = null;
+    if (objectHasOwnProperty(cfg, "ADD_TAGS")) {
+      if (typeof cfg.ADD_TAGS === "function") EXTRA_ELEMENT_HANDLING.tagCheck = cfg.ADD_TAGS;
+      else if (arrayIsArray(cfg.ADD_TAGS)) {
+        if (ALLOWED_TAGS === DEFAULT_ALLOWED_TAGS) ALLOWED_TAGS = cloneSet(ALLOWED_TAGS);
+        addToSet(ALLOWED_TAGS, cfg.ADD_TAGS, transformCaseFunc);
+      }
+    }
+    if (objectHasOwnProperty(cfg, "ADD_ATTR")) {
+      if (typeof cfg.ADD_ATTR === "function") EXTRA_ELEMENT_HANDLING.attributeCheck = cfg.ADD_ATTR;
+      else if (arrayIsArray(cfg.ADD_ATTR)) {
+        if (ALLOWED_ATTR === DEFAULT_ALLOWED_ATTR) ALLOWED_ATTR = cloneSet(ALLOWED_ATTR);
+        addToSet(ALLOWED_ATTR, cfg.ADD_ATTR, transformCaseFunc);
+      }
+    }
+    if (objectHasOwnProperty(cfg, "ADD_FORBID_CONTENTS") && arrayIsArray(cfg.ADD_FORBID_CONTENTS)) {
+      if (FORBID_CONTENTS === DEFAULT_FORBID_CONTENTS) FORBID_CONTENTS = cloneSet(FORBID_CONTENTS);
+      addToSet(FORBID_CONTENTS, cfg.ADD_FORBID_CONTENTS, transformCaseFunc);
+    }
+    if (KEEP_CONTENT) ALLOWED_TAGS["#text"] = true;
+    if (WHOLE_DOCUMENT) addToSet(ALLOWED_TAGS, [
+      "html",
+      "head",
+      "body"
+    ]);
+    if (ALLOWED_TAGS.table) {
+      ALLOWED_TAGS.tbody = true;
+      delete FORBID_TAGS2.tbody;
+    }
+    if (cfg.TRUSTED_TYPES_POLICY) {
+      if (typeof cfg.TRUSTED_TYPES_POLICY.createHTML !== "function") throw typeErrorCreate('TRUSTED_TYPES_POLICY configuration option must provide a "createHTML" hook.');
+      if (typeof cfg.TRUSTED_TYPES_POLICY.createScriptURL !== "function") throw typeErrorCreate('TRUSTED_TYPES_POLICY configuration option must provide a "createScriptURL" hook.');
+      const previousTrustedTypesPolicy = trustedTypesPolicy;
+      trustedTypesPolicy = cfg.TRUSTED_TYPES_POLICY;
+      try {
+        emptyHTML = _createTrustedHTML("");
+      } catch (error) {
+        trustedTypesPolicy = previousTrustedTypesPolicy;
+        throw error;
+      }
+    } else if (cfg.TRUSTED_TYPES_POLICY === null) {
+      trustedTypesPolicy = void 0;
+      emptyHTML = "";
+    } else {
+      if (trustedTypesPolicy === void 0) trustedTypesPolicy = _getDefaultTrustedTypesPolicy();
+      if (trustedTypesPolicy && typeof emptyHTML === "string") emptyHTML = _createTrustedHTML("");
+    }
+    CONFIG = freeze(cfg);
+  };
+  const ALL_SVG_TAGS = addToSet({}, [
+    ...svg$1,
+    ...svgFilters,
+    ...svgDisallowed
+  ]);
+  const ALL_MATHML_TAGS = addToSet({}, [...mathMl$1, ...mathMlDisallowed]);
+  const _checkSvgNamespace = function _checkSvgNamespace2(tagName, parentNamespace, parentTagName) {
+    if (parentNamespace === HTML_NAMESPACE) return tagName === "svg";
+    if (parentNamespace === MATHML_NAMESPACE) return tagName === "svg" && (parentTagName === "annotation-xml" || MATHML_TEXT_INTEGRATION_POINTS[parentTagName]);
+    return Boolean(ALL_SVG_TAGS[tagName]);
+  };
+  const _checkMathMlNamespace = function _checkMathMlNamespace2(tagName, parentNamespace, parentTagName) {
+    if (parentNamespace === HTML_NAMESPACE) return tagName === "math";
+    if (parentNamespace === SVG_NAMESPACE) return tagName === "math" && HTML_INTEGRATION_POINTS[parentTagName];
+    return Boolean(ALL_MATHML_TAGS[tagName]);
+  };
+  const _checkHtmlNamespace = function _checkHtmlNamespace2(tagName, parentNamespace, parentTagName) {
+    if (parentNamespace === SVG_NAMESPACE && !HTML_INTEGRATION_POINTS[parentTagName]) return false;
+    if (parentNamespace === MATHML_NAMESPACE && !MATHML_TEXT_INTEGRATION_POINTS[parentTagName]) return false;
+    return !ALL_MATHML_TAGS[tagName] && (COMMON_SVG_AND_HTML_ELEMENTS[tagName] || !ALL_SVG_TAGS[tagName]);
+  };
+  const _checkValidNamespace = function _checkValidNamespace2(element) {
+    const elementNamespace = _readNamespaceURI(element);
+    const tagName = stringToLowerCase(_readNodeName(element));
+    const parentNode = getParentNode(element);
+    let parentNamespace = NAMESPACE;
+    let parentTagName = "template";
+    if (parentNode && _readNodeType(parentNode) === NODE_TYPE.element) {
+      parentNamespace = _readNamespaceURI(parentNode);
+      parentTagName = stringToLowerCase(_readNodeName(parentNode));
+    }
+    if (!ALLOWED_NAMESPACES[elementNamespace]) return false;
+    if (elementNamespace === SVG_NAMESPACE) return _checkSvgNamespace(tagName, parentNamespace, parentTagName);
+    if (elementNamespace === MATHML_NAMESPACE) return _checkMathMlNamespace(tagName, parentNamespace, parentTagName);
+    if (elementNamespace === HTML_NAMESPACE) return _checkHtmlNamespace(tagName, parentNamespace, parentTagName);
+    return PARSER_MEDIA_TYPE === "application/xhtml+xml";
+  };
+  const _forceRemove = function _forceRemove2(node) {
+    arrayPush(DOMPurify.removed, { element: node });
+    _unmarkVisited(node);
+    try {
+      getParentNode(node).removeChild(node);
+    } catch (_) {
+      remove(node);
+      if (!getParentNode(node)) throw typeErrorCreate("a node selected for removal could not be detached from its tree and cannot be safely returned; refusing to sanitize in place");
+    }
+  };
+  const _stripAttributeNode = function _stripAttributeNode2(element, attribute, name) {
+    try {
+      removeAttributeNode(element, attribute);
+    } catch (_) {
+      try {
+        element.removeAttribute(name);
+      } catch (_2) {
+      }
+    }
+  };
+  const _neutralizeRoot = function _neutralizeRoot2(root) {
+    _neutralizeSubtree(root);
+    const childNodes = getChildNodes(root);
+    if (childNodes) arrayForEach(arraySlice(childNodes), (child) => {
+      try {
+        removeChild(root, child);
+      } catch (_) {
+      }
+    });
+    if (_readNodeType(root) === NODE_TYPE.element) _stripAttributes(root, false);
+  };
+  const _removeAttribute = function _removeAttribute2(name, element, attr) {
+    if (!attr) try {
+      attr = element.getAttributeNode(name);
+    } catch (_) {
+      attr = null;
+    }
+    arrayPush(DOMPurify.removed, {
+      attribute: attr || null,
+      from: element
+    });
+    if (attr) _stripAttributeNode(element, attr, name);
+    else try {
+      element.removeAttribute(name);
+    } catch (_) {
+    }
+    if (name === "is") {
+      if (RETURN_DOM || RETURN_DOM_FRAGMENT) try {
+        _forceRemove(element);
+      } catch (_) {
+      }
+      else try {
+        element.setAttribute(name, "");
+      } catch (_) {
+      }
+    }
+  };
+  const _stripAttributes = function _stripAttributes2(element, keepAllowed) {
+    const attributes = getAttributes(element);
+    if (!attributes) return;
+    for (let i = attributes.length - 1; i >= 0; --i) {
+      const attribute = attributes[i];
+      const name = attribute && attribute.name;
+      if (typeof name === "string" && !(keepAllowed && ALLOWED_ATTR[transformCaseFunc(name)])) _stripAttributeNode(element, attribute, name);
+    }
+  };
+  const _walkTree = function _walkTree2(root, visit) {
+    let intoShadow = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : false;
+    const stack = [root];
+    while (stack.length > 0) {
+      const node = stack.pop();
+      if (visit(node) === false) continue;
+      if (intoShadow && _readNodeType(node) === NODE_TYPE.element) {
+        const shadowRoot = getShadowRoot(node);
+        if (_isDocumentFragment(shadowRoot)) stack.push(shadowRoot);
+      }
+      const childNodes = getChildNodes(node);
+      if (childNodes) for (let i = childNodes.length - 1; i >= 0; --i) stack.push(childNodes[i]);
+    }
+  };
+  const _neutralizeSubtree = function _neutralizeSubtree2(root) {
+    _walkTree(root, (node) => {
+      if (_readNodeType(node) === NODE_TYPE.element) _stripAttributes(node, true);
+    });
+  };
+  const _collectLiveNodes = function _collectLiveNodes2(root) {
+    const nodes = [];
+    _walkTree(root, (node) => {
+      nodes.push(node);
+    }, true);
+    return nodes;
+  };
+  const _observeMirrorTargets = function _observeMirrorTargets2(before) {
+    let observer = null;
+    if (!MutationObserver) return observer;
+    arrayForEach(before, (node) => {
+      if (_readNodeType(node) === NODE_TYPE.element && transformCaseFunc(_readNodeName(node)) === "selectedcontent") {
+        observer = observer || new MutationObserver(() => void 0);
+        observer.observe(node, { childList: true });
+      }
+    });
+    return observer;
+  };
+  const _neutralizeMirrorCopies = function _neutralizeMirrorCopies2(observer) {
+    arrayForEach(observer.takeRecords(), (record) => {
+      arrayForEach(record.addedNodes, _neutralizeSubtree);
+      arrayForEach(record.removedNodes, _neutralizeSubtree);
+    });
+    observer.disconnect();
+  };
+  const _neutralizeEscapedElements = function _neutralizeEscapedElements2(root, before) {
+    const reachable = setCreate();
+    arrayForEach(_collectLiveNodes(root), (node) => {
+      if (_readNodeType(node) === NODE_TYPE.element) setAdd(reachable, node);
+    });
+    arrayForEach(before, (node) => {
+      if (_readNodeType(node) === NODE_TYPE.element && !setHas(reachable, node)) _stripAttributes(node, true);
+    });
+  };
+  const _neutralizeDiscarded = function _neutralizeDiscarded2(root, before) {
+    let rootRemoved = false;
+    arrayForEach(DOMPurify.removed, (entry) => {
+      if (entry.element) {
+        rootRemoved = rootRemoved || entry.element === root;
+        _neutralizeSubtree(entry.element);
+      }
+    });
+    _neutralizeEscapedElements(root, before);
+    return rootRemoved;
+  };
+  const _failClosed = function _failClosed2(root, before) {
+    _neutralizeRoot(root);
+    _neutralizeDiscarded(root, before);
+  };
+  const MAX_UNVISITED_ROUNDS = 8;
+  const _sanitizeUnvisitedNodes = function _sanitizeUnvisitedNodes2(root, before) {
+    const visited = IN_PLACE_VISITED;
+    let original = null;
+    const getOriginal = () => {
+      if (!original) {
+        original = setCreate();
+        arrayForEach(before, (beforeNode) => {
+          setAdd(original, beforeNode);
+        });
+      }
+      return original;
+    };
+    for (let round = 0; ; round++) {
+      const live = _collectLiveNodes(root);
+      const containers = [root];
+      let pending = false;
+      arrayForEach(live, (node) => {
+        if (_readNodeType(node) === NODE_TYPE.documentFragment) arrayPush(containers, node);
+        else if (!pending && !setHas(visited, node)) pending = setHas(getOriginal(), node);
+      });
+      if (!pending) return;
+      if (round >= MAX_UNVISITED_ROUNDS) throw typeErrorCreate("the tree kept changing during in-place sanitization; refusing to return it");
+      arrayForEach(containers, (container, index) => {
+        _sanitizeUnvisitedIn(container, index > 0, root, getOriginal());
+      });
+    }
+  };
+  const _sanitizeUnvisitedIn = function _sanitizeUnvisitedIn2(container, inShadow, root, original) {
+    const iterator = _createNodeIterator(container);
+    let node;
+    while (node = iterator.nextNode()) {
+      if (!setHas(original, node) || setHas(IN_PLACE_VISITED, node)) continue;
+      if (inShadow) _executeHooks(hooks.uponSanitizeShadowNode, node, null);
+      _sanitizeNode(node, root);
+    }
+  };
+  const _markVisited = function _markVisited2(node) {
+    if (!IN_PLACE_VISITED) return;
+    setAdd(IN_PLACE_VISITED, node);
+    const returns = mapGet(IN_PLACE_RETURNS, node);
+    if (returns === void 0) return;
+    if (returns >= MAX_UNVISITED_ROUNDS) throw typeErrorCreate("the tree kept changing during in-place sanitization; refusing to return it");
+    mapSet(IN_PLACE_RETURNS, node, returns + 1);
+  };
+  const _unmarkVisited = function _unmarkVisited2(node) {
+    if (!IN_PLACE_VISITED) return;
+    setDelete(IN_PLACE_VISITED, node);
+    if (mapGet(IN_PLACE_RETURNS, node) === void 0) mapSet(IN_PLACE_RETURNS, node, 0);
+  };
+  const _isPatchLinkageAttribute = function _isPatchLinkageAttribute2(lcName, lcTag) {
+    if (!SAFE_FOR_XML) return false;
+    if (lcName === "patchsrc") return true;
+    return lcName === "for" && lcTag !== "label" && lcTag !== "output";
+  };
+  const _neutralizePatchLinkage = function _neutralizePatchLinkage2(root) {
+    if (!SAFE_FOR_XML) return;
+    _walkTree(root, (node) => {
+      const nodeType = _readNodeType(node);
+      if (nodeType === NODE_TYPE.processingInstruction || nodeType === NODE_TYPE.comment && regExpTest(COMMENT_MARKUP_PROBE, node.data)) {
+        try {
+          remove(node);
+        } catch (_) {
+        }
+        return false;
+      }
+      if (nodeType === NODE_TYPE.element) {
+        const element = node;
+        const lcTag = transformCaseFunc(_readNodeName(node));
+        try {
+          if (element.hasAttribute && element.hasAttribute("patchsrc")) element.removeAttribute("patchsrc");
+          if (element.hasAttribute && element.hasAttribute("for") && _isPatchLinkageAttribute("for", lcTag)) element.removeAttribute("for");
+        } catch (_) {
+        }
+      }
+      return true;
+    });
+  };
+  const _initDocument = function _initDocument2(dirty) {
+    let doc = null;
+    let leadingWhitespace = null;
+    if (FORCE_BODY) dirty = "<remove></remove>" + dirty;
+    else {
+      const matches = stringMatch(dirty, LEADING_WHITESPACE);
+      leadingWhitespace = matches && matches[0];
+    }
+    if (PARSER_MEDIA_TYPE === "application/xhtml+xml" && NAMESPACE === HTML_NAMESPACE) dirty = '<html xmlns="http://www.w3.org/1999/xhtml"><head></head><body>' + dirty + "</body></html>";
+    const dirtyPayload = trustedTypesPolicy ? _createTrustedHTML(dirty) : dirty;
+    if (NAMESPACE === HTML_NAMESPACE) try {
+      doc = new DOMParser2().parseFromString(dirtyPayload, PARSER_MEDIA_TYPE);
+    } catch (_) {
+    }
+    if (!doc || !doc.documentElement) {
+      doc = implementation.createDocument(NAMESPACE, "template", null);
+      try {
+        doc.documentElement.innerHTML = IS_EMPTY_INPUT ? emptyHTML : dirtyPayload;
+      } catch (_) {
+      }
+    }
+    const body = doc.body || doc.documentElement;
+    if (dirty && leadingWhitespace) body.insertBefore(document2.createTextNode(leadingWhitespace), body.childNodes[0] || null);
+    if (NAMESPACE === HTML_NAMESPACE) return getElementsByTagName.call(doc, WHOLE_DOCUMENT ? "html" : "body")[0];
+    return WHOLE_DOCUMENT ? doc.documentElement : body;
+  };
+  const _createNodeIterator = function _createNodeIterator2(root) {
+    let characterDataOnly = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : false;
+    const doc = getOwnerDocument ? getOwnerDocument(root) : root.ownerDocument;
+    return createNodeIterator.call(doc || root, root, (characterDataOnly ? 0 : NodeFilter.SHOW_ELEMENT) | NodeFilter.SHOW_COMMENT | NodeFilter.SHOW_TEXT | NodeFilter.SHOW_PROCESSING_INSTRUCTION | NodeFilter.SHOW_CDATA_SECTION, null);
+  };
+  const _stripTemplateExpressions = function _stripTemplateExpressions2(value) {
+    value = stringReplace(value, MUSTACHE_EXPR$1, " ");
+    value = stringReplace(value, ERB_EXPR$1, " ");
+    value = stringReplace(value, TMPLIT_EXPR$1, " ");
+    return value;
+  };
+  const _scrubTemplateExpressions2 = function _scrubTemplateExpressions(node) {
+    var _node$querySelectorAl;
+    _scrubOwnCharacterData(node);
+    const templates = (_node$querySelectorAl = node.querySelectorAll) === null || _node$querySelectorAl === void 0 ? void 0 : _node$querySelectorAl.call(node, "template");
+    if (templates) arrayForEach(templates, (tmpl) => {
+      if (_isDocumentFragment(tmpl.content)) _scrubTemplateExpressions2(tmpl.content);
+    });
+  };
+  const TABLE_STRUCTURE = "table,tbody,thead,tfoot,tr,colgroup";
+  const TABLE_CONTENT = addToSet({}, [
+    "caption",
+    "colgroup",
+    "col",
+    "thead",
+    "tbody",
+    "tfoot",
+    "tr",
+    "td",
+    "th",
+    "style",
+    "script",
+    "template"
+  ]);
+  const _fosterTableContent = function _fosterTableContent2(root) {
+    var _root$querySelectorAl;
+    if (PARSER_MEDIA_TYPE === "application/xhtml+xml") return;
+    const structures = (_root$querySelectorAl = root.querySelectorAll) === null || _root$querySelectorAl === void 0 ? void 0 : _root$querySelectorAl.call(root, TABLE_STRUCTURE);
+    if (!structures || structures.length === 0) return;
+    arrayForEach(structures, (structure) => {
+      arrayForEach(arraySlice(getChildNodes(structure)), (child) => {
+        const nodeType = _readNodeType(child);
+        if (!(nodeType === NODE_TYPE.text ? regExpTest(NON_WHITESPACE, child.data) : nodeType === NODE_TYPE.element && !TABLE_CONTENT[stringToLowerCase(_readNodeName(child))])) return;
+        let table = structure;
+        while (table && stringToLowerCase(_readNodeName(table)) !== "table") table = table === root ? null : getParentNode(table);
+        const tableParent = table && table !== root ? getParentNode(table) : null;
+        if (tableParent) try {
+          tableParent.insertBefore(child, table);
+        } catch (_) {
+        }
+      });
+    });
+  };
+  const _scrubOwnCharacterData = function _scrubOwnCharacterData2(node) {
+    _fosterTableContent(node);
+    node.normalize();
+    const walker = _createNodeIterator(node, true);
+    let previousText = null;
+    let currentNode = walker.nextNode();
+    while (currentNode) {
+      let data = currentNode.data;
+      if (regExpTest(NUL, data)) {
+        data = stringReplace(data, NUL, "");
+        currentNode.data = data;
+      }
+      if (regExpTest(TMPL_MARKER, data)) {
+        data = _stripTemplateExpressions(data);
+        currentNode.data = data;
+      }
+      if (data && _readNodeType(currentNode) === NODE_TYPE.text) {
+        if (previousText) {
+          const tail = previousText.data;
+          const boundary = tail[tail.length - 1] + data[0];
+          if (regExpTest(TMPL_MARKER, boundary)) previousText.data = _stripTemplateExpressions(tail + data[0]);
+        }
+        previousText = currentNode;
+      }
+      currentNode = walker.nextNode();
+    }
+  };
+  const _isClobbered = function _isClobbered2(element) {
+    const realTagName = getNodeName ? getNodeName(element) : null;
+    if (typeof realTagName !== "string") return false;
+    if (transformCaseFunc(realTagName) !== "form") return false;
+    return typeof element.nodeName !== "string" || typeof element.textContent !== "string" || typeof element.removeChild !== "function" || element.attributes !== getAttributes(element) || typeof element.removeAttribute !== "function" || typeof element.removeAttributeNode !== "function" || typeof element.getAttributeNode !== "function" || typeof element.setAttribute !== "function" || typeof element.namespaceURI !== "string" || typeof element.insertBefore !== "function" || typeof element.hasChildNodes !== "function" || element.nodeType !== getNodeType(element) || element.childNodes !== getChildNodes(element);
+  };
+  const _nodeTypeOf = function _nodeTypeOf2(value) {
+    if (!getNodeType || typeof value !== "object" || value === null) return null;
+    try {
+      const nodeType = getNodeType(value);
+      return typeof nodeType === "number" ? nodeType : null;
+    } catch (_) {
+      return null;
+    }
+  };
+  const _isDocumentFragment = function _isDocumentFragment2(value) {
+    return _nodeTypeOf(value) === NODE_TYPE.documentFragment;
+  };
+  const _isNode = function _isNode2(value) {
+    return _nodeTypeOf(value) !== null;
+  };
+  function _executeHooks(hooks2, currentNode, data) {
+    if (hooks2.length === 0) return;
+    arrayForEach(hooks2, (hook) => {
+      hook.call(DOMPurify, currentNode, data, CONFIG);
+    });
+  }
+  const _isMalformedElement = function _isMalformedElement2(currentNode, tagName) {
+    const isVoid = Boolean(VOID_ELEMENTS[tagName]);
+    const literal = Boolean(LITERAL_TEXT_ELEMENTS[tagName]);
+    if (!isVoid && !literal && !ESCAPABLE_TEXT_ELEMENTS[tagName]) return false;
+    if (_readNamespaceURI(currentNode) !== HTML_NAMESPACE) return false;
+    if (isVoid) return currentNode.hasChildNodes();
+    if (_isNode(currentNode.firstElementChild)) return true;
+    return literal && typeof currentNode.textContent === "string" && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.textContent);
+  };
+  const _isUnsafeNode = function _isUnsafeNode2(currentNode, tagName, nodeType, root) {
+    if (SAFE_FOR_XML && nodeType === NODE_TYPE.element && !(tagName === "body" && getParentNode(currentNode) === root) && currentNode.hasChildNodes() && !_isNode(currentNode.firstElementChild) && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.textContent) && regExpTest(ELEMENT_MARKUP_PROBE, currentNode.innerHTML)) return true;
+    if (SAFE_FOR_XML && nodeType === NODE_TYPE.element && _isMalformedElement(currentNode, tagName)) return true;
+    if (nodeType === NODE_TYPE.processingInstruction) return true;
+    if (SAFE_FOR_XML && nodeType === NODE_TYPE.comment && regExpTest(COMMENT_UNSAFE, currentNode.data)) return true;
+    return false;
+  };
+  const _matchesNameCheck = function _matchesNameCheck2(check, name) {
+    if (check instanceof RegExp) return regExpTest(check, name);
+    if (check instanceof Function) {
+      for (var _len = arguments.length, args = new Array(_len > 2 ? _len - 2 : 0), _key = 2; _key < _len; _key++) args[_key - 2] = arguments[_key];
+      return Boolean(check(name, ...args));
+    }
+    return false;
+  };
+  const _sanitizeDisallowedNode = function _sanitizeDisallowedNode2(currentNode, tagName, root) {
+    if (!FORBID_TAGS2[tagName] && _isBasicCustomElement(tagName) && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.tagNameCheck, tagName)) return false;
+    if (KEEP_CONTENT && !FORBID_CONTENTS[tagName] && !FORBID_CONTENTS[stringToLowerCase(tagName)]) {
+      const parentNode = getParentNode(currentNode);
+      const childNodes = getChildNodes(currentNode);
+      if (childNodes && parentNode && currentNode !== root) {
+        const childCount = childNodes.length;
+        for (let i = childCount - 1; i >= 0; --i) parentNode.insertBefore(childNodes[i], getNextSibling(currentNode));
+      }
+    }
+    _forceRemove(currentNode);
+    return true;
+  };
+  const _forkSharedAllowlist = function _forkSharedAllowlist2(hookList, set, defaultSet, setConfigSet) {
+    if (hookList.length === 0) return set;
+    return set === defaultSet || set === setConfigSet ? cloneSet(set) : set;
+  };
+  const _handleHookDetachedNode = function _handleHookDetachedNode2(currentNode, root) {
+    if (currentNode === root || getParentNode(currentNode) !== null) return false;
+    if (IN_PLACE) _neutralizeSubtree(currentNode);
+    _unmarkVisited(currentNode);
+    return true;
+  };
+  const _sanitizeElements = function _sanitizeElements2(currentNode, root) {
+    _markVisited(currentNode);
+    _executeHooks(hooks.beforeSanitizeElements, currentNode, null);
+    if (_handleHookDetachedNode(currentNode, root)) return true;
+    if (_isClobbered(currentNode)) {
+      _forceRemove(currentNode);
+      return true;
+    }
+    const tagName = transformCaseFunc(_readNodeName(currentNode));
+    const nodeType = _readNodeType(currentNode);
+    ALLOWED_TAGS = _forkSharedAllowlist(hooks.uponSanitizeElement, ALLOWED_TAGS, DEFAULT_ALLOWED_TAGS, SET_CONFIG_ALLOWED_TAGS);
+    _executeHooks(hooks.uponSanitizeElement, currentNode, {
+      tagName,
+      allowedTags: ALLOWED_TAGS
+    });
+    if (_handleHookDetachedNode(currentNode, root)) return true;
+    if (_isUnsafeNode(currentNode, tagName, nodeType, root)) {
+      _forceRemove(currentNode);
+      return true;
+    }
+    if ((FORBID_TAGS2[tagName] || !(EXTRA_ELEMENT_HANDLING.tagCheck instanceof Function && EXTRA_ELEMENT_HANDLING.tagCheck(tagName)) && !ALLOWED_TAGS[tagName]) && _sanitizeDisallowedNode(currentNode, tagName, root)) return true;
+    if (nodeType === NODE_TYPE.element && !_checkValidNamespace(currentNode)) {
+      _forceRemove(currentNode);
+      return true;
+    }
+    if ((tagName === "noscript" || tagName === "noembed" || tagName === "noframes") && regExpTest(FALLBACK_TAG_CLOSE, currentNode.innerHTML)) {
+      _forceRemove(currentNode);
+      return true;
+    }
+    if (SAFE_FOR_TEMPLATES && nodeType === NODE_TYPE.text) {
+      const text2 = currentNode.textContent;
+      const content = _stripTemplateExpressions(text2);
+      if (text2 !== content) {
+        arrayPush(DOMPurify.removed, { element: currentNode.cloneNode() });
+        currentNode.textContent = content;
+      }
+    }
+    _executeHooks(hooks.afterSanitizeElements, currentNode, null);
+    return _handleHookDetachedNode(currentNode, root);
+  };
+  const _isValidAttribute = function _isValidAttribute2(lcTag, lcName, value) {
+    if (FORBID_ATTR2[lcName]) return false;
+    if (_isPatchLinkageAttribute(lcName, lcTag)) return false;
+    if (SANITIZE_DOM && (lcName === "id" || lcName === "name") && (value in document2 || value in formElement)) return false;
+    const nameIsPermitted = ALLOWED_ATTR[lcName] || EXTRA_ELEMENT_HANDLING.attributeCheck instanceof Function && EXTRA_ELEMENT_HANDLING.attributeCheck(lcName, lcTag);
+    if (ALLOW_DATA_ATTR && regExpTest(DATA_ATTR$1, lcName)) return true;
+    if (ALLOW_ARIA_ATTR && regExpTest(ARIA_ATTR$1, lcName)) return true;
+    if (!nameIsPermitted) return _isBasicCustomElement(lcTag) && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.tagNameCheck, lcTag) && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.attributeNameCheck, lcName, lcTag) || lcName === "is" && CUSTOM_ELEMENT_HANDLING.allowCustomizedBuiltInElements && _matchesNameCheck(CUSTOM_ELEMENT_HANDLING.tagNameCheck, value);
+    if (URI_SAFE_ATTRIBUTES[lcName]) return true;
+    const compactValue = stringReplace(value, ATTR_WHITESPACE$1, "");
+    if (regExpTest(IS_ALLOWED_URI$1, compactValue)) return true;
+    if ((lcName === "src" || lcName === "xlink:href" || lcName === "href") && lcTag !== "script" && stringIndexOf(value, "data:") === 0 && DATA_URI_TAGS[lcTag]) return true;
+    if (ALLOW_UNKNOWN_PROTOCOLS && !regExpTest(IS_SCRIPT_OR_DATA$1, compactValue)) return true;
+    return !value;
+  };
+  const RESERVED_CUSTOM_ELEMENT_NAMES = addToSet({}, [
+    "annotation-xml",
+    "color-profile",
+    "font-face",
+    "font-face-format",
+    "font-face-name",
+    "font-face-src",
+    "font-face-uri",
+    "missing-glyph"
+  ]);
+  const _isBasicCustomElement = function _isBasicCustomElement2(tagName) {
+    return !RESERVED_CUSTOM_ELEMENT_NAMES[stringToLowerCase(tagName)] && regExpTest(CUSTOM_ELEMENT$1, tagName);
+  };
+  const _applyTrustedTypesToAttribute = function _applyTrustedTypesToAttribute2(lcTag, lcName, namespaceURI, value) {
+    if (trustedTypesPolicy && typeof trustedTypes === "object" && typeof trustedTypes.getAttributeType === "function" && !namespaceURI) switch (trustedTypes.getAttributeType(lcTag, lcName)) {
+      case "TrustedHTML":
+        return _createTrustedHTML(value);
+      case "TrustedScriptURL":
+        return _createTrustedScriptURL(value);
+    }
+    return value;
+  };
+  const _setAttributeValue = function _setAttributeValue2(currentNode, name, namespaceURI, value) {
+    try {
+      if (namespaceURI) currentNode.setAttributeNS(namespaceURI, name, value);
+      else currentNode.setAttribute(name, value);
+      if (_isClobbered(currentNode)) {
+        _forceRemove(currentNode);
+        return false;
+      }
+      return true;
+    } catch (_) {
+      _removeAttribute(name, currentNode);
+      return false;
+    }
+  };
+  const _isUnsafeAttributeValue = function _isUnsafeAttributeValue2(name, value) {
+    if (SAFE_FOR_XML && regExpTest(ATTR_VALUE_BREAKOUT, value)) return true;
+    return stringToLowerCase(name) === "attributename" && stringIndexOf(value, "href") !== -1;
+  };
+  const _sanitizeAttributes = function _sanitizeAttributes2(currentNode, root) {
+    _executeHooks(hooks.beforeSanitizeAttributes, currentNode, null);
+    if (_handleHookDetachedNode(currentNode, root)) return;
+    const attributes = _readAttributes(currentNode);
+    if (!attributes || _isClobbered(currentNode)) return;
+    ALLOWED_ATTR = _forkSharedAllowlist(hooks.uponSanitizeAttribute, ALLOWED_ATTR, DEFAULT_ALLOWED_ATTR, SET_CONFIG_ALLOWED_ATTR);
+    const hookEvent = {
+      attrName: "",
+      attrValue: "",
+      keepAttr: true,
+      allowedAttributes: ALLOWED_ATTR,
+      forceKeepAttr: void 0
+    };
+    let l3 = attributes.length;
+    const lcTag = transformCaseFunc(_readNodeName(currentNode));
+    while (l3--) {
+      const attr = attributes[l3];
+      if (!attr) continue;
+      const name = attr.name, namespaceURI = attr.namespaceURI, attrValue = attr.value;
+      const lcName = transformCaseFunc(name);
+      const initValue = attrValue;
+      let value = name === "value" ? initValue : stringTrim(initValue);
+      let recreatedNamedProp = false;
+      hookEvent.attrName = lcName;
+      hookEvent.attrValue = value;
+      hookEvent.keepAttr = true;
+      hookEvent.forceKeepAttr = void 0;
+      _executeHooks(hooks.uponSanitizeAttribute, currentNode, hookEvent);
+      value = hookEvent.attrValue;
+      if (SANITIZE_NAMED_PROPS && (lcName === "id" || lcName === "name") && stringIndexOf(value, SANITIZE_NAMED_PROPS_PREFIX) !== 0) {
+        _removeAttribute(name, currentNode, attr);
+        value = SANITIZE_NAMED_PROPS_PREFIX + value;
+        recreatedNamedProp = true;
+      }
+      if (_isUnsafeAttributeValue(name, value)) {
+        _removeAttribute(name, currentNode, attr);
+        continue;
+      }
+      if (hookEvent.forceKeepAttr) continue;
+      if (!hookEvent.keepAttr) {
+        _removeAttribute(name, currentNode, attr);
+        continue;
+      }
+      if (!ALLOW_SELF_CLOSE_IN_ATTR && regExpTest(SELF_CLOSING_TAG, value)) {
+        _removeAttribute(name, currentNode, attr);
+        continue;
+      }
+      if (SAFE_FOR_TEMPLATES) value = _stripTemplateExpressions(value);
+      if (!_isValidAttribute(lcTag, lcName, value)) {
+        _removeAttribute(name, currentNode, attr);
+        continue;
+      }
+      value = _applyTrustedTypesToAttribute(lcTag, lcName, namespaceURI, value);
+      if (value !== initValue) {
+        if (_setAttributeValue(currentNode, name, namespaceURI, value) && recreatedNamedProp) arrayPop(DOMPurify.removed);
+      }
+    }
+    _executeHooks(hooks.afterSanitizeAttributes, currentNode, null);
+    _handleHookDetachedNode(currentNode, root);
+  };
+  const _sanitizeNode = function _sanitizeNode2(node, root) {
+    _sanitizeElements(node, root);
+    _sanitizeAttributes(node, root);
+    if (_isDocumentFragment(node.content)) _sanitizeShadowDOM2(node.content);
+  };
+  const _sanitizeShadowDOM2 = function _sanitizeShadowDOM(fragment) {
+    let shadowNode = null;
+    const shadowIterator = _createNodeIterator(fragment);
+    _executeHooks(hooks.beforeSanitizeShadowDOM, fragment, null);
+    while (shadowNode = shadowIterator.nextNode()) {
+      _executeHooks(hooks.uponSanitizeShadowNode, shadowNode, null);
+      _sanitizeNode(shadowNode, fragment);
+      if (_readNodeType(shadowNode) === NODE_TYPE.element) {
+        const innerSr = getShadowRoot(shadowNode);
+        if (_isDocumentFragment(innerSr)) {
+          _sanitizeAttachedShadowRoots(innerSr);
+          _sanitizeShadowDOM2(innerSr);
+        }
+      }
+    }
+    if (SAFE_FOR_TEMPLATES) _scrubOwnCharacterData(fragment);
+    _executeHooks(hooks.afterSanitizeShadowDOM, fragment, null);
+  };
+  const _sanitizeAttachedShadowRoots = function _sanitizeAttachedShadowRoots2(root) {
+    const stack = [{
+      node: root,
+      shadow: null
+    }];
+    while (stack.length > 0) {
+      const item = stack.pop();
+      if (item.shadow) {
+        _sanitizeShadowDOM2(item.shadow);
+        continue;
+      }
+      const node = item.node;
+      const isElement = _readNodeType(node) === NODE_TYPE.element;
+      const childNodes = getChildNodes(node);
+      if (childNodes) for (let i = childNodes.length - 1; i >= 0; --i) stack.push({
+        node: childNodes[i],
+        shadow: null
+      });
+      if (isElement) {
+        const rootName = getNodeName ? getNodeName(node) : null;
+        if (typeof rootName === "string" && transformCaseFunc(rootName) === "template") {
+          const content = node.content;
+          if (_isDocumentFragment(content)) stack.push({
+            node: content,
+            shadow: null
+          });
+        }
+      }
+      if (isElement) {
+        const sr = getShadowRoot(node);
+        if (_isDocumentFragment(sr)) stack.push({
+          node: null,
+          shadow: sr
+        }, {
+          node: sr,
+          shadow: null
+        });
+      }
+    }
+  };
+  const _sanitize = function _sanitize2(dirty) {
+    let cfg = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : {};
+    let body = null;
+    let importedNode = null;
+    let currentNode = null;
+    let returnNode = null;
+    IS_EMPTY_INPUT = !dirty;
+    if (IS_EMPTY_INPUT) dirty = "<!-->";
+    if (typeof dirty !== "string" && !_isNode(dirty)) {
+      dirty = stringifyValue(dirty);
+      if (typeof dirty !== "string") throw typeErrorCreate("dirty is not a string, aborting");
+    }
+    if (!DOMPurify.isSupported) return dirty;
+    if (SET_CONFIG) {
+      ALLOWED_TAGS = SET_CONFIG_ALLOWED_TAGS;
+      ALLOWED_ATTR = SET_CONFIG_ALLOWED_ATTR;
+    } else _parseConfig(cfg);
+    ACTIVE_CONFIG = CONFIG;
+    DOMPurify.removed = [];
+    const inPlace = IN_PLACE && typeof dirty !== "string" && _isNode(dirty);
+    let inPlaceNodes = [];
+    const outerVisited = IN_PLACE_VISITED;
+    const outerReturns = IN_PLACE_RETURNS;
+    if (inPlace) {
+      _neutralizePatchLinkage(dirty);
+      inPlaceNodes = _collectLiveNodes(dirty);
+      const nn2 = _readNodeName(dirty);
+      if (typeof nn2 === "string") {
+        const tagName = transformCaseFunc(nn2);
+        if (!ALLOWED_TAGS[tagName] || FORBID_TAGS2[tagName]) {
+          _failClosed(dirty, inPlaceNodes);
+          throw typeErrorCreate("root node is forbidden and cannot be sanitized in-place");
+        }
+      }
+      if (_isClobbered(dirty)) {
+        _failClosed(dirty, inPlaceNodes);
+        throw typeErrorCreate("root node is clobbered and cannot be sanitized in-place");
+      }
+      IN_PLACE_VISITED = setCreate();
+      IN_PLACE_RETURNS = mapCreate();
+    } else if (_isNode(dirty)) {
+      body = _initDocument("<!---->");
+      const scratchDocument = body.ownerDocument;
+      importedNode = scratchDocument.importNode(dirty, true);
+      const isHtmlElement = importedNode.nodeType === NODE_TYPE.element && _readNamespaceURI(importedNode) === HTML_NAMESPACE;
+      if (isHtmlElement && scratchDocument.body && importedNode.nodeName === "BODY") {
+        scratchDocument.documentElement.replaceChild(importedNode, scratchDocument.body);
+        body = importedNode;
+      } else if (isHtmlElement && importedNode.nodeName === "HTML") {
+        scratchDocument.replaceChild(importedNode, scratchDocument.documentElement);
+        body = importedNode;
+      } else body.appendChild(importedNode);
+      _sanitizeAttachedShadowRoots(body);
+    } else {
+      if (!RETURN_DOM && !SAFE_FOR_TEMPLATES && !WHOLE_DOCUMENT && dirty.indexOf("<") === -1) return _signOutput(dirty);
+      body = _initDocument(dirty);
+      if (!body) return RETURN_DOM ? null : RETURN_TRUSTED_TYPE ? emptyHTML : "";
+    }
+    if (body && FORCE_BODY) _forceRemove(body.firstChild);
+    const walkRoot = inPlace ? dirty : body;
+    let mirrorObserver = null;
+    try {
+      if (inPlace) {
+        mirrorObserver = _observeMirrorTargets(inPlaceNodes);
+        _sanitizeAttachedShadowRoots(dirty);
+      }
+      const nodeIterator = _createNodeIterator(walkRoot);
+      while (currentNode = nodeIterator.nextNode()) _sanitizeNode(currentNode, walkRoot);
+      if (inPlace) _sanitizeUnvisitedNodes(dirty, inPlaceNodes);
+    } catch (error) {
+      if (inPlace) _failClosed(dirty, inPlaceNodes);
+      throw error;
+    } finally {
+      if (mirrorObserver) _neutralizeMirrorCopies(mirrorObserver);
+      IN_PLACE_VISITED = outerVisited;
+      IN_PLACE_RETURNS = outerReturns;
+    }
+    if (inPlace) {
+      if (_neutralizeDiscarded(dirty, inPlaceNodes)) throw typeErrorCreate("a node selected for removal could not be safely returned; refusing to sanitize in place");
+      if (SAFE_FOR_TEMPLATES) _scrubTemplateExpressions2(dirty);
+      return dirty;
+    }
+    if (RETURN_DOM) {
+      if (SAFE_FOR_TEMPLATES) _scrubTemplateExpressions2(body);
+      if (RETURN_DOM_FRAGMENT) {
+        returnNode = createDocumentFragment.call(body.ownerDocument);
+        while (body.firstChild) returnNode.appendChild(body.firstChild);
+      } else returnNode = body;
+      if (ALLOWED_ATTR.shadowroot || ALLOWED_ATTR.shadowrootmode) returnNode = importNode.call(originalDocument, returnNode, true);
+      return returnNode;
+    }
+    if (SAFE_FOR_TEMPLATES) _scrubOwnCharacterData(body);
+    let serializedHTML = WHOLE_DOCUMENT ? body.outerHTML : body.innerHTML;
+    if (WHOLE_DOCUMENT && ALLOWED_TAGS["!doctype"] && body.ownerDocument && body.ownerDocument.doctype && body.ownerDocument.doctype.name && regExpTest(DOCTYPE_NAME, body.ownerDocument.doctype.name)) serializedHTML = "<!DOCTYPE " + body.ownerDocument.doctype.name + ">\n" + serializedHTML;
+    return _signOutput(serializedHTML);
+  };
+  DOMPurify.sanitize = function(dirty) {
+    let cfg = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : {};
+    const outerConfig = ACTIVE_CONFIG;
+    const outerTags = ALLOWED_TAGS;
+    const outerAttr = ALLOWED_ATTR;
+    const outerRemoved = DOMPurify.removed;
+    ACTIVE_CONFIG = null;
+    try {
+      return _sanitize(dirty, cfg);
+    } finally {
+      ACTIVE_CONFIG = outerConfig;
+      if (outerConfig) {
+        if (!SET_CONFIG) _parseConfig(outerConfig);
+        ALLOWED_TAGS = outerTags;
+        ALLOWED_ATTR = outerAttr;
+        DOMPurify.removed = outerRemoved;
+      }
+    }
+  };
+  DOMPurify.setConfig = function() {
+    let cfg = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : {};
+    _parseConfig(cfg);
+    SET_CONFIG = true;
+    SET_CONFIG_ALLOWED_TAGS = ALLOWED_TAGS;
+    SET_CONFIG_ALLOWED_ATTR = ALLOWED_ATTR;
+  };
+  DOMPurify.clearConfig = function() {
+    CONFIG = null;
+    SET_CONFIG = false;
+    SET_CONFIG_ALLOWED_TAGS = null;
+    SET_CONFIG_ALLOWED_ATTR = null;
+    trustedTypesPolicy = defaultTrustedTypesPolicy;
+    emptyHTML = "";
+  };
+  DOMPurify.isValidAttribute = function(tag, attr, value) {
+    if (!CONFIG) _parseConfig({});
+    const lcTag = transformCaseFunc(tag);
+    const lcName = transformCaseFunc(attr);
+    if (typeof value === "string" && (_isUnsafeAttributeValue(attr, value) || !ALLOW_SELF_CLOSE_IN_ATTR && regExpTest(SELF_CLOSING_TAG, value))) return false;
+    return _isValidAttribute(lcTag, lcName, value);
+  };
+  DOMPurify.addHook = function(entryPoint, hookFunction) {
+    if (typeof hookFunction !== "function") return;
+    if (!objectHasOwnProperty(hooks, entryPoint)) return;
+    arrayPush(hooks[entryPoint], hookFunction);
+  };
+  DOMPurify.removeHook = function(entryPoint, hookFunction) {
+    if (!objectHasOwnProperty(hooks, entryPoint)) return;
+    if (hookFunction !== void 0) {
+      const index = arrayLastIndexOf(hooks[entryPoint], hookFunction);
+      return index === -1 ? void 0 : arraySplice(hooks[entryPoint], index, 1)[0];
+    }
+    return arrayPop(hooks[entryPoint]);
+  };
+  DOMPurify.removeHooks = function(entryPoint) {
+    if (!objectHasOwnProperty(hooks, entryPoint)) return;
+    hooks[entryPoint] = [];
+  };
+  DOMPurify.removeAllHooks = function() {
+    hooks = _createHooksMap();
+  };
+  return DOMPurify;
+}
+var purify_default = createDOMPurify();
+
+// node_modules/marked/lib/marked.esm.js
+function G() {
+  return { async: false, breaks: false, extensions: null, gfm: true, hooks: null, pedantic: false, renderer: null, silent: false, tokenizer: null, walkTokens: null };
+}
+var $ = G();
+function ge(l3) {
+  $ = l3;
+}
+var N = { exec: () => null };
+function j(l3) {
+  let e = [];
+  return (t) => {
+    let n = Math.max(0, Math.min(3, t - 1)), r = e[n];
+    return r || (r = l3(n), e[n] = r), r;
+  };
+}
+function h(l3, e = "") {
+  let t = typeof l3 == "string" ? l3 : l3.source, n = { replace: (r, s) => {
+    let o = typeof s == "string" ? s : s.source;
+    return o = o.replace(b.caret, "$1"), t = t.replace(r, o), n;
+  }, getRegex: () => new RegExp(t, e) };
+  return n;
+}
+var ze = ((l3 = "") => {
+  try {
+    return !!new RegExp("(?<=1)(?<!1)" + l3);
+  } catch {
+    return false;
+  }
+})();
+var Me = "^ *([^\\n ].*)\\n {0,3}((?:\\| *)?:?-+:? *(?:\\| *:?-+:? *)*(?:\\| *)?)";
+var b = { codeRemoveIndent: /^(?: {0,3}\t| {1,4})/gm, listInterruptsParagraph: /^ {0,3}(?:[*+-]|0{0,8}1[.)])[ \t]+[^ \t\n]/, outputLinkReplace: /\\([\[\]])/g, indentCodeCompensation: /^( {1,3})(?:`{3}|~{3})/, beginningSpace: /^[ \t]{1,3}/, endingHash: /#$/, startingSpaceChar: /^ /, endingSpaceChar: / $/, endingSpaceTabChar: /[ \t]$/, nonSpaceChar: /[^ ]/, newLineCharGlobal: /\n/g, tabCharGlobal: /\t/g, leadingSpaceTab: /^[ \t]+/, multipleSpaceGlobal: /\s+/g, multipleSpaceTabGlobal: /[ \t\r\n]+/g, blankLine: /^[ \t]*$/, doubleBlankLine: /\n[ \t]*\n[ \t]*$/, textIndentedContinuation: /^(?:\n(?: {4}| {0,3}\t)[ \t]*[^ \t\n][^\n]*)+/, blockquoteStart: /^ {0,3}>/, blockquoteSetextReplace: /\n {0,3}((?:=+|-+)[ \t]*)(?=\n|$)/g, blockquoteSetextReplace2: /^ {0,3}>[ \t]?/gm, blockquoteMarkerWhitespace: /^( {0,3}>)(\t[ \t]*)/gm, blockquoteFenceOpen: /^ {0,3}(`{3,}(?=[^`]*$)|~{3,})/, blockquoteFenceClose: /^ {0,3}(`{3,}|~{3,})[ \t]*$/, blockquoteListItemStart: /^ {0,3}(?:[*+-]|\d{1,9}[.)])(?:[ \t]|$)/, nestedBlockMarker: /^ {0,3}(?:(?:[*+-]|\d{1,9}[.)])(?: |$)|> ?)/, listReplaceNesting: /^ {1,4}(?=( {4})*[^ ])/g, listIsTask: /^\[[ xX]\][ \t]+\S/, listReplaceTask: /^\[[ xX]\][ \t]+/, listTaskCheckbox: /\[[ xX]\]/, anyLine: /\n.*\n/, hrefBrackets: /^<(.*)>$/, tableHeader: new RegExp(Me + "(?:\\n|$)"), tableDelimiter: /[:|]/, tableAlignChars: /^\||\| *$/g, tableRowBlankLine: /\n[ \t]*$/, tableAlignRight: /^ *-+: *$/, tableAlignCenter: /^ *:-+: *$/, tableAlignLeft: /^ *:-+ *$/, startATag: /^<a /i, endATag: /^<\/a>/i, startPreScriptTag: /^<(pre|code|kbd|script)(\s|>)/i, endPreScriptTag: /^<\/(pre|code|kbd|script)(\s|>)/i, startAngleBracket: /^</, endAngleBracket: />$/, pedanticHrefTitle: /^([^'"]*[^\s])\s+(['"])(.*)\2/, unicodeAlphaNumeric: /[\p{L}\p{N}]/u, numericCharacterReference: /&#(?:(\d{1,7})|[Xx]([A-Fa-f0-9]{1,6}));/, numericCharacterReferenceOrAmpersand: /&#(?:(\d{1,7})|[Xx]([A-Fa-f0-9]{1,6}));|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/g, escapeTest: /[&<>"']/, escapeReplace: /[&<>"']/g, escapeTestNoEncode: /[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/, escapeReplaceNoEncode: /[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/g, caret: /(^|[^\[])\^/g, percentDecode: /%25/g, findPipe: /\|/g, splitPipe: / \|/, slashPipe: /\\\|/g, carriageReturn: /\r\n|\r/g, spaceLine: /^ +$/gm, notSpaceStart: /^\S*/, endingNewline: /\n$/, listItemRegex: (l3) => new RegExp(`^( {0,3}${l3})((?:[	 ][^\\n]*)?(?:\\n|$))`), nextBulletRegex: j((l3) => new RegExp(`^ {0,${l3}}(?:[*+-]|\\d{1,9}[.)])((?:[ 	][^\\n]*)?(?:\\n|$))`)), hrRegex: j((l3) => new RegExp(`^ {0,${l3}}((?:-[ 	]*){3,}|(?:_[ 	]*){3,}|(?:\\*[ 	]*){3,})(?:\\n+|$)`)), fencesBeginRegex: j((l3) => new RegExp(`^ {0,${l3}}(?:\`{3,}(?=[^\`\\n]*(?:\\n|$))|~~~)`)), headingBeginRegex: j((l3) => new RegExp(`^ {0,${l3}}#{1,6}(?:\\s|$)`)), pedanticHeadingBeginRegex: j((l3) => new RegExp(`^ {0,${l3}}#`)), htmlBeginRegex: j((l3) => new RegExp(`^ {0,${l3}}(?:</?(?:${me})(?:[ \\t]+|$|/?>)|<(?:(?:script|pre|style|textarea)(?:[\\s>]|$)|!--)|<\\?|<![A-Za-z]|<!\\[CDATA\\[)`, "i")), blockquoteBeginRegex: j((l3) => new RegExp(`^ {0,${l3}}>`)), nestedContainerMarkers: /^(?: {0,3}(?:(?:[*+-]|\d{1,9}[.)])[ \t]+|>[ \t]?))+/ };
+var Ye = /^(?:[ \t]*(?:\n|$))+/;
+var et = /^((?: {4}| {0,3}\t)[^\n]+(?:\n(?:[ \t]*(?:\n|$))*)?)+/;
+var tt = /^ {0,3}(`{3,}(?=[^`\n]*(?:\n|$))|~{3,})([^\n]*)(?:\n|$)(?:|([\s\S]*?)(?:\n|$))(?: {0,3}(?:(?=`)\1`*|(?=~)\1~*)[ \t]*(?=\n|$)|$)/;
+var ee = /^ {0,3}((?:-[\t ]*){3,}|(?:_[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n+|$)/;
+var nt = /^ {0,3}(#{1,6})(?=\s|$)(.*)(?:\n+|$)/;
+var fe = / {0,3}(?:[*+-]|\d{1,9}[.)])/;
+var me = "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|meta|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul";
+var te = h(" {0,3}(?:</?(?:tag)(?:[ \\t]+|\\n|/?>)|<(?:(?:script|pre|style|textarea)(?:[\\s>]|$)|!--)|<\\?|<![A-Za-z]|<!\\[CDATA\\[)").replace("tag", me).getRegex();
+var Be = /^(?!bull |blockCode|fences|blockquote|heading|html|table)((?:.|\n(?![ \t]*\n|bull |fences|blockquote|heading|hr|html|table))+?)\n {0,3}(=+|-+)[ \t]*(?:\n+|$)/;
+var De = h(Be).replace(/bull/g, fe).replace(/blockCode/g, /(?: {4}| {0,3}\t)/).replace(/fences/g, / {0,3}(?:`{3,}(?=[^`\n]*(?:\n|$))|~{3,})/).replace(/blockquote/g, / {0,3}>/).replace(/heading/g, / {0,3}#{1,6}(?:\s|$)/).replace(/hr/g, / {0,3}(?:(?:-[\t ]*){3,}|(?:_[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n+|$)/).replace(/\|table/g, "").replace(/html/g, te).getRegex();
+var rt = h(Be).replace(/bull/g, fe).replace(/blockCode/g, /(?: {4}| {0,3}\t)/).replace(/fences/g, / {0,3}(?:`{3,}(?=[^`\n]*(?:\n|$))|~{3,})/).replace(/blockquote/g, / {0,3}>/).replace(/heading/g, / {0,3}#{1,6}(?:\s|$)/).replace(/hr/g, / {0,3}(?:(?:-[\t ]*){3,}|(?:_[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n+|$)/).replace(/table/g, / {0,3}\|?(?:[:\- ]*\|)+[\:\- ]*\n/).replace(/html/g, te).getRegex();
+var xe = /^([^\n]+(?:\n(?!hr|heading|lheading|blockquote|fences|list|html|table|[ \t]+\n)[^\n]+)*)/;
+var st = /^[^\n]+/;
+var be = /(?!\s*\])(?:\\[\s\S]|[^\[\]\\\n]|\n(?![ \t]*\n))+/;
+var it = h(/^ {0,3}\[(label)\]: *(?:\n[ \t]*)?([^<\s][^\s]*|<(?:\\.|[^\n<>\\])*>)(?:(?: +(?:\n[ \t]*)?| *\n[ \t]*)(title))? *(?:\n+|$)/).replace("label", be).replace("title", /(?:"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\\n]|\n(?!\n))*'|\((?:\\[\s\S]|[^()\\])*\))/).getRegex();
+var ot = h(/^(bull)([ \t][^\n]*?)?(?:\n|$)/).replace(/bull/g, fe).getRegex();
+var Re = /<!--(?:-?>|[\s\S]*?(?:-->|$))/;
+var at = h("^ {0,3}(?:<(script|pre|style|textarea)[\\s>][\\s\\S]*?(?:</\\1>[^\\n]*\\n*|$)|comment[^\\n]*(\\n+|$)|<\\?[\\s\\S]*?(?:\\?>[^\\n]*\\n*|$)|<![A-Z][\\s\\S]*?(?:>[^\\n]*\\n*|$)|<!\\[CDATA\\[[\\s\\S]*?(?:\\]\\]>[^\\n]*\\n*|$)|</?(tag)(?:[ \\t]+|\\n|/?>|$)[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$)|<(?!(?:script|pre|style|textarea)(?![a-z0-9-]))([a-z][a-z0-9-]*)(?:attribute)*?[ \\t]*/?>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$)|</[a-z][a-z0-9-]*\\s*>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$))", "i").replace("comment", Re).replace("tag", me).replace("attribute", /[ \t]+[a-zA-Z:_][\w.:-]*(?:[ \t]*=[ \t]*"[^"\n]*"|[ \t]*=[ \t]*'[^'\n]*'|[ \t]*=[ \t]*[^\s"'=<>`]+)?/).getRegex();
+var qe = (l3) => h(xe).replace("hr", ee).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("|lheading", "").replace("|table", "").replace("blockquote", " {0,3}>").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*(?:\\n|$))|~~~)[^\\n]*(?:\\n|$)").replace("list", l3).replace("html", te).getRegex();
+var lt = qe(b.listInterruptsParagraph);
+var ut = qe(/ {0,3}(?:[*+-]|\d{1,9}[.)])(?:[ \t]|\n|$)/);
+var Le = / {0,3}> ?(?:(?!blank)(paragraph)|[^\n]*)(?:\n|$)/;
+var pt = h(/^(first)(?:next)*/).replace("first", h(Le).replace("blank", /[ \t]*(?:\n|$)| {4}/).getRegex()).replace("next", h(Le).replace("blank", /[ \t]*(?:\n|$)/).getRegex()).replace(/paragraph/g, ut).getRegex();
+var Oe = { blockquote: pt, code: et, def: it, fences: tt, heading: nt, hr: ee, html: at, lheading: De, list: ot, newline: Ye, paragraph: lt, table: N, text: st };
+var ct = h(Me + "(?:\\n((?:(?! *\\n|hr|heading|blockquote|code|fences|list|html).*(?:\\n|$))*)\\n*|$)").replace("hr", ee).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("blockquote", " {0,3}>").replace("code", "(?: {4}| {0,3}	)[^\\n]").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*(?:\\n|$))|~~~)[^\\n]*(?:\\n|$)").replace("list", " {0,3}(?:[*+-]|0{0,8}1[.)])[ \\t]").replace("html", te).getRegex();
+var ht = { ...Oe, lheading: rt, table: ct, paragraph: h(xe).replace("hr", ee).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("|lheading", "").replace("table", b.tableHeader).replace("blockquote", " {0,3}>").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*(?:\\n|$))|~~~)[^\\n]*(?:\\n|$)").replace("list", b.listInterruptsParagraph).replace("html", te).getRegex() };
+var dt = { ...Oe, html: h(`^ *(?:comment(?: *\\n|\\s*$)|<(tag)[\\s\\S]+?</\\1>(?: *\\n{2,}|\\s*$)|<tag(?:"[^"]*"|'[^']*'|\\s[^'"/>\\s]*)*?/?>(?: *\\n{2,}|\\s*$))`).replace("comment", Re).replace(/tag/g, "(?!(?:a|em|strong|small|s|cite|q|dfn|abbr|data|time|code|var|samp|kbd|sub|sup|i|b|u|mark|ruby|rt|rp|bdi|bdo|span|br|wbr|ins|del|img)\\b)\\w+(?!:|[^\\w\\s@]*@)\\b").getRegex(), def: /^ *\[([^\]]+)\]: *<?([^\s>]+)>?(?: +(["(][^\n]+[")]))? *(?:\n+|$)/, heading: /^(#{1,6})(.*)(?:\n+|$)/, fences: N, lheading: /^(.+?)\n {0,3}(=+|-+) *(?:\n+|$)/, paragraph: h(xe).replace("hr", ee).replace("heading", ` *#{1,6} *[^
+]`).replace("|table", "").replace("blockquote", " {0,3}>").replace("|fences", "").replace("|list", "").replace("|html", "").replace("|tag", "").replace("lheading", De).getRegex() };
+var gt = /^\\([!"#$%&'()*+,\-./:;<=>?@\[\]\\^_`{|}~])/;
+var kt = /^(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/;
+var He = /^( {2,}|\\)\n(?!\s*$)[ \t]*/;
+var ft = /^(`+|[^`])(?:(?= {2,}\n)|[\s\S]*?(?:(?=[\\<!\[`*_]|\b_|$)|[^ ](?= {2,}\n)))/;
+var E = /[\p{P}\p{S}]/u;
+var Q = /[\s\p{P}\p{S}]/u;
+var ne = /[^\s\p{P}\p{S}]/u;
+var mt = h(/^((?![*_])punctSpace)/, "u").replace(/punctSpace/g, Q).getRegex();
+var xt = /[\p{Pi}\p{Ps}"']/u;
+var ve = /(?!~)[\p{P}\p{S}]/u;
+var bt = /(?!~)[\s\p{P}\p{S}]/u;
+var Rt = /(?:[^\s\p{P}\p{S}]|~)/u;
+var Ot = h(/link|precode-code|html/, "g").replace("link", /\[(?:[^\[\]`]|(?<a>`+)[^`]+\k<a>(?!`))*?\]\((?:\\[\s\S]|[^\\\(\)]|\((?:\\[\s\S]|[^\\\(\)])*\))*\)/).replace("precode-", ze ? "(?<!`)()" : "(^^|[^`])").replace("code", /(?<b>`+)[^`]+\k<b>(?!`)/).replace("html", /<(?! )[^<>]*?>/).getRegex();
+var Ze = /^(?:\*+(?:((?!\*)punct)|([^\s*]))?)|^_+(?:((?!_)punct)|([^\s_]))?/;
+var Tt = h(Ze, "u").replace(/punct/g, E).getRegex();
+var wt = h(Ze, "u").replace(/punct/g, ve).getRegex();
+var Pt = /^(?:\*+(?:((?!\*)(?!openQuote)punct)|([^\s*]))?)|^_+(?:((?!_)(?!openQuote)punct)|([^\s_]))?/;
+var yt = h(Pt, "u").replace(/openQuote/g, xt).replace(/punct/g, E).getRegex();
+var je = "^[^_*]*?__[^_*]*?\\*[^_*]*?(?=__)|[^*]+(?=[^*])|(?!\\*)punct(\\*+)(?=[\\s]|$)|notPunctSpace(\\*+)(?!\\*)(?=punctSpace|$)|(?!\\*)punctSpace(\\*+)(?=notPunctSpace)|[\\s](\\*+)(?!\\*)(?=punct)|(?!\\*)punct(\\*+)(?!\\*)(?=punct)|notPunctSpace(\\*+)(?=notPunctSpace)";
+var St = h(je, "gu").replace(/notPunctSpace/g, ne).replace(/punctSpace/g, Q).replace(/punct/g, E).getRegex();
+var _t = h(je, "gu").replace(/notPunctSpace/g, Rt).replace(/punctSpace/g, bt).replace(/punct/g, ve).getRegex();
+var $t = "^[^_*]*?__[^_*]*?\\*[^_*]*?(?=__)|[^*]+(?=[^*])|(?!\\*)punct(\\*+)(?=[\\s]|$)|notPunctSpace(\\*+)(?!\\*)(?=punctSpace|$)|(?!\\*)[\\s](\\*+)(?=notPunctSpace)|[\\s](\\*+)(?!\\*)(?=punct)|(?!\\*)punct(\\*+)(?!\\*)(?=punct)|(?:(?!\\*)punct|notPunctSpace)(\\*+)(?!\\*)(?=notPunctSpace)";
+var Ct = h($t, "gu").replace(/notPunctSpace/g, ne).replace(/punctSpace/g, Q).replace(/punct/g, E).getRegex();
+var It = h("^[^_*]*?\\*\\*[^_*]*?_[^_*]*?(?=\\*\\*)|[^_]+(?=[^_])|(?!_)punct(_+)(?=[\\s]|$)|notPunctSpace(_+)(?!_)(?=punctSpace|$)|(?!_)punctSpace(_+)(?=notPunctSpace)|[\\s](_+)(?!_)(?=punct)|(?!_)punct(_+)(?!_)(?=punct)", "gu").replace(/notPunctSpace/g, ne).replace(/punctSpace/g, Q).replace(/punct/g, E).getRegex();
+var Lt = "^[^_*]*?\\*\\*[^_*]*?_[^_*]*?(?=\\*\\*)|[^_]+(?=[^_])|(?!_)punct(_+)(?=[\\s]|$)|notPunctSpace(_+)(?!_)(?=punctSpace|$)|(?!_)[\\s](_+)(?=notPunctSpace)|[\\s](_+)(?!_)(?=punct)|(?!_)punct(_+)(?!_)(?=punct)|(?:(?!_)punct|notPunctSpace)(_+)(?!_)(?=notPunctSpace)";
+var At = h(Lt, "gu").replace(/notPunctSpace/g, ne).replace(/punctSpace/g, Q).replace(/punct/g, E).getRegex();
+var Et = h(/^~~?(?:((?!~)punct)|[^\s~])/, "u").replace(/punct/g, E).getRegex();
+var zt = "^[^~]+(?=[^~])|(?!~)punct(~~?)(?=[\\s]|$)|notPunctSpace(~~?)(?!~)(?=punctSpace|$)|(?!~)punctSpace(~~?)(?=notPunctSpace)|[\\s](~~?)(?!~)(?=punct)|(?!~)punct(~~?)(?!~)(?=punct)|notPunctSpace(~~?)(?=notPunctSpace)";
+var Mt = h(zt, "gu").replace(/notPunctSpace/g, ne).replace(/punctSpace/g, Q).replace(/punct/g, E).getRegex();
+var Bt = h(/\\(punct)/, "gu").replace(/punct/g, E).getRegex();
+var Dt = h(/(`+)(?:[^`]|[^`][\s\S]*?[^`])\1(?!`)|`+|\\(punct)/, "gu").replace(/punct/g, E).getRegex();
+var qt = h(/^<(scheme:[^\s\x00-\x1f<>]*|email)>/).replace("scheme", /[a-zA-Z][a-zA-Z0-9+.-]{1,31}/).replace("email", /[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+(@)[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(?![-_])/).getRegex();
+var Ht = h(Re).replace("(?:-->|$)", "-->").getRegex();
+var vt = h("^comment|^</[a-zA-Z][a-zA-Z0-9-]*\\s*>|^<[a-zA-Z][a-zA-Z0-9-]*(?:attribute)*?\\s*/?>|^<\\?[\\s\\S]*?\\?>|^<![a-zA-Z]+\\s[\\s\\S]*?>|^<!\\[CDATA\\[[\\s\\S]*?\\]\\]>").replace("comment", Ht).replace("attribute", /\s+[a-zA-Z:_][\w.:-]*(?:\s*=\s*"[^"]*"|\s*=\s*'[^']*'|\s*=\s*[^\s"'=<>`]+)?/).getRegex();
+var Ne = /\[(?:\\[\s\S]|[^\[\]\\])*\]/;
+var le = h(/(?:\[(?:brackets|\\[\s\S]|[^\[\]\\])*\]|\\[\s\S]|`+(?!`)[^`]*?`+(?!`)|``+(?=\])|[^\[\]\\`])*?/).replace("brackets", Ne).getRegex();
+var ue = /\\[^ \t\n\x00-\x1f]|\\(?=[ \t\n])|[^ \t\n\x00-\x1f\\()]/;
+var Zt = h(/\((?:char)*\)/).replace("char", ue).getRegex();
+var jt = h(/\((?:char|p1)*\)/).replace("char", ue).replace("p1", Zt).getRegex();
+var Nt = h(/\((?:char|p2)*\)/).replace("char", ue).replace("p2", jt).getRegex();
+var Ft = h(/(?!<)(?:char|p3)+/).replace("char", ue).replace("p3", Nt).getRegex();
+var Gt = h(/^!?\[(label)\]\([ \t\n]*(href)(?:(?:[ \t]+(?:\n[ \t]*)?|\n[ \t]*)(title))?[ \t\n]*\)/).replace("label", le).replace("href", h(/<(?:\\.|[^\n<>\\])*>|bareHref|(?=\))/).replace("bareHref", Ft).getRegex()).replace("title", /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\((?:\\[\s\S]|[^)\\])*\)/).getRegex();
+var Qt = h(/^!?\[(label)\]\[(ref)\]/).replace("label", le).replace("ref", be).getRegex();
+var Wt = h(/^!?\[(ref)\](?:\[\])?/).replace("ref", be).getRegex();
+var Ae = /(?!\s*\])(?:\\[\s\S]|[^\[\]\\]){1,999}/;
+var Ut = h(/(?:[^\[\]\\`]*(?:\[(?:brackets|\\[\s\S]|[^\[\]\\])*\]|\\[\s\S]|`+(?!`)[^`]*?`+(?!`)|``+(?=\]))){0,999}?[^\[\]\\`]*?/).replace("brackets", Ne).getRegex();
+var Kt = h("reflink|nolink(?!\\()", "g").replace("reflink", h(/^!?\[(label)\]\[(ref)\]/).replace("label", Ut).replace("ref", Ae).getRegex()).replace("nolink", h(/^!?\[(ref)\](?:\[\])?/).replace("ref", Ae).getRegex()).getRegex();
+var Ee = /[hH][tT][tT][pP][sS]?|[fF][tT][pP]/;
+var Xt = /[A-Za-z0-9._+-]+@[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+(?![\w-])/;
+var Vt = h(/(?:mailto:email|xmpp:email(?:\/[A-Za-z0-9@.]+)?)/).replace(/email/g, Xt).getRegex();
+var Te = { _backpedal: N, anyPunctuation: Bt, anyPunctuationOutsideCode: Dt, autolink: qt, blockSkip: Ot, br: He, code: kt, del: N, delLDelim: N, delRDelim: N, emStrongLDelim: Tt, emStrongRDelimAst: St, emStrongRDelimUnd: It, escape: gt, link: Gt, nolink: Wt, punctuation: mt, reflink: Qt, reflinkSearch: Kt, tag: vt, text: ft, url: N };
+var Jt = { ...Te, emStrongLDelim: yt, emStrongRDelimAst: Ct, emStrongRDelimUnd: At, link: h(/^!?\[(label)\]\((.*?)\)/).replace("label", le).getRegex(), reflink: h(/^!?\[(label)\]\s*\[([^\]]*)\]/).replace("label", le).getRegex() };
+var ke = { ...Te, emStrongRDelimAst: _t, emStrongLDelim: wt, delLDelim: Et, delRDelim: Mt, url: h(/^emailProtocol|^((?:protocol):\/\/|www\.)(?:[a-zA-Z0-9\-]+\.?)+[^\s<]*|^email/).replace("emailProtocol", Vt).replace("protocol", Ee).replace("email", /[A-Za-z0-9._+-]+(@)[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+(?![\w-])/).getRegex(), _backpedal: /(?:[^?!.,:;*_'"~()&]+|\([^)]*\)|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)]+(?!$))+/, del: /^(~~?)(?=[^\s~])((?:\\[\s\S]|[^\\])*?(?:\\[\s\S]|[^\s~\\]))\1(?=[^~]|$)/, text: h(/^(?:[A-Za-z0-9.+-]+(?=@)|[^a-zA-Z0-9](?=emailProtocol)|(`+|~+|[^`~])(?:(?=[`~])|(?= {2,}\n)|(?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)|[\s\S]*?(?:(?=[\\<!\[`*~_]|\b_|protocol:\/\/|wwwStart|$)|[^ ](?= {2,}\n)|[^a-zA-Z0-9](?=emailProtocol)|[^a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-](?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@))))/).replace("protocol", Ee).replace(/emailProtocol/g, /(?:mailto|xmpp):/).replace("wwwStart", ze ? "(?<![^\\s*_~(])www\\." : "www\\.").getRegex() };
+var Yt = { ...ke, br: h(He).replace("{2,}", "*").getRegex(), text: h(ke.text).replace("\\b_", "\\b_| {2,}\\n").replace(/\{2,\}/g, "*").getRegex() };
+var re = { normal: Oe, gfm: ht, pedantic: dt };
+var W = { normal: Te, gfm: ke, breaks: Yt, pedantic: Jt };
+var en = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+var Fe = (l3) => en[l3];
+function P(l3, e) {
+  if (e) {
+    if (b.escapeTest.test(l3)) return l3.replace(b.escapeReplace, Fe);
+  } else if (b.escapeTestNoEncode.test(l3)) return l3.replace(b.escapeReplaceNoEncode, Fe);
+  return l3;
+}
+function Qe(l3) {
+  return b.numericCharacterReference.test(l3) ? l3.replace(b.numericCharacterReferenceOrAmpersand, (e, t, n) => {
+    if (t === void 0 && n === void 0) return "&amp;";
+    let r = t === void 0 ? Number.parseInt(n, 16) : Number.parseInt(t, 10);
+    return r === 0 || r > 1114111 || r >= 55296 && r <= 57343 ? "\uFFFD" : r === 38 ? "&amp;" : String.fromCodePoint(r);
+  }) : l3;
+}
+function we(l3) {
+  try {
+    l3 = encodeURI(l3).replace(b.percentDecode, "%");
+  } catch {
+    return null;
+  }
+  return l3;
+}
+function pe(l3, e) {
+  let t = l3.replace(b.findPipe, (s, o, i) => {
+    let a = false, p = o;
+    for (; --p >= 0 && i[p] === "\\"; ) a = !a;
+    return a ? "|" : " |";
+  }), n = t.split(b.splitPipe), r = 0;
+  if (n[0].trim() || n.shift(), n.length > 0 && !n.at(-1)?.trim() && n.pop(), e) if (n.length > e) n.splice(e);
+  else for (; n.length < e; ) n.push("");
+  for (; r < n.length; r++) n[r] = n[r].trim().replace(b.slashPipe, "|");
+  return n;
+}
+function z(l3, e, t) {
+  let n = l3.length;
+  if (n === 0) return "";
+  let r = 0;
+  for (; r < n; ) {
+    let s = l3.charAt(n - r - 1);
+    if (s === e && !t) r++;
+    else if (s !== e && t) r++;
+    else break;
+  }
+  return l3.slice(0, n - r);
+}
+function Pe(l3) {
+  let e = l3.split(`
+`), t = e.length - 1;
+  for (; t >= 0 && b.blankLine.test(e[t]); ) t--;
+  return e.length - t <= 2 ? l3 : e.slice(0, t + 1).join(`
+`);
+}
+function K(l3, e = false) {
+  let t = e ? b.multipleSpaceGlobal : b.multipleSpaceTabGlobal;
+  return l3.trim().replace(t, " ").toLowerCase().toUpperCase().toLowerCase();
+}
+function ye(l3, e) {
+  if (l3.indexOf(e[0]) === -1 && l3.indexOf(e[1]) === -1) return -1;
+  let t = 0;
+  for (let n = 0; n < l3.length; n++) if (l3[n] === "\\") n++;
+  else if (l3[n] === e[0]) t++;
+  else if (l3[n] === e[1] && (t--, t < 0)) return n;
+  return t > 0 ? -2 : -1;
+}
+var U = /* @__PURE__ */ new WeakMap();
+function Se(l3) {
+  let e = { "*": -1, _: -1 }, t = -1, n = l3.length;
+  for (let r = 0; r < n; r++) {
+    let s = l3[r];
+    if (s !== "*" && s !== "_" && s !== "~") continue;
+    let o = r === 0 ? `
+` : l3[r - 1], i = r + 1;
+    for (; i < n && l3[i] === s; ) i++;
+    o !== " " && o !== "	" && o !== `
+` && o !== "\r" && o !== "\f" && (s === "~" ? t = r : e[s] = r), r = i - 1;
+  }
+  return { maskedSrc: l3, lastPossibleEmStrongCloserIndex: e, lastPossibleDelCloserIndex: t };
+}
+function We(l3, e) {
+  let t = Se(e), n = U.get(l3);
+  n ? n.push(t) : U.set(l3, [t]);
+}
+function Ue(l3) {
+  let e = U.get(l3);
+  e && (e.pop(), e.length === 0 && U.delete(l3));
+}
+function ce(l3, e, t) {
+  let n = U.get(l3)?.at(-1);
+  return n && n.maskedSrc === e ? n.lastPossibleEmStrongCloserIndex[t] : Se(e).lastPossibleEmStrongCloserIndex[t];
+}
+function he(l3, e) {
+  let t = U.get(l3)?.at(-1);
+  return t && t.maskedSrc === e ? t.lastPossibleDelCloserIndex : Se(e).lastPossibleDelCloserIndex;
+}
+function X(l3, e = 0) {
+  let t = e, n = "";
+  for (let r of l3) if (r === "	") {
+    let s = 4 - t % 4;
+    n += " ".repeat(s), t += s;
+  } else n += r, t++;
+  return n;
+}
+function Ke(l3) {
+  let e, t = false;
+  return l3.map((n) => {
+    if (t) return n;
+    let { depth: r, expanded: s, keptIndent: o, content: i } = tn(n, e?.depth ?? 1 / 0);
+    if (e?.depth !== r && (e = void 0), e) {
+      let p = b.blockquoteFenceClose.exec(i)?.[1];
+      return !p || p[0] !== e.marker[0] || p.length < e.marker.length ? o : (e = void 0, s);
+    }
+    if (t = b.blockquoteListItemStart.test(i), t) return n;
+    let a = b.blockquoteFenceOpen.exec(i)?.[1];
+    return a && (e = { marker: a, depth: r }), s;
+  }).join(`
+`);
+}
+function tn(l3, e) {
+  let t = 0, n = 0, r = 0, s = 0, o = "";
+  for (; r < e; ) {
+    let u = t, d = n;
+    for (; l3[u] === " " || l3[u] === "	"; ) d += Ge(l3[u], d), u++;
+    if (l3[u] !== ">" || d - s > 3) break;
+    o += " ".repeat(d - n) + ">", r++, t = u + 1, n = d + 1, s = l3[t] === " " || l3[t] === "	" ? n + 1 : n;
+  }
+  if (r === 0) return { depth: r, expanded: l3, keptIndent: l3, content: l3 };
+  let i = "", a = "";
+  for (; (l3[t] === " " || l3[t] === "	") && n < s + 4; ) {
+    let u = Ge(l3[t], n);
+    i += " ".repeat(u), a += n < s && u > 1 ? " ".repeat(u) : l3[t], n += u, t++;
+  }
+  let p = l3.slice(t);
+  return { depth: r, expanded: o + i + p, keptIndent: o + a + p, content: " ".repeat(Math.max(0, n - s)) + p };
+}
+function Ge(l3, e) {
+  return l3 === "	" ? 4 - e % 4 : 1;
+}
+function nn(l3, e) {
+  let t = "";
+  for (let n = 0; n < l3.length; n++) {
+    if (l3[n] === "`") {
+      let r = e.inline.code.exec(l3.slice(n));
+      if (r) {
+        t += r[0], n += r[0].length - 1;
+        continue;
+      }
+    }
+    if (l3[n] === "\\" && (l3[n + 1] === "[" || l3[n + 1] === "]")) {
+      t += l3[n + 1], n++;
+      continue;
+    }
+    t += l3[n];
+  }
+  return t;
+}
+function Xe(l3, e, t, n, r) {
+  let s = e.href, o = e.title || null, i = nn(l3[1], r), a = l3[0].charAt(0) === "!", p = n.state.inLink, u = n.state.linkEmitted, d = n.state.inRawBlock;
+  n.state.inLink = true, n.state.linkEmitted = false;
+  let k = n.inlineTokens(i), g = n.state.linkEmitted;
+  if (n.state.linkEmitted = u, n.state.inLink = p, !a) {
+    if (g) {
+      n.state.inRawBlock = d;
+      return;
+    }
+    n.state.linkEmitted = true;
+  }
+  return { type: a ? "image" : "link", raw: t, href: s, title: o, text: i, tokens: k };
+}
+function rn(l3, e, t, n) {
+  let r = l3.match(t.other.indentCodeCompensation);
+  if (r === null) return e;
+  let s = r[1].length;
+  return e.split(`
+`).map((o) => {
+    let i = o.match(t.other.beginningSpace);
+    if (i === null) return o;
+    let [a] = i, p = a.indexOf("	");
+    if (p !== -1 && p < s) {
+      if (n) return " ".repeat(4 - s) + o.slice(p + 1);
+      if (l3[s] === "~") return o;
+    }
+    return o.slice(Math.min(a.length, s));
+  }).join(`
+`);
+}
+function Ve(l3, e, t, n) {
+  if (!e.includes("<")) return false;
+  for (let r = 0; r < e.length; r++) {
+    if (e[r] === "\\") {
+      r++;
+      continue;
+    }
+    if (e[r] === "`") {
+      let i = n.inline.code.exec(e.slice(r));
+      if (i) {
+        r += i[0].length - 1;
+        continue;
+      }
+    }
+    if (e[r] !== "<") continue;
+    let s = l3.slice(t + r), o = n.inline.tag.exec(s) || n.inline.autolink.exec(s);
+    if (o) {
+      if (o[0].length > e.length - r) return true;
+      r += o[0].length - 1;
+    }
+  }
+  return false;
+}
+var C = class {
+  options;
+  rules;
+  lexer;
+  constructor(e) {
+    this.options = e || $;
+  }
+  space(e) {
+    let t = this.rules.block.newline.exec(e);
+    if (t && t[0].length > 0) return { type: "space", raw: t[0] };
+  }
+  code(e) {
+    let t = this.rules.block.code.exec(e);
+    if (t) {
+      let n = this.options.pedantic ? t[0] : Pe(t[0]), r = n.replace(this.rules.other.codeRemoveIndent, "");
+      return { type: "code", raw: n, codeBlockStyle: "indented", text: r };
+    }
+  }
+  fences(e) {
+    let t = this.rules.block.fences.exec(e);
+    if (t) {
+      let n = t[0], r = rn(n, t[3] || "", this.rules, this.lexer.state.top && !this.lexer.state.inBlockquote);
+      t[3] !== void 0 && (r === "" || r.endsWith(`
+`)) && (r += `
+`);
+      let s = t[2];
+      if (s) {
+        let o = 0, i = s.length;
+        for (; o < i && (s[o] === " " || s[o] === "	"); ) o++;
+        for (; i > o && (s[i - 1] === " " || s[i - 1] === "	"); ) i--;
+        s = s.slice(o, i).replace(this.rules.inline.anyPunctuation, "$1");
+      }
+      return { type: "code", raw: n, lang: s, text: r };
+    }
+  }
+  heading(e) {
+    let t = this.rules.block.heading.exec(e);
+    if (t) {
+      let n = t[2].trim();
+      if (this.rules.other.endingHash.test(n)) {
+        let r = z(n, "#");
+        (this.options.pedantic || !r || this.rules.other.endingSpaceTabChar.test(r)) && (n = r.trim());
+      }
+      return { type: "heading", raw: z(t[0], `
+`), depth: t[1].length, text: n, tokens: this.lexer.inline(n) };
+    }
+  }
+  hr(e) {
+    let t = this.rules.block.hr.exec(e);
+    if (t) return { type: "hr", raw: z(t[0], `
+`) };
+  }
+  blockquote(e) {
+    let t = this.rules.block.blockquote.exec(e);
+    if (t) {
+      let n = z(t[0], `
+`).split(`
+`), r = "", s = "", o = [];
+      for (; n.length > 0; ) {
+        let i = false, a = [], p;
+        for (p = 0; p < n.length; p++) if (this.rules.other.blockquoteStart.test(n[p])) a.push(n[p]), i = true;
+        else if (!i) a.push(n[p]);
+        else break;
+        n = n.slice(p);
+        let u = a.join(`
+`), k = (this.lexer.state.top && !this.lexer.state.inBlockquote && u.includes("	") ? Ke(a) : u).replace(this.rules.other.blockquoteMarkerWhitespace, (w, f, m) => m.startsWith(" ") ? f + " " + m.slice(1) : f + X(m, f.length)).replace(this.rules.other.blockquoteSetextReplace, `
+    $1`).replace(this.rules.other.blockquoteSetextReplace2, "");
+        r = r ? `${r}
+${u}` : u, s = s ? `${s}
+${k}` : k;
+        let g = this.lexer.state.top, c = this.lexer.state.inBlockquote, R = this.lexer.state.lastToken;
+        if (this.lexer.state.top = true, this.lexer.state.inBlockquote = true, this.lexer.blockTokens(k, o, true), this.lexer.state.top = g, this.lexer.state.inBlockquote = c, n.length === 0) break;
+        let x = o.at(-1);
+        if (x?.type === "code" || x?.type === "heading" || x?.type === "hr" || x?.type === "html" || x?.type === "table") break;
+        if (x?.type === "blockquote") {
+          let w = x, f = n.join(`
+`), m = w.raw + `
+` + f.replace(this.rules.other.blockquoteSetextReplace2, "");
+          this.lexer.state.inBlockquote = true, this.lexer.state.lastToken = o.at(-2);
+          let _ = this.blockquote(m);
+          this.lexer.state.inBlockquote = c, this.lexer.state.lastToken = R, o[o.length - 1] = _;
+          let T = m.substring(_.raw.length).replace(/^\n/, ""), H = T ? T.split(`
+`).length : 0, D = H ? n.slice(0, -H) : n;
+          if (D.length > 0 && (r = `${r}
+${D.join(`
+`)}`), s = s.substring(0, s.length - w.text.length) + _.text, n = n.slice(D.length), n.length > 0 && this.rules.other.blockquoteStart.test(n[0])) continue;
+          break;
+        } else if (x?.type === "list") {
+          let w = x, f = w.raw + `
+` + n.join(`
+`);
+          this.lexer.state.inBlockquote = true, this.lexer.state.lastToken = o.at(-2);
+          let m = this.list(f);
+          this.lexer.state.top = g, this.lexer.state.inBlockquote = c, this.lexer.state.lastToken = R, o[o.length - 1] = m;
+          let _ = m.raw.length > w.raw.length ? f.slice(w.raw.length + 1, m.raw.length).split(`
+`).length : 0;
+          if (_ > 0) {
+            let T = n.slice(0, _).join(`
+`);
+            r = `${r}
+${T}`, s = `${s}
+${T}`;
+          }
+          if (n = n.slice(_), n.length > 0 && !this.rules.other.blockquoteStart.test(n[0])) break;
+          continue;
+        }
+      }
+      return { type: "blockquote", raw: r, tokens: o, text: s };
+    }
+  }
+  list(e) {
+    let t = this.rules.block.list.exec(e);
+    if (t) {
+      if (!this.options.pedantic && this.lexer.state.lastToken?.type === "text" && !this.rules.other.listInterruptsParagraph.test(e)) return;
+      let n = e, r = () => n.length - e.length, s = t[1].trim(), o = s.length > 1, i = { type: "list", raw: "", ordered: o, start: o ? +s.slice(0, -1) : "", loose: false, items: [] };
+      s = o ? `\\d{1,9}\\${s.slice(-1)}` : `\\${s}`, this.options.pedantic && (s = o ? s : "[*+-]");
+      let a = this.rules.other.listItemRegex(s), p = false;
+      for (; e; ) {
+        let g = false, c = "";
+        if (!(t = a.exec(e)) || this.rules.block.hr.test(e)) break;
+        let R = r();
+        e = e.substring(t[0].length);
+        let x = t[2].split(`
+`, 1)[0], w = t[1].length, f = this.options.pedantic ? X(x, w) : x.replace(this.rules.other.leadingSpaceTab, (D) => X(D, w)), m = e.split(`
+`, 1)[0], _ = !f.trim(), T = 0;
+        if (this.options.pedantic ? (T = 2, c = f.trimStart()) : _ ? T = w + 1 : (T = f.search(this.rules.other.nonSpaceChar), T = T > 4 ? 1 : T, c = f.slice(T), f = c, T += w), _ && this.rules.other.blankLine.test(m) && (e = e.substring(m.length + 1), g = true), !g) {
+          let D = this.rules.other.nextBulletRegex(T), V = this.rules.other.hrRegex(T), ie = this.rules.other.fencesBeginRegex(T), Z = this.options.pedantic ? this.rules.other.pedanticHeadingBeginRegex(T) : this.rules.other.headingBeginRegex(T), J = this.rules.other.htmlBeginRegex(T), oe = this.rules.other.blockquoteBeginRegex(T), ae = false;
+          for (; e; ) {
+            let $e = e.split(`
+`, 1)[0], L;
+            if (m = $e, this.options.pedantic ? (m = m.replace(this.rules.other.listReplaceNesting, "  "), L = m) : L = m.replace(this.rules.other.leadingSpaceTab, (I) => X(I)), ie.test(m) || Z.test(m) || J.test(m) || oe.test(m) || D.test(m) || V.test(m)) break;
+            if (L.search(this.rules.other.nonSpaceChar) >= T || !m.trim()) c += `
+` + L.slice(T), ae = false;
+            else {
+              if (_) break;
+              let I = f;
+              if (!this.options.pedantic && !c.includes(`
+`) && !f.includes("	")) {
+                let A;
+                for (; !V.test(I) && (A = this.rules.other.nestedBlockMarker.exec(I)); ) I = I.slice(A[0].length);
+                if (!I.trim()) break;
+              }
+              if (I.replace(this.rules.other.tabCharGlobal, "    ").search(this.rules.other.nonSpaceChar) >= 4 || ie.test(I) || Z.test(I) || J.test(I) || V.test(I)) break;
+              if (!this.options.pedantic && !ae) {
+                let A = f.replace(this.rules.other.nestedContainerMarkers, "");
+                if (this.rules.block.fences.test(A) || this.rules.block.heading.test(A) || this.rules.block.hr.test(A)) break;
+              }
+              let Ce = !this.options.pedantic && /^ {0,3}(?:=+|-+) *$/.test(m) && this.rules.block.lheading.test(`${f}
+${m}`) ? `    ${L.replace(/^ {0,3}/, "")}` : m, de = !this.options.pedantic && !ae && L.startsWith("    ") ? this.rules.block.list.exec(f) : null;
+              if (de?.[2]) {
+                let A = de[1].length, Ie = de[2].replace(this.rules.other.leadingSpaceTab, (Je) => X(Je, A)), Y = Ie.search(this.rules.other.nonSpaceChar);
+                Y > 0 && Y <= 4 && !this.rules.other.nestedBlockMarker.test(Ie.slice(Y)) && L.search(this.rules.other.nonSpaceChar) >= A + Y && this.rules.other.listInterruptsParagraph.test(L.slice(A + Y)) && (Ce = `    ${L}`);
+              }
+              c += `
+` + Ce, ae = true;
+            }
+            _ = !m.trim(), e = e.substring($e.length + 1), f = L.slice(T);
+          }
+        }
+        let H = n.slice(R, r());
+        i.loose || (p ? i.loose = true : this.rules.other.doubleBlankLine.test(H) && (p = true)), i.items.push({ type: "list_item", raw: H, task: !!this.options.gfm && this.rules.other.listIsTask.test(c), loose: false, text: c, tokens: [] });
+      }
+      let u = i.items.at(-1);
+      if (u) u.raw = u.raw.trimEnd(), u.text = u.text.trimEnd();
+      else return;
+      i.raw = n.slice(0, r()).trimEnd();
+      let d = [], k = this.lexer.state.top;
+      for (let g of i.items) if (this.lexer.state.top = false, d.push(this.lexer.inlineQueue.length), g.tokens = this.lexer.blockTokens(g.text, []), !i.loose) {
+        let c = g.tokens.filter((x) => x.type === "space"), R = c.length > 0 && c.some((x) => this.rules.other.anyLine.test(x.raw));
+        i.loose = R;
+      }
+      this.lexer.state.top = k;
+      for (let g = 0; g < i.items.length; g++) {
+        let c = i.items[g], R = c.tokens[0];
+        if (c.task && (R?.type === "text" || R?.type === "paragraph")) {
+          c.text = c.text.replace(this.rules.other.listReplaceTask, ""), R.raw = R.raw.replace(this.rules.other.listReplaceTask, ""), R.text = R.text.replace(this.rules.other.listReplaceTask, "");
+          let x = this.lexer.inlineQueue;
+          for (let f = d[g]; f < x.length; f++) if (x[f].tokens === R.tokens) {
+            x[f].src = x[f].src.replace(this.rules.other.listReplaceTask, "");
+            break;
+          }
+          let w = this.rules.other.listTaskCheckbox.exec(c.raw);
+          if (w) {
+            let f = { type: "checkbox", raw: w[0] + " ", checked: w[0] !== "[ ]" };
+            c.checked = f.checked, i.loose ? c.tokens[0] && ["paragraph", "text"].includes(c.tokens[0].type) && "tokens" in c.tokens[0] && c.tokens[0].tokens ? (c.tokens[0].raw = f.raw + c.tokens[0].raw, c.tokens[0].text = f.raw + c.tokens[0].text, c.tokens[0].tokens.unshift(f)) : c.tokens.unshift({ type: "paragraph", raw: f.raw, text: f.raw, tokens: [f] }) : c.tokens.unshift(f);
+          }
+        } else c.task && (c.task = false);
+      }
+      if (i.loose) for (let g of i.items) {
+        g.loose = true;
+        for (let c of g.tokens) c.type === "text" && (c.type = "paragraph");
+      }
+      return i;
+    }
+  }
+  html(e) {
+    let t = this.rules.block.html.exec(e);
+    if (t) {
+      if (this.lexer.state.lastToken?.type === "paragraph" && !this.rules.other.htmlBeginRegex(4).test(e)) return;
+      let n = Pe(t[0]);
+      return { type: "html", block: true, raw: n, pre: t[1] === "pre" || t[1] === "script" || t[1] === "style", text: n };
+    }
+  }
+  def(e) {
+    let t = this.rules.block.def.exec(e);
+    if (t) {
+      if (!this.rules.other.startAngleBracket.test(t[2]) && ye(t[2], "()") !== -1) return;
+      let n = K(t[1], this.options.pedantic), r = t[2] ? t[2].replace(this.rules.other.hrefBrackets, "$1").replace(this.rules.inline.anyPunctuation, "$1") : "", s = t[3] ? t[3].substring(1, t[3].length - 1).replace(this.rules.inline.anyPunctuation, "$1") : t[3];
+      return { type: "def", tag: n, raw: z(t[0], `
+`), href: r, title: s };
+    }
+  }
+  table(e) {
+    let t, n;
+    if (this.options.gfm && !this.options.pedantic) {
+      let i = this.rules.other.tableHeader.exec(e);
+      if (!i || !this.rules.other.tableDelimiter.test(i[2]) || (t = pe(i[1]), n = i[2].replace(this.rules.other.tableAlignChars, "").split("|"), t.length !== n.length)) return;
+    }
+    let r = this.rules.block.table.exec(e);
+    if (!r || !this.rules.other.tableDelimiter.test(r[2])) return;
+    t ??= pe(r[1]), n ??= r[2].replace(this.rules.other.tableAlignChars, "").split("|");
+    let s = r[3]?.trim() ? r[3].replace(this.rules.other.tableRowBlankLine, "").split(`
+`) : [], o = { type: "table", raw: z(r[0], `
+`), header: [], align: [], rows: [] };
+    if (t.length === n.length) {
+      for (let i of n) this.rules.other.tableAlignRight.test(i) ? o.align.push("right") : this.rules.other.tableAlignCenter.test(i) ? o.align.push("center") : this.rules.other.tableAlignLeft.test(i) ? o.align.push("left") : o.align.push(null);
+      for (let i = 0; i < t.length; i++) o.header.push({ text: t[i], tokens: this.lexer.inline(t[i]), header: true, align: o.align[i] });
+      for (let i of s) o.rows.push(pe(i, o.header.length).map((a, p) => ({ text: a, tokens: this.lexer.inline(a), header: false, align: o.align[p] })));
+      return o;
+    }
+  }
+  lheading(e) {
+    let t = this.rules.block.lheading.exec(e);
+    if (t) {
+      let n = t[1].trim();
+      return { type: "heading", raw: z(t[0], `
+`), depth: t[2].charAt(0) === "=" ? 1 : 2, text: n, tokens: this.lexer.inline(n) };
+    }
+  }
+  paragraph(e) {
+    let t = this.rules.block.paragraph.exec(e);
+    if (t) {
+      let n = t[1].charAt(t[1].length - 1) === `
+` ? t[1].slice(0, -1) : t[1];
+      return { type: "paragraph", raw: t[0], text: n, tokens: this.lexer.inline(n) };
+    }
+  }
+  text(e) {
+    let t = this.rules.block.text.exec(e);
+    if (t) {
+      let n = t[0], r = t[0], s = this.rules.other.textIndentedContinuation.exec(e.slice(n.length));
+      return s && (n += s[0], r += s[0].replace(this.rules.other.codeRemoveIndent, "")), { type: "text", raw: n, text: r, tokens: this.lexer.inline(r) };
+    }
+  }
+  escape(e) {
+    if (e.charCodeAt(0) !== 92) return;
+    let t = this.rules.inline.escape.exec(e);
+    if (t) return { type: "escape", raw: t[0], text: t[1] };
+  }
+  tag(e) {
+    if (e.charCodeAt(0) !== 60) return;
+    let t = this.rules.inline.tag.exec(e);
+    if (t) return !this.lexer.state.inLink && this.rules.other.startATag.test(t[0]) ? this.lexer.state.inLink = true : this.lexer.state.inLink && this.rules.other.endATag.test(t[0]) && (this.lexer.state.inLink = false), !this.lexer.state.inRawBlock && this.rules.other.startPreScriptTag.test(t[0]) ? this.lexer.state.inRawBlock = true : this.lexer.state.inRawBlock && this.rules.other.endPreScriptTag.test(t[0]) && (this.lexer.state.inRawBlock = false), { type: "html", raw: t[0], inLink: this.lexer.state.inLink, inRawBlock: this.lexer.state.inRawBlock, block: false, text: t[0] };
+  }
+  link(e) {
+    if (this.lexer.state.linkParenPossible === false) return;
+    let t = e.charCodeAt(0);
+    if (t !== 91 && t !== 33) return;
+    let n = this.rules.inline.link.exec(e);
+    if (n) {
+      let r = n[0].charAt(0) === "!" ? 2 : 1;
+      if (!this.options.pedantic && Ve(e, n[1], r, this.rules)) return;
+      let s = n[2].trim();
+      if (!this.options.pedantic && this.rules.other.startAngleBracket.test(s)) {
+        if (!this.rules.other.endAngleBracket.test(s)) return;
+        let p = z(s.slice(0, -1), "\\");
+        if ((s.length - p.length) % 2 === 0) return;
+      } else {
+        let p = ye(n[2], "()");
+        if (p === -2) return;
+        if (p > -1) {
+          let d = (n[0].indexOf("!") === 0 ? 5 : 4) + n[1].length + p;
+          n[2] = n[2].substring(0, p), n[0] = n[0].substring(0, d).trim(), n[3] = "";
+        }
+      }
+      let o = z(n[0].slice(0, -1), "\\");
+      if ((n[0].length - o.length) % 2 === 0) return;
+      let i = n[2], a = "";
+      if (this.options.pedantic) {
+        let p = this.rules.other.pedanticHrefTitle.exec(i);
+        p && (i = p[1], a = p[3]);
+      } else a = n[3] ? n[3].slice(1, -1) : "";
+      return this.options.pedantic && (i = i.trim()), this.rules.other.startAngleBracket.test(i) && (this.options.pedantic && !this.rules.other.endAngleBracket.test(s) ? i = i.slice(1) : i = i.slice(1, -1)), Xe(n, { href: i && i.replace(this.rules.inline.anyPunctuation, "$1"), title: a && a.replace(this.rules.inline.anyPunctuation, "$1") }, n[0], this.lexer, this.rules);
+    }
+  }
+  reflink(e, t) {
+    let n = e.charCodeAt(0);
+    if (n !== 91 && n !== 33) return;
+    let r;
+    if ((r = this.rules.inline.reflink.exec(e)) || (r = this.rules.inline.nolink.exec(e))) {
+      let s = r[0].charAt(0) === "!" ? 2 : 1;
+      if (!this.options.pedantic && Ve(e, r[1], s, this.rules)) return;
+      let o = t[K(r[2] || r[1], this.options.pedantic)];
+      if (!o) {
+        let i = r[0].charAt(0);
+        return { type: "text", raw: i, text: i };
+      }
+      return Xe(r, o, r[0], this.lexer, this.rules);
+    }
+  }
+  emStrong(e, t, n = "") {
+    let r = this.rules.inline.emStrongLDelim.exec(e);
+    if (!r || !r[1] && !r[2] && !r[3] && !r[4]) return;
+    let s = r[0][0], o = n === s, i = t.length - e.length, a = i;
+    for (; !this.options.pedantic && a > 0 && t[a - 1] === s; ) a--;
+    let p = [...t.slice(Math.max(0, a - 2), a)].at(-1) ?? "", u = p === "*" || p === "_" || !!this.rules.inline.punctuation.exec(p);
+    a < i && (n = p);
+    let d = a < i ? u : n === "*" || n === "_" || !!this.rules.inline.punctuation.exec(n);
+    if (r[4] && n.match(this.rules.other.unicodeAlphaNumeric)) return;
+    let k = r[1] || r[3] || "";
+    if (!k || !n || d) {
+      let g = [...r[0]].length - 1, c, R, x = g, w = 0, f = i - a + g, m = !this.options.pedantic && !!p.trim() && (!!k || s === "*" && !u);
+      if (s !== "*" && s !== "_") return;
+      let _ = s === "*" ? this.rules.inline.emStrongRDelimAst : this.rules.inline.emStrongRDelimUnd, T = ce(this, t, s), H = t.length - e.length + g;
+      if (T < H) return;
+      t = t.slice(-1 * e.length + g);
+      let D = T - H;
+      for (_.lastIndex = 0; (r = _.exec(t)) !== null && !(r.index > D); ) {
+        if (c = r[1] || r[2] || r[3] || r[4] || r[5] || r[6], !c) continue;
+        R = [...c].length;
+        let V = R > x - g;
+        if (r[3] || r[4]) {
+          x += R;
+          continue;
+        } else if ((r[5] || r[6] || m && V) && f % 3 && !((f + R) % 3)) {
+          if (o && (r[5] || r[6])) break;
+          w += R;
+          continue;
+        }
+        if (x -= R, x > 0) continue;
+        R = Math.min(R, R + x + w);
+        let ie = [...r[0]][0].length, Z = e.slice(0, g + r.index + ie + R);
+        if (Math.min(g, R) % 2) {
+          let oe = Z.slice(1, -1);
+          return { type: "em", raw: Z, text: oe, tokens: this.lexer.inlineTokens(oe) };
+        }
+        let J = Z.slice(2, -2);
+        return { type: "strong", raw: Z, text: J, tokens: this.lexer.inlineTokens(J) };
+      }
+    }
+  }
+  codespan(e) {
+    if (e.charCodeAt(0) !== 96) return;
+    let t = this.rules.inline.code.exec(e);
+    if (t) {
+      let n = t[2].replace(this.rules.other.newLineCharGlobal, " "), r = this.rules.other.nonSpaceChar.test(n), s = this.rules.other.startingSpaceChar.test(n) && this.rules.other.endingSpaceChar.test(n);
+      return r && s && (n = n.substring(1, n.length - 1)), { type: "codespan", raw: t[0], text: n };
+    }
+  }
+  br(e) {
+    let t = e.charCodeAt(0);
+    if (t !== 32 && t !== 92 && t !== 10) return;
+    let n = this.rules.inline.br.exec(e);
+    if (n) return { type: "br", raw: n[0] };
+  }
+  del(e, t, n = "") {
+    if (e.charCodeAt(0) !== 126) return;
+    let r = this.rules.inline.delLDelim.exec(e);
+    if (!r) return;
+    if (!(r[1] || "") || !n || this.rules.inline.punctuation.exec(n)) {
+      let o = [...r[0]].length - 1, i, a, p = o, u = this.rules.inline.delRDelim, d = he(this, t), k = t.length - e.length + o;
+      if (d < k) return;
+      t = t.slice(-1 * e.length + o);
+      let g = d - k;
+      for (u.lastIndex = 0; (r = u.exec(t)) !== null && !(r.index > g); ) {
+        if (i = r[1] || r[2] || r[3] || r[4] || r[5] || r[6], !i || (a = [...i].length, a !== o)) continue;
+        if (r[3] || r[4]) {
+          p += a;
+          continue;
+        }
+        if (p -= a, p > 0) continue;
+        a = Math.min(a, a + p);
+        let c = [...r[0]][0].length, R = e.slice(0, o + r.index + c + a), x = R.slice(o, -o);
+        return { type: "del", raw: R, text: x, tokens: this.lexer.inlineTokens(x) };
+      }
+    }
+  }
+  autolink(e) {
+    if (e.charCodeAt(0) !== 60) return;
+    let t = this.rules.inline.autolink.exec(e);
+    if (t) {
+      let n, r;
+      return t[2] === "@" ? (n = t[1], r = "mailto:" + n) : (n = t[1], r = n), { type: "link", raw: t[0], text: n, href: r, autolink: true, tokens: [{ type: "text", raw: n, text: n }] };
+    }
+  }
+  url(e) {
+    let t;
+    if (t = this.rules.inline.url.exec(e)) {
+      let n, r;
+      if (t[2] === "@") n = t[0], r = "mailto:" + n;
+      else {
+        let s;
+        do
+          s = t[0], t[0] = this.rules.inline._backpedal.exec(t[0])?.[0] ?? "";
+        while (s !== t[0]);
+        n = t[0], t[1] === "www." ? r = "http://" + t[0] : r = t[0];
+      }
+      return { type: "link", raw: t[0], text: n, href: r, autolink: true, tokens: [{ type: "text", raw: n, text: n }] };
+    }
+  }
+  inlineText(e) {
+    let t = this.rules.inline.text.exec(e);
+    if (t) {
+      let n = this.lexer.state.inRawBlock;
+      return { type: "text", raw: t[0], text: n ? t[0] : Qe(t[0]), escaped: n };
+    }
+  }
+};
+var y = class l {
+  tokens;
+  options;
+  state;
+  inlineQueue;
+  tokenizer;
+  constructor(e) {
+    this.tokens = [], this.tokens.links = /* @__PURE__ */ Object.create(null), this.options = e || $, this.options.tokenizer = this.options.tokenizer || new C(), this.tokenizer = this.options.tokenizer, this.tokenizer.options = this.options, this.tokenizer.lexer = this, this.inlineQueue = [], this.state = { inLink: false, inRawBlock: false, linkEmitted: false, linkParenPossible: true, top: true, inBlockquote: false };
+    let t = { other: b, block: re.normal, inline: W.normal };
+    this.options.pedantic ? (t.block = re.pedantic, t.inline = W.pedantic) : this.options.gfm && (t.block = re.gfm, this.options.breaks ? t.inline = W.breaks : t.inline = W.gfm), this.tokenizer.rules = t;
+  }
+  static get rules() {
+    return { block: re, inline: W };
+  }
+  static lex(e, t) {
+    return new l(t).lex(e);
+  }
+  static lexInline(e, t) {
+    let n = new l(t);
+    return e.includes("\r") && (e = e.replace(b.carriageReturn, `
+`)), n.inlineTokens(e);
+  }
+  lex(e) {
+    e = e.replace(b.carriageReturn, `
+`), this.blockTokens(e, this.tokens);
+    for (let t = 0; t < this.inlineQueue.length; t++) {
+      let n = this.inlineQueue[t];
+      this.state.inRawBlock = false, this.inlineTokens(n.src, n.tokens);
+    }
+    return this.inlineQueue = [], this.tokens;
+  }
+  blockTokens(e, t = [], n = false) {
+    this.tokenizer.lexer = this;
+    let r = this.state.lastToken;
+    this.options.pedantic && (e = e.replace(b.tabCharGlobal, "    ").replace(b.spaceLine, ""));
+    let s = 1 / 0, o, i = this.options.gfm && !this.options.pedantic && this.tokenizer.paragraph === C.prototype.paragraph;
+    for (; e; ) {
+      if (e.length < s) s = e.length;
+      else {
+        this.infiniteLoopError(e.charCodeAt(0));
+        break;
+      }
+      this.state.lastToken = t.at(-1);
+      let a;
+      if (this.options.extensions?.block?.some((u) => (a = u.call({ lexer: this }, e, t)) ? (e = e.substring(a.raw.length), t.push(a), true) : false)) continue;
+      if (a = this.tokenizer.space(e)) {
+        e = e.substring(a.raw.length);
+        let u = t.at(-1);
+        a.raw.length === 1 && u !== void 0 ? u.raw += `
+` : t.push(a);
+        continue;
+      }
+      if (a = this.tokenizer.code(e)) {
+        e = e.substring(a.raw.length);
+        let u = t.at(-1);
+        u?.type === "paragraph" || u?.type === "text" ? (u.raw += (u.raw.endsWith(`
+`) ? "" : `
+`) + a.raw, u.text += `
+` + a.text, this.inlineQueue.at(-1).src = u.text) : t.push(a);
+        continue;
+      }
+      if (a = this.tokenizer.fences(e)) {
+        e = e.substring(a.raw.length), t.push(a);
+        continue;
+      }
+      if (a = this.tokenizer.heading(e)) {
+        e = e.substring(a.raw.length), t.push(a);
+        continue;
+      }
+      if (a = this.tokenizer.hr(e)) {
+        e = e.substring(a.raw.length), t.push(a);
+        continue;
+      }
+      if (a = this.tokenizer.blockquote(e)) {
+        e = e.substring(a.raw.length), t.push(a);
+        continue;
+      }
+      if (a = this.tokenizer.list(e)) {
+        e = e.substring(a.raw.length), t.push(a);
+        continue;
+      }
+      if (a = this.tokenizer.html(e)) {
+        e = e.substring(a.raw.length), t.push(a);
+        continue;
+      }
+      if (a = this.tokenizer.def(e)) {
+        e = e.substring(a.raw.length);
+        let u = t.at(-1);
+        u?.type === "paragraph" || u?.type === "text" ? (u.raw += (u.raw.endsWith(`
+`) ? "" : `
+`) + a.raw, u.text += `
+` + a.raw, this.inlineQueue.at(-1).src = u.text) : (this.tokens.links[a.tag] || (this.tokens.links[a.tag] = { href: a.href, title: a.title }), t.push(a));
+        continue;
+      }
+      if (a = this.tokenizer.table(e)) {
+        e = e.substring(a.raw.length), t.push(a);
+        continue;
+      }
+      if (a = this.tokenizer.lheading(e)) {
+        e = e.substring(a.raw.length), t.push(a);
+        continue;
+      }
+      let p = e;
+      if (this.options.extensions?.startBlock) {
+        let u = 1 / 0, d = e.slice(1), k;
+        this.options.extensions.startBlock.forEach((g) => {
+          k = g.call({ lexer: this }, d), typeof k == "number" && k >= 0 && (u = Math.min(u, k));
+        }), u < 1 / 0 && u >= 0 && (p = e.substring(0, u + 1));
+      }
+      if (this.state.top && (a = this.tokenizer.paragraph(p))) {
+        let u = t.at(-1);
+        (n || u === o && i) && u?.type === "paragraph" ? (u.raw += (u.raw.endsWith(`
+`) ? "" : `
+`) + a.raw, u.text += `
+` + a.text, this.inlineQueue.pop(), this.inlineQueue.at(-1).src = u.text, o = u) : (t.push(a), o = a), n = p.length !== e.length, e = e.substring(a.raw.length);
+        continue;
+      }
+      if (a = this.tokenizer.text(e)) {
+        e = e.substring(a.raw.length);
+        let u = t.at(-1);
+        u?.type === "text" ? (u.raw += (u.raw.endsWith(`
+`) ? "" : `
+`) + a.raw, u.text += `
+` + a.text, this.inlineQueue.pop(), this.inlineQueue.at(-1).src = u.text) : t.push(a);
+        continue;
+      }
+      if (e) {
+        this.infiniteLoopError(e.charCodeAt(0));
+        break;
+      }
+    }
+    return this.state.top = true, this.state.lastToken = r, t;
+  }
+  inline(e, t = []) {
+    return this.inlineQueue.push({ src: e, tokens: t }), t;
+  }
+  linkInText(e) {
+    if (!e.includes("[")) return false;
+    let t = this.tokenizer.rules.inline.link;
+    for (let n of e.matchAll(this.tokenizer.rules.inline.blockSkip)) if (t.test(n[0]) && e.charAt(n.index - 1) !== "!") return true;
+    for (let n of e.matchAll(this.tokenizer.rules.inline.reflinkSearch)) {
+      let r = n[0], s = r.lastIndexOf("[");
+      if (!(r.charAt(0) === "!" || !Object.hasOwn(this.tokens.links, K(r.slice(s + 1, -1), this.options.pedantic))) && !(s > 1 && this.linkInText(r.slice(1, s - 1)))) return true;
+    }
+    return false;
+  }
+  inlineTokens(e, t = []) {
+    this.tokenizer.lexer = this;
+    let n = this.state.linkParenPossible;
+    this.state.linkParenPossible = e.includes(")");
+    try {
+      return this.#t(e, t);
+    } finally {
+      this.state.linkParenPossible = n;
+    }
+  }
+  #t(e, t) {
+    let n = e.includes("*") || e.includes("_") || e.includes("~"), r = n || this.options.hooks?.emStrongMask || this.tokenizer.emStrong !== C.prototype.emStrong || this.tokenizer.del !== C.prototype.del ? this.#r(e) : e;
+    if (!n) return this.#e(e, r, t);
+    We(this.tokenizer, r);
+    try {
+      return this.#e(e, r, t);
+    } finally {
+      Ue(this.tokenizer);
+    }
+  }
+  #e(e, t, n) {
+    let r = false, s = "", o = 1 / 0;
+    for (; e; ) {
+      if (e.length < o) o = e.length;
+      else {
+        this.infiniteLoopError(e.charCodeAt(0));
+        break;
+      }
+      r || (s = ""), r = false;
+      let i;
+      if (this.options.extensions?.inline?.some((u) => (i = u.call({ lexer: this }, e, n)) ? (e = e.substring(i.raw.length), n.push(i), true) : false)) continue;
+      if (i = this.tokenizer.escape(e)) {
+        e = e.substring(i.raw.length), n.push(i);
+        continue;
+      }
+      if (i = this.tokenizer.tag(e)) {
+        e = e.substring(i.raw.length), n.push(i);
+        continue;
+      }
+      if (i = this.tokenizer.link(e)) {
+        e = e.substring(i.raw.length), n.push(i);
+        continue;
+      }
+      if (i = this.tokenizer.reflink(e, this.tokens.links)) {
+        e = e.substring(i.raw.length);
+        let u = n.at(-1);
+        i.type === "text" && u?.type === "text" ? (u.raw += i.raw, u.text += i.text) : n.push(i);
+        continue;
+      }
+      let a = e[0];
+      if (a === "*" || a === "_") {
+        let u = t.length - e.length;
+        if (ce(this.tokenizer, t, a) <= u) {
+          let k = 1;
+          for (; k < e.length && e.charCodeAt(k) === a.charCodeAt(0); ) k++;
+          let g = e.substring(0, k), c = n.at(-1);
+          c?.type === "text" && !c.escaped ? (c.raw += g, c.text += g) : n.push({ type: "text", raw: g, text: g, escaped: false }), e = e.substring(k), s = a, r = true;
+          continue;
+        }
+      } else if (a === "~") {
+        let u = t.length - e.length;
+        if (he(this.tokenizer, t) <= u) {
+          let k = 1;
+          for (; k < e.length && e.charCodeAt(k) === 126; ) k++;
+          let g = e.substring(0, k), c = n.at(-1);
+          c?.type === "text" && !c.escaped ? (c.raw += g, c.text += g) : n.push({ type: "text", raw: g, text: g, escaped: false }), e = e.substring(k), s = a, r = true;
+          continue;
+        }
+      }
+      if (i = this.tokenizer.emStrong(e, t, s)) {
+        e = e.substring(i.raw.length), n.push(i);
+        continue;
+      }
+      if (i = this.tokenizer.codespan(e)) {
+        e = e.substring(i.raw.length), n.push(i);
+        continue;
+      }
+      if (i = this.tokenizer.br(e)) {
+        e = e.substring(i.raw.length), n.push(i);
+        continue;
+      }
+      if (i = this.tokenizer.del(e, t, s)) {
+        e = e.substring(i.raw.length), n.push(i);
+        continue;
+      }
+      if (i = this.tokenizer.autolink(e)) {
+        e = e.substring(i.raw.length), n.push(i);
+        continue;
+      }
+      if (!this.state.inLink && (i = this.tokenizer.url(e))) {
+        e = e.substring(i.raw.length), n.push(i);
+        continue;
+      }
+      let p = e;
+      if (this.options.extensions?.startInline) {
+        let u = 1 / 0, d = e.slice(1), k;
+        this.options.extensions.startInline.forEach((g) => {
+          k = g.call({ lexer: this }, d), typeof k == "number" && k >= 0 && (u = Math.min(u, k));
+        }), u < 1 / 0 && u >= 0 && (p = e.substring(0, u + 1));
+      }
+      if (i = this.tokenizer.inlineText(p)) {
+        e = e.substring(i.raw.length), i.raw.slice(-1) !== "_" && (s = i.raw.slice(-1)), r = true;
+        let u = n.at(-1);
+        u?.type === "text" ? (u.raw += i.raw, u.text += i.text) : n.push(i);
+        continue;
+      }
+      if (e) {
+        this.infiniteLoopError(e.charCodeAt(0));
+        break;
+      }
+    }
+    return n;
+  }
+  #n(e) {
+    let { blockSkip: t, tag: n, autolink: r } = this.tokenizer.rules.inline, s = "", o = 0, i;
+    for (t.lastIndex = 0; i = t.exec(e); ) {
+      let a = i.index + (i[2] ? i[2].length : 0), p = i.index + i[0].length;
+      if (e.charAt(a) === "<") {
+        let u = e.slice(a), d = n.exec(u) || r.exec(u);
+        if (!d) {
+          t.lastIndex = a + 1;
+          continue;
+        }
+        p = a + d[0].length, t.lastIndex = p;
+      }
+      s += e.slice(o, a) + "[" + "a".repeat(p - a - 2) + "]", o = p;
+    }
+    return s + e.slice(o);
+  }
+  #r(e) {
+    let t = e;
+    if (this.tokens.links && e.includes("[")) {
+      let n = this.tokenizer.rules.inline.reflinkSearch, r = (s) => {
+        let o = s.lastIndexOf("[");
+        if (!Object.hasOwn(this.tokens.links, K(s.slice(o + 1, -1), this.options.pedantic))) return s;
+        if (o > 1 && s.charAt(0) !== "!") {
+          let i = s.slice(1, o - 1);
+          if (this.linkInText(i)) return "[" + i.replace(n, r) + "][" + "a".repeat(s.length - o - 2) + "]";
+        }
+        return "[" + "a".repeat(s.length - 2) + "]";
+      };
+      t = t.replace(n, r);
+    }
+    return t = t.replace(this.tokenizer.rules.inline.anyPunctuationOutsideCode, (n, r, s) => s ? "+".repeat(n.length) : r ? r + n.slice(r.length, -r.length).replace(/`/g, "+") + r : n), t = this.#n(t), t = this.options.hooks?.emStrongMask?.call({ lexer: this }, t) ?? t, t;
+  }
+  infiniteLoopError(e) {
+    let t = "Infinite loop on byte: " + e;
+    if (this.options.silent) console.error(t);
+    else throw new Error(t);
+  }
+};
+function _e(l3, e = false) {
+  let t;
+  for (let n = 0; n < l3.length; n++) {
+    let r = l3[n], s = r;
+    if (r.type === "codespan" || r.type === "escape" || e && r.type === "text") {
+      let o = P(r.text, true);
+      o !== r.text && (s = { ...r, text: o });
+    } else if (r.type === "link" && r.autolink) {
+      let o = P(r.text, true), i = r.tokens, a = i && (i.length === 1 && i[0].type === "text" && i[0].text === r.text ? o !== r.text ? [{ ...i[0], text: o }] : i : _e(i, true));
+      (o !== r.text || a !== i) && (s = a !== i ? { ...r, text: o, tokens: a } : { ...r, text: o });
+    } else if ("tokens" in r && r.tokens) {
+      let o = _e(r.tokens, e);
+      o !== r.tokens && (s = { ...r, tokens: o });
+    }
+    s !== r ? (t || (t = l3.slice(0, n)), t.push(s)) : t && t.push(r);
+  }
+  return t || l3;
+}
+var M = class {
+  options;
+  parser;
+  constructor(e) {
+    this.options = e || $;
+  }
+  space(e) {
+    return "";
+  }
+  code({ text: e, lang: t, escaped: n }) {
+    let r = (t || "").trim().match(b.notSpaceStart)?.[0], s = e ? e.replace(b.endingNewline, "") + `
+` : "";
+    return r ? '<pre><code class="language-' + P(r) + '">' + (n ? s : P(s, true)) + `</code></pre>
+` : "<pre><code>" + (n ? s : P(s, true)) + `</code></pre>
+`;
+  }
+  blockquote({ tokens: e }) {
+    return `<blockquote>
+${this.parser.parse(e)}</blockquote>
+`;
+  }
+  html({ text: e }) {
+    return e;
+  }
+  def(e) {
+    return "";
+  }
+  heading({ tokens: e, depth: t }) {
+    return `<h${t}>${this.parser.parseInline(e)}</h${t}>
+`;
+  }
+  hr(e) {
+    return `<hr>
+`;
+  }
+  list(e) {
+    let t = e.ordered, n = e.start, r = "";
+    for (let i = 0; i < e.items.length; i++) {
+      let a = e.items[i];
+      r += this.listitem(a);
+    }
+    let s = t ? "ol" : "ul", o = t && n !== 1 ? ' start="' + n + '"' : "";
+    return "<" + s + o + `>
+` + r + "</" + s + `>
+`;
+  }
+  listitem(e) {
+    return `<li>${this.parser.parse(e.tokens)}</li>
+`;
+  }
+  checkbox({ checked: e }) {
+    return "<input " + (e ? 'checked="" ' : "") + 'disabled="" type="checkbox"> ';
+  }
+  paragraph({ tokens: e }) {
+    return `<p>${this.parser.parseInline(e)}</p>
+`;
+  }
+  table(e) {
+    let t = "", n = "";
+    for (let s = 0; s < e.header.length; s++) n += this.tablecell(e.header[s]);
+    t += this.tablerow({ text: n });
+    let r = "";
+    for (let s = 0; s < e.rows.length; s++) {
+      let o = e.rows[s];
+      n = "";
+      for (let i = 0; i < o.length; i++) n += this.tablecell(o[i]);
+      r += this.tablerow({ text: n });
+    }
+    return r && (r = `<tbody>${r}</tbody>`), `<table>
+<thead>
+` + t + `</thead>
+` + r + `</table>
+`;
+  }
+  tablerow({ text: e }) {
+    return `<tr>
+${e}</tr>
+`;
+  }
+  tablecell(e) {
+    let t = this.parser.parseInline(e.tokens), n = e.header ? "th" : "td";
+    return (e.align ? `<${n} align="${e.align}">` : `<${n}>`) + t + `</${n}>
+`;
+  }
+  strong({ tokens: e }) {
+    return `<strong>${this.parser.parseInline(e)}</strong>`;
+  }
+  em({ tokens: e }) {
+    return `<em>${this.parser.parseInline(e)}</em>`;
+  }
+  codespan({ text: e }) {
+    return `<code>${P(e, true)}</code>`;
+  }
+  br(e) {
+    return "<br>";
+  }
+  del({ tokens: e }) {
+    return `<del>${this.parser.parseInline(e)}</del>`;
+  }
+  link({ href: e, title: t, text: n, tokens: r, autolink: s }) {
+    let o = s ? P(n, true) : this.parser.parseInline(r), i = we(e);
+    if (i === null) return o;
+    e = P(i, s);
+    let a = '<a href="' + e + '"';
+    return t && (a += ' title="' + P(t) + '"'), a += ">" + o + "</a>", a;
+  }
+  image({ href: e, title: t, text: n, tokens: r }) {
+    r && (n = this.parser.parseInline(_e(r), this.parser.textRenderer));
+    let s = we(e);
+    if (s === null) return P(n);
+    e = s;
+    let o = `<img src="${P(e)}" alt="${P(n)}"`;
+    return t && (o += ` title="${P(t)}"`), o += ">", o;
+  }
+  text(e) {
+    return "tokens" in e && e.tokens ? this.parser.parseInline(e.tokens) : "escaped" in e && e.escaped ? e.text : P(e.text);
+  }
+};
+var q = class {
+  parser;
+  strong({ text: e, tokens: t }) {
+    return t ? this.parser.parseInline(t, this) : e;
+  }
+  em({ text: e, tokens: t }) {
+    return t ? this.parser.parseInline(t, this) : e;
+  }
+  codespan({ text: e }) {
+    return e;
+  }
+  del({ text: e, tokens: t }) {
+    return t ? this.parser.parseInline(t, this) : e;
+  }
+  html({ text: e }) {
+    return e;
+  }
+  text({ text: e }) {
+    return e;
+  }
+  link({ text: e, tokens: t }) {
+    return t ? this.parser.parseInline(t, this) : e;
+  }
+  image({ text: e, tokens: t }) {
+    return t ? this.parser.parseInline(t, this) : e;
+  }
+  br() {
+    return `
+`;
+  }
+  checkbox({ raw: e }) {
+    return e;
+  }
+};
+var S = class l2 {
+  options;
+  renderer;
+  textRenderer;
+  constructor(e) {
+    this.options = e || $, this.options.renderer = this.options.renderer || new M(), this.renderer = this.options.renderer, this.renderer.options = this.options, this.renderer.parser = this, this.textRenderer = new q(), this.textRenderer.parser = this;
+  }
+  static parse(e, t) {
+    return new l2(t).parse(e);
+  }
+  static parseInline(e, t) {
+    return new l2(t).parseInline(e);
+  }
+  parse(e) {
+    this.renderer.parser = this;
+    let t = "";
+    for (let n = 0; n < e.length; n++) {
+      let r = e[n], s = this.options.extensions?.renderers;
+      if (s && Object.hasOwn(s, r.type) && s[r.type]) {
+        let i = r, a = s[i.type].call({ parser: this }, i);
+        if (a !== false || !["space", "hr", "heading", "code", "table", "blockquote", "list", "checkbox", "html", "def", "paragraph", "text"].includes(i.type)) {
+          t += a === false ? "" : a ?? "";
+          continue;
+        }
+      }
+      let o = r;
+      switch (o.type) {
+        case "space": {
+          t += this.renderer.space(o);
+          break;
+        }
+        case "hr": {
+          t += this.renderer.hr(o);
+          break;
+        }
+        case "heading": {
+          t += this.renderer.heading(o);
+          break;
+        }
+        case "code": {
+          t += this.renderer.code(o);
+          break;
+        }
+        case "table": {
+          t += this.renderer.table(o);
+          break;
+        }
+        case "blockquote": {
+          t += this.renderer.blockquote(o);
+          break;
+        }
+        case "list": {
+          t += this.renderer.list(o);
+          break;
+        }
+        case "checkbox": {
+          t += this.renderer.checkbox(o);
+          break;
+        }
+        case "html": {
+          t += this.renderer.html(o);
+          break;
+        }
+        case "def": {
+          t += this.renderer.def(o);
+          break;
+        }
+        case "paragraph": {
+          t += this.renderer.paragraph(o);
+          break;
+        }
+        case "text": {
+          t += this.renderer.text(o);
+          break;
+        }
+        default: {
+          let i = 'Token with "' + o.type + '" type was not found.';
+          if (this.options.silent) return console.error(i), "";
+          throw new Error(i);
+        }
+      }
+    }
+    return t;
+  }
+  parseInline(e, t = this.renderer) {
+    this.renderer.parser = this;
+    let n = "";
+    for (let r = 0; r < e.length; r++) {
+      let s = e[r], o = this.options.extensions?.renderers;
+      if (o && Object.hasOwn(o, s.type) && o[s.type]) {
+        let a = o[s.type].call({ parser: this }, s);
+        if (a !== false || !["escape", "html", "link", "image", "checkbox", "strong", "em", "codespan", "br", "del", "text"].includes(s.type)) {
+          n += a === false ? "" : a ?? "";
+          continue;
+        }
+      }
+      let i = s;
+      switch (i.type) {
+        case "escape": {
+          n += t.text(i);
+          break;
+        }
+        case "html": {
+          n += t.html(i);
+          break;
+        }
+        case "link": {
+          n += t.link(i);
+          break;
+        }
+        case "image": {
+          n += t.image(i);
+          break;
+        }
+        case "checkbox": {
+          n += t.checkbox(i);
+          break;
+        }
+        case "strong": {
+          n += t.strong(i);
+          break;
+        }
+        case "em": {
+          n += t.em(i);
+          break;
+        }
+        case "codespan": {
+          n += t.codespan(i);
+          break;
+        }
+        case "br": {
+          n += t.br(i);
+          break;
+        }
+        case "del": {
+          n += t.del(i);
+          break;
+        }
+        case "text": {
+          n += t.text(i);
+          break;
+        }
+        default: {
+          let a = 'Token with "' + i.type + '" type was not found.';
+          if (this.options.silent) return console.error(a), "";
+          throw new Error(a);
+        }
+      }
+    }
+    return n;
+  }
+};
+var B = class {
+  options;
+  block;
+  constructor(e) {
+    this.options = e || $;
+  }
+  static passThroughHooks = /* @__PURE__ */ new Set(["preprocess", "postprocess", "processAllTokens", "emStrongMask"]);
+  static passThroughHooksRespectAsync = /* @__PURE__ */ new Set(["preprocess", "postprocess", "processAllTokens"]);
+  preprocess(e) {
+    return e;
+  }
+  postprocess(e) {
+    return e;
+  }
+  processAllTokens(e) {
+    return e;
+  }
+  emStrongMask(e) {
+    return e;
+  }
+  provideLexer(e = this.block) {
+    return e ? y.lex : y.lexInline;
+  }
+  provideParser(e = this.block) {
+    return e ? S.parse : S.parseInline;
+  }
+};
+function v(l3, e) {
+  if (Array.isArray(e)) for (let t = 0; t < e.length; t++) l3.push(e[t]);
+  else l3.push(e);
+}
+var se = class {
+  defaults = G();
+  options = this.setOptions;
+  parse = this.parseMarkdown(true);
+  parseInline = this.parseMarkdown(false);
+  Parser = S;
+  Renderer = M;
+  TextRenderer = q;
+  Lexer = y;
+  Tokenizer = C;
+  Hooks = B;
+  constructor(...e) {
+    this.use(...e);
+  }
+  walkTokens(e, t) {
+    let n = [];
+    for (let r of e) switch (v(n, t.call(this, r)), r.type) {
+      case "table": {
+        let s = r;
+        for (let o of s.header) v(n, this.walkTokens(o.tokens, t));
+        for (let o of s.rows) for (let i of o) v(n, this.walkTokens(i.tokens, t));
+        break;
+      }
+      case "list": {
+        let s = r;
+        v(n, this.walkTokens(s.items, t));
+        break;
+      }
+      default: {
+        let s = r;
+        this.defaults.extensions?.childTokens?.[s.type] ? this.defaults.extensions.childTokens[s.type].forEach((o) => {
+          if (s[o]) {
+            let i = s[o].flat(1 / 0);
+            v(n, this.walkTokens(i, t));
+          }
+        }) : s.tokens && v(n, this.walkTokens(s.tokens, t));
+      }
+    }
+    return n;
+  }
+  use(...e) {
+    let t = this.defaults.extensions || { renderers: /* @__PURE__ */ Object.create(null), childTokens: /* @__PURE__ */ Object.create(null) };
+    return e.forEach((n) => {
+      let r = { ...n };
+      if (r.async = this.defaults.async || r.async || false, n.extensions && (n.extensions.forEach((s) => {
+        if (!s.name) throw new Error("extension name required");
+        if ("renderer" in s && s.renderer) {
+          let o = s.renderer, i = t.renderers[s.name];
+          i ? t.renderers[s.name] = function(...a) {
+            let p = o.apply(this, a);
+            return p === false && (p = i.apply(this, a)), p;
+          } : t.renderers[s.name] = o;
+        }
+        if ("tokenizer" in s && s.tokenizer) {
+          if (!s.level || s.level !== "block" && s.level !== "inline") throw new Error("extension level must be 'block' or 'inline'");
+          let o = t[s.level];
+          o ? o.unshift(s.tokenizer) : t[s.level] = [s.tokenizer], s.start && (s.level === "block" ? t.startBlock ? t.startBlock.push(s.start) : t.startBlock = [s.start] : s.level === "inline" && (t.startInline ? t.startInline.push(s.start) : t.startInline = [s.start]));
+        }
+        "childTokens" in s && s.childTokens && (t.childTokens[s.name] = s.childTokens);
+      }), r.extensions = t), n.renderer) {
+        let s = this.defaults.renderer || new M(this.defaults);
+        for (let o in n.renderer) {
+          if (!(o in s)) throw new Error(`renderer '${o}' does not exist`);
+          if (["options", "parser"].includes(o)) continue;
+          let i = o, a = n.renderer[i];
+          if (a === void 0) continue;
+          let p = s[i];
+          s[i] = (...u) => {
+            let d = a.apply(s, u);
+            return d === false && (d = p.apply(s, u)), d === false ? "" : d ?? "";
+          };
+        }
+        r.renderer = s;
+      }
+      if (n.tokenizer) {
+        let s = this.defaults.tokenizer || new C(this.defaults);
+        for (let o in n.tokenizer) {
+          if (!(o in s)) throw new Error(`tokenizer '${o}' does not exist`);
+          if (["options", "rules", "lexer"].includes(o)) continue;
+          let i = o, a = n.tokenizer[i];
+          if (a === void 0) continue;
+          let p = s[i];
+          s[i] = (...u) => {
+            let d = a.apply(s, u);
+            return d === false && (d = p.apply(s, u)), d;
+          };
+        }
+        r.tokenizer = s;
+      }
+      if (n.hooks) {
+        let s = this.defaults.hooks || new B();
+        for (let o in n.hooks) {
+          if (!(o in s)) throw new Error(`hook '${o}' does not exist`);
+          if (["options", "block"].includes(o)) continue;
+          let i = o, a = n.hooks[i];
+          if (a === void 0) continue;
+          let p = s[i];
+          B.passThroughHooks.has(o) ? s[i] = (u) => {
+            if (s.options.async && B.passThroughHooksRespectAsync.has(o)) return (async () => {
+              let k = await a.call(s, u);
+              return p.call(s, k);
+            })();
+            let d = a.call(s, u);
+            return p.call(s, d);
+          } : s[i] = (...u) => {
+            if (s.options.async) return (async () => {
+              let k = await a.apply(s, u);
+              return k === false && (k = await p.apply(s, u)), k;
+            })();
+            let d = a.apply(s, u);
+            return d === false && (d = p.apply(s, u)), d;
+          };
+        }
+        r.hooks = s;
+      }
+      if (n.walkTokens) {
+        let s = this.defaults.walkTokens, o = n.walkTokens;
+        r.walkTokens = function(i) {
+          let a = [];
+          return v(a, o.call(this, i)), s && v(a, s.call(this, i)), a;
+        };
+      }
+      this.defaults = { ...this.defaults, ...r };
+    }), this;
+  }
+  setOptions(e) {
+    return this.defaults = { ...this.defaults, ...e }, this;
+  }
+  lexer(e, t) {
+    return y.lex(e, t ?? this.defaults);
+  }
+  parser(e, t) {
+    return S.parse(e, t ?? this.defaults);
+  }
+  parseMarkdown(e) {
+    return (n, r) => {
+      let s = { ...r }, o = { ...this.defaults, ...s }, i = this.onError(!!o.silent, !!o.async);
+      if (this.defaults.async === true && s.async === false) return i(new Error("marked(): The async option was set to true by an extension. Remove async: false from the parse options object to return a Promise."));
+      if (typeof n > "u" || n === null) return i(new Error("marked(): input parameter is undefined or null"));
+      if (typeof n != "string") return i(new Error("marked(): input parameter is of type " + Object.prototype.toString.call(n) + ", string expected"));
+      if (o.hooks && (o.hooks.options = o, o.hooks.block = e), o.async) return (async () => {
+        let a = o.hooks ? await o.hooks.preprocess(n) : n, u = await (o.hooks ? await o.hooks.provideLexer(e) : e ? y.lex : y.lexInline)(a, o), d = o.hooks ? await o.hooks.processAllTokens(u) : u;
+        o.walkTokens && await Promise.all(this.walkTokens(d, o.walkTokens));
+        let g = await (o.hooks ? await o.hooks.provideParser(e) : e ? S.parse : S.parseInline)(d, o);
+        return o.hooks ? await o.hooks.postprocess(g) : g;
+      })().catch(i);
+      try {
+        o.hooks && (n = o.hooks.preprocess(n));
+        let p = (o.hooks ? o.hooks.provideLexer(e) : e ? y.lex : y.lexInline)(n, o);
+        o.hooks && (p = o.hooks.processAllTokens(p)), o.walkTokens && this.walkTokens(p, o.walkTokens);
+        let d = (o.hooks ? o.hooks.provideParser(e) : e ? S.parse : S.parseInline)(p, o);
+        return o.hooks && (d = o.hooks.postprocess(d)), d;
+      } catch (a) {
+        return i(a);
+      }
+    };
+  }
+  onError(e, t) {
+    return (n) => {
+      let r = n instanceof Error ? n : new Error(String(n));
+      if (r.message += `
+Please report this to https://github.com/markedjs/marked.`, e) {
+        let s = "<p>An error occurred:</p><pre>" + P(r.message + "", true) + "</pre>";
+        return t ? Promise.resolve(s) : s;
+      }
+      if (t) return Promise.reject(r);
+      throw r;
+    };
+  }
+};
+var F = new se();
+function O(l3, e) {
+  return F.parse(l3, e);
+}
+function sn(l3, e) {
+  return F.parseInline(l3, e);
+}
+O.options = O.setOptions = function(l3) {
+  return F.setOptions(l3), O.defaults = F.defaults, ge(O.defaults), O;
+};
+O.getDefaults = G;
+O.defaults = $;
+function on(...l3) {
+  return F.use(...l3), O.defaults = F.defaults, ge(O.defaults), O;
+}
+O.use = on;
+O.walkTokens = function(l3, e) {
+  return F.walkTokens(l3, e);
+};
+O.parseInline = sn;
+O.Parser = S;
+O.parser = S.parse;
+O.Renderer = M;
+O.TextRenderer = q;
+O.Lexer = y;
+O.lexer = y.lex;
+O.Tokenizer = C;
+O.Hooks = B;
+O.parse = O;
+var Xn = O.options;
+var Vn = O.setOptions;
+var Jn = O.walkTokens;
+var Yn = O.parseInline;
+var tr = S.parse;
+var nr = y.lex;
+
+// src/client/prose.jsx
+var FORBID_TAGS = [
+  "style",
+  "script",
+  "iframe",
+  "object",
+  "embed",
+  "form",
+  "input",
+  "button",
+  "textarea",
+  "select",
+  "link",
+  "meta",
+  "base",
+  "video",
+  "audio",
+  "source"
+];
+var FORBID_ATTR = ["style", "srcset", "sizes", "onerror", "onload", "onclick"];
+function prepareArticleHtml(input, imageLabel) {
+  const source = input?.plain ? String(input.markdown ?? "") : String(input?.html ?? "");
+  if (source === "") return "";
+  let raw = source;
+  if (input?.plain) {
+    try {
+      raw = O.parse(source, { breaks: true, gfm: true, async: false });
+    } catch {
+      raw = `<pre>${source.replace(/[<>&]/g, (ch) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[ch])}</pre>`;
+    }
+  }
+  const clean = purify_default.sanitize(raw, {
+    FORBID_TAGS,
+    FORBID_ATTR,
+    USE_PROFILES: { html: true },
+    ADD_ATTR: ["target", "rel"]
+  });
+  const doc = new DOMParser().parseFromString(clean, "text/html");
+  for (const img of doc.querySelectorAll("img")) {
+    const src = img.getAttribute("src") ?? "";
+    if (src === "") {
+      img.remove();
+      continue;
+    }
+    const alt = (img.getAttribute("alt") ?? "").trim();
+    const holder = doc.createElement("button");
+    holder.className = "dsrl-img-holder";
+    holder.setAttribute("type", "button");
+    holder.setAttribute("data-src", src);
+    holder.textContent = alt === "" ? imageLabel : `${imageLabel} \xB7 ${alt}`;
+    img.replaceWith(holder);
+  }
+  for (const anchor of doc.querySelectorAll("a[href]")) {
+    anchor.setAttribute("target", "_blank");
+    anchor.setAttribute("rel", "noopener noreferrer");
+  }
+  return doc.body.innerHTML;
+}
+function ArticleBody({ html: html2, markdown, plain, imageLabel }) {
+  const prepared = import_react.default.useMemo(
+    () => prepareArticleHtml({ html: html2, markdown, plain }, imageLabel),
+    [html2, markdown, plain, imageLabel]
+  );
+  const onClick = import_react.default.useCallback((event) => {
+    const holder = event.target?.closest?.(".dsrl-img-holder");
+    if (!holder) return;
+    const src = holder.getAttribute("data-src");
+    if (!src) return;
+    const img = document.createElement("img");
+    img.src = src;
+    img.loading = "lazy";
+    img.alt = holder.textContent ?? "";
+    holder.replaceWith(img);
+  }, []);
+  return /* @__PURE__ */ import_react.default.createElement("div", { className: "dsrl-prose", onClick, dangerouslySetInnerHTML: { __html: prepared } });
+}
+
+// src/client/styles.js
+var ACCENT = "#3b6fe0";
+var ACCENT_SOFT = "rgba(59, 111, 224, 0.14)";
+var EASE = "cubic-bezier(0.22, 0.61, 0.36, 1)";
+var CSS = `
+.dsrl-root {
+  display: flex; flex-direction: column; height: 100%; min-height: 0;
+  background: var(--dsw-alias-bg-base, #ffffff);
+  color: var(--dsw-alias-label-primary, #1e293b);
+  font: 14px/1.55 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  --dsrl-accent: var(--dsw-alias-state-business-primary, ${ACCENT});
+  --dsrl-accent-soft: ${ACCENT_SOFT};
+  --dsrl-border: var(--dsw-alias-border-secondary, #e4e7ec);
+  --dsrl-surface: var(--dsw-alias-bg-layer-1, #f7f8fa);
+  --dsrl-surface-2: var(--dsw-alias-bg-layer-2, #eef1f5);
+  --dsrl-text: var(--dsw-alias-label-primary, #1e293b);
+  --dsrl-muted: var(--dsw-alias-label-secondary, #5b6673);
+  --dsrl-ease: ${EASE};
+}
+
+/* ---------------------------------------------------------------- \u5DE5\u5177\u6761 */
+
+.dsrl-toolbar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; border-bottom: 1px solid var(--dsrl-border);
+  flex: 0 0 auto;
+}
+.dsrl-title { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+.dsrl-badge {
+  min-width: 20px; padding: 0 6px; height: 19px; border-radius: 999px;
+  background: var(--dsrl-accent); color: #fff;
+  font-size: 11.5px; font-weight: 600; line-height: 19px; text-align: center;
+}
+.dsrl-spacer { flex: 1 1 auto; }
+
+.dsrl-btn {
+  appearance: none; border: 1px solid var(--dsrl-border);
+  background: transparent; color: var(--dsrl-text);
+  padding: 5px 11px; border-radius: 7px;
+  font: inherit; font-size: 13px; cursor: pointer;
+  transition: background 140ms var(--dsrl-ease), transform 100ms var(--dsrl-ease), border-color 140ms var(--dsrl-ease);
+}
+.dsrl-btn:hover:not(:disabled) { background: var(--dsrl-surface-2); }
+.dsrl-btn:active:not(:disabled) { transform: scale(0.97); }
+.dsrl-btn:disabled { opacity: 0.45; cursor: default; }
+.dsrl-btn-primary {
+  background: ${ACCENT}; border-color: ${ACCENT}; color: #fff; font-weight: 550;
+}
+.dsrl-btn-primary:hover:not(:disabled) { background: #2f5fcc; border-color: #2f5fcc; }
+.dsrl-btn-ghost { border-color: transparent; }
+.dsrl-btn-ghost:hover:not(:disabled) { background: var(--dsrl-surface-2); }
+.dsrl-btn[data-active="true"] {
+  background: var(--dsrl-accent-soft); border-color: transparent;
+  color: var(--dsrl-accent); font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ \u5E03\u5C40 */
+
+.dsrl-body {
+  display: grid; grid-template-columns: 196px 372px minmax(0, 1fr);
+  flex: 1 1 auto; min-height: 0;
+}
+.dsrl-col { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.dsrl-col + .dsrl-col { border-left: 1px solid var(--dsrl-border); }
+.dsrl-nav { background: var(--dsrl-surface); padding: 8px; }
+.dsrl-detail { display: flex; flex-direction: column; }
+
+@media (max-width: 900px) {
+  .dsrl-body { grid-template-columns: 330px minmax(0, 1fr); }
+  .dsrl-nav { display: none; }
+}
+@media (max-width: 660px) {
+  .dsrl-body { grid-template-columns: minmax(0, 1fr); }
+  .dsrl-body[data-detail="true"] .dsrl-list { display: none; }
+  .dsrl-body[data-detail="false"] .dsrl-detail { display: none; }
+}
+
+/* -------------------------------------------------------------- \u5DE6\u4FA7\u5BFC\u822A */
+
+.dsrl-nav-group { margin-bottom: 12px; }
+.dsrl-nav-label {
+  padding: 4px 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--dsrl-muted);
+}
+.dsrl-nav-item {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  padding: 6px 8px; border: 0; border-radius: 7px; background: transparent;
+  color: var(--dsrl-text); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+  transition: background 140ms var(--dsrl-ease), transform 100ms var(--dsrl-ease);
+}
+.dsrl-nav-item:hover { background: var(--dsrl-surface-2); }
+.dsrl-nav-item:active { transform: scale(0.985); }
+.dsrl-nav-item[data-active="true"] {
+  background: var(--dsrl-accent-soft); color: var(--dsrl-accent); font-weight: 600;
+}
+.dsrl-nav-name { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsrl-nav-count { font-size: 11.5px; color: var(--dsrl-muted); font-variant-numeric: tabular-nums; }
+.dsrl-nav-item[data-active="true"] .dsrl-nav-count { color: var(--dsrl-accent); }
+.dsrl-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--dsrl-accent); flex: 0 0 auto; }
+.dsrl-dot[data-off="true"] { background: transparent; }
+
+/* -------------------------------------------------------------- \u6761\u76EE\u5217\u8868 */
+
+.dsrl-list { display: flex; flex-direction: column; }
+.dsrl-item {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  padding: 11px 14px; border: 0; border-bottom: 1px solid var(--dsrl-border);
+  background: transparent; color: inherit; font: inherit;
+  transition: background 140ms var(--dsrl-ease);
+}
+.dsrl-item:hover { background: var(--dsrl-surface); }
+.dsrl-item:active { background: var(--dsrl-surface-2); }
+.dsrl-item[data-active="true"] {
+  background: var(--dsrl-accent-soft);
+  box-shadow: inset 2px 0 0 var(--dsrl-accent);
+}
+.dsrl-item[data-read="true"] .dsrl-item-title { font-weight: 500; color: var(--dsrl-muted); }
+.dsrl-item-title {
+  margin: 0 0 3px; font-size: 13.5px; font-weight: 600; line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* \u672A\u8BFB\u6807\u8BB0\uFF1A\u5217\u8868\u91CC\u552F\u4E00\u9700\u8981\u300C\u4E0D\u770B\u6587\u5B57\u5C31\u80FD\u611F\u77E5\u300D\u7684\u72B6\u6001 */
+.dsrl-item-dot {
+  display: inline-block; width: 6px; height: 6px; margin-right: 6px;
+  border-radius: 50%; background: var(--dsrl-accent); vertical-align: middle;
+}
+.dsrl-item-meta {
+  display: flex; align-items: center; gap: 6px; margin: 0 0 4px;
+  font-size: 11.5px; color: var(--dsrl-muted);
+}
+.dsrl-item-excerpt {
+  margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--dsrl-muted);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.dsrl-star { color: #e5a11c; font-size: 11px; }
+
+/* ---------------------------------------------------------------- \u8BE6\u60C5 */
+
+.dsrl-detail-head {
+  padding: 16px 20px 12px; border-bottom: 1px solid var(--dsrl-border);
+  flex: 0 0 auto;
+}
+.dsrl-detail-title {
+  margin: 0 0 6px; font-size: 19px; font-weight: 680; line-height: 1.32;
+  letter-spacing: -0.015em;
+}
+.dsrl-detail-meta {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-size: 12px; color: var(--dsrl-muted);
+}
+.dsrl-detail-actions { display: flex; gap: 6px; margin-left: auto; }
+.dsrl-detail-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 20px 40px; }
+
+/* -------------------------------------------------------------- \u6458\u8981\u5757 */
+
+.dsrl-summary {
+  margin: 0 0 16px; padding: 12px 14px;
+  background: var(--dsrl-surface); border-radius: 10px;
+  border: 1px solid var(--dsrl-border);
+}
+.dsrl-summary-tldr {
+  margin: 0 0 8px; font-size: 14px; font-weight: 620; line-height: 1.5;
+}
+.dsrl-summary-points {
+  margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: var(--dsrl-text);
+}
+.dsrl-summary-points li { margin: 2px 0; }
+.dsrl-quotes { margin: 10px 0 0; padding: 0; list-style: none; }
+.dsrl-quote {
+  margin: 0 0 6px; padding-left: 10px; font-size: 12.5px; line-height: 1.55;
+  color: var(--dsrl-muted); border-left: 2px solid var(--dsrl-border);
+}
+.dsrl-quote time { color: var(--dsrl-accent); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.dsrl-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.dsrl-tag {
+  padding: 1px 7px; border-radius: 999px; font-size: 11.5px;
+  background: var(--dsrl-surface-2); color: var(--dsrl-muted);
+}
+.dsrl-summary-meta {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px;
+  font-size: 11px; color: var(--dsrl-muted);
+}
+.dsrl-chip {
+  padding: 0 6px; border-radius: 4px; background: var(--dsrl-surface-2); line-height: 17px;
+}
+.dsrl-warn {
+  margin: 8px 0 0; font-size: 11.5px; line-height: 1.5;
+  color: var(--dsw-alias-state-error-primary, #c6392f);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.dsrl-summary-empty {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 12.5px; color: var(--dsrl-muted);
+}
+
+/* -------------------------------------------------------------- \u6B63\u6587 */
+
+.dsrl-prose {
+  font-size: 14.5px; line-height: 1.75; color: var(--dsrl-text);
+  overflow-wrap: anywhere;
+}
+.dsrl-prose > :first-child { margin-top: 0; }
+.dsrl-prose h1, .dsrl-prose h2, .dsrl-prose h3, .dsrl-prose h4 {
+  margin: 1.4em 0 0.5em; line-height: 1.35; letter-spacing: -0.01em; font-weight: 660;
+}
+.dsrl-prose h1 { font-size: 21px; }
+.dsrl-prose h2 { font-size: 18px; }
+.dsrl-prose h3 { font-size: 16px; }
+.dsrl-prose h4 { font-size: 14.5px; }
+.dsrl-prose p { margin: 0 0 0.9em; }
+.dsrl-prose a { color: var(--dsrl-accent); text-decoration: none; border-bottom: 1px solid transparent; }
+.dsrl-prose a:hover { border-bottom-color: var(--dsrl-accent); }
+.dsrl-prose ul, .dsrl-prose ol { margin: 0 0 0.9em; padding-left: 22px; }
+.dsrl-prose li { margin: 3px 0; }
+.dsrl-prose blockquote {
+  margin: 0 0 1em; padding: 2px 0 2px 12px;
+  border-left: 3px solid var(--dsrl-border); color: var(--dsrl-muted);
+}
+.dsrl-prose code {
+  padding: 1px 5px; border-radius: 4px; font-size: 0.9em;
+  background: var(--dsrl-surface-2);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+.dsrl-prose pre {
+  margin: 0 0 1em; padding: 11px 13px; border-radius: 9px;
+  background: var(--dsrl-surface); border: 1px solid var(--dsrl-border);
+  overflow-x: auto;
+}
+.dsrl-prose pre code { padding: 0; background: transparent; font-size: 12.5px; line-height: 1.6; }
+.dsrl-prose img, .dsrl-prose figure { max-width: 100%; border-radius: 8px; }
+.dsrl-prose table { width: 100%; border-collapse: collapse; margin: 0 0 1em; font-size: 13px; }
+.dsrl-prose th, .dsrl-prose td { padding: 6px 9px; border: 1px solid var(--dsrl-border); text-align: left; }
+.dsrl-prose th { background: var(--dsrl-surface); font-weight: 600; }
+.dsrl-prose hr { border: 0; border-top: 1px solid var(--dsrl-border); margin: 1.4em 0; }
+.dsrl-img-holder {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 4px 0; padding: 8px 12px; border-radius: 8px;
+  border: 1px dashed var(--dsrl-border); background: var(--dsrl-surface);
+  color: var(--dsrl-muted); font-size: 12px; cursor: pointer;
+  transition: border-color 140ms var(--dsrl-ease), transform 100ms var(--dsrl-ease);
+}
+.dsrl-img-holder:hover { border-color: var(--dsrl-accent); }
+.dsrl-img-holder:active { transform: scale(0.985); }
+
+/* ---------------------------------------------------------------- \u72B6\u6001 */
+
+.dsrl-note {
+  margin: 0 14px 10px; padding: 7px 10px; border-radius: 8px; font-size: 12.5px;
+  background: var(--dsrl-accent-soft); color: var(--dsrl-accent);
+}
+.dsrl-note[data-kind="error"] {
+  background: rgba(198, 57, 47, 0.12);
+  color: var(--dsw-alias-state-error-primary, #c6392f);
+}
+.dsrl-center {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 56px 28px; text-align: center; color: var(--dsrl-muted);
+  font-size: 13px;
+}
+.dsrl-center h3 { margin: 0; font-size: 14.5px; color: var(--dsrl-text); font-weight: 600; }
+.dsrl-center p { margin: 0; max-width: 36em; line-height: 1.6; }
+.dsrl-skeleton {
+  padding: 12px 14px; font-size: 12.5px; color: var(--dsrl-muted);
+}
+
+/* ---------------------------------------------------------------- \u8868\u5355 */
+
+.dsrl-form { padding: 12px 14px; border-bottom: 1px solid var(--dsrl-border); background: var(--dsrl-surface); }
+.dsrl-field { margin-bottom: 8px; }
+.dsrl-field label { display: block; margin-bottom: 4px; font-size: 12px; color: var(--dsrl-muted); }
+.dsrl-input {
+  width: 100%; box-sizing: border-box; padding: 6px 9px;
+  border: 1px solid var(--dsrl-border); border-radius: 7px;
+  background: var(--dsw-alias-bg-base, #fff); color: var(--dsrl-text);
+  font: inherit; font-size: 13px;
+  transition: border-color 140ms var(--dsrl-ease);
+}
+.dsrl-input:focus { outline: none; border-color: var(--dsrl-accent); }
+.dsrl-form-actions { display: flex; gap: 6px; }
+.dsrl-manage-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; border-bottom: 1px solid var(--dsrl-border);
+}
+.dsrl-manage-name { flex: 1 1 auto; min-width: 0; }
+.dsrl-manage-name strong { display: block; font-size: 13.5px; font-weight: 600; }
+.dsrl-manage-meta { font-size: 11.5px; color: var(--dsrl-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dsrl-root *, .dsrl-root *::before, .dsrl-root *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+`;
+
+// src/client/lib.js
+var import_react2 = __toESM(require("react"), 1);
 
 // locale/zh.json
 var zh_default = {
   meta: {
     title: "\u8F7B\u91CF RSS",
-    description: "\u8BA2\u9605 RSS/Atom/JSON Feed \u4E0E YouTube \u66F4\u65B0\uFF1AL0 \u6458\u8981\u4E00\u773C\u53EF\u8BFB\uFF0C\u4E00\u952E\u8DF3\u8F6C\u539F\u6587\uFF0Cagent \u53EF\u8C03\u7528\u5DE5\u5177\u3002\u4E0D\u505A\u9605\u8BFB\u5668\u3002",
+    description: "\u8BA2\u9605 RSS/Atom/JSON Feed \u4E0E YouTube \u66F4\u65B0\uFF1AL0 \u6458\u8981\u4E00\u773C\u53EF\u8BFB\uFF0C\u6587\u7AE0\u53EF\u5728\u672C\u9875\u9605\u8BFB\uFF0C\u89C6\u9891\u4E00\u952E\u8DF3\u8F6C\u3002",
     detail: "docs/DETAIL.md"
   },
   ui: {
@@ -56,7 +4208,7 @@ var zh_default = {
     markAllRead: "\u5168\u90E8\u5DF2\u8BFB",
     jump: "\u8DF3\u8F6C",
     empty: "\u8FD8\u6CA1\u6709\u8BA2\u9605\u3002\u8BA9 agent \u7528 rsslite_add \u6DFB\u52A0\u7B2C\u4E00\u4E2A\u6E90\uFF0C\u6216\u5728\u6B64\u70B9\u300C\u6DFB\u52A0\u300D\u3002",
-    emptyFiltered: "\u6CA1\u6709\u672A\u8BFB\u6761\u76EE\u3002",
+    emptyFiltered: "\u8FD9\u91CC\u8FD8\u6CA1\u6709\u5185\u5BB9\u3002",
     truncated: "\u5DF2\u622A\u65AD",
     fromFeed: "\u6765\u81EA\u8BA2\u9605\u6458\u8981",
     timeUnknown: "\u65F6\u95F4\u672A\u77E5",
@@ -65,6 +4217,8 @@ var zh_default = {
     addHint: "\u7C98\u8D34 RSS / Atom / JSON Feed \u5730\u5740\uFF0C\u6216 YouTube \u9891\u9053\u5730\u5740",
     url: "\u8BA2\u9605\u5730\u5740",
     name: "\u663E\u793A\u540D\uFF08\u53EF\u9009\uFF09",
+    category: "\u5206\u7C7B\uFF08\u53EF\u9009\uFF09",
+    categoryHint: "\u4F8B\u5982\uFF1A\u79D1\u6280\u3001\u4EBA\u6587",
     remove: "\u5220\u9664",
     loading: "\u52A0\u8F7D\u4E2D\u2026",
     failed: "\u52A0\u8F7D\u5931\u8D25",
@@ -92,7 +4246,36 @@ var zh_default = {
     summaryCached: "\u7F13\u5B58",
     summaryLocal: "\u672C\u5730\u6458\u8981",
     summaryTruncated: "\u5185\u5BB9\u8FC7\u957F\uFF0C\u53EA\u5904\u7406\u4E86\u524D\u51E0\u6BB5",
-    summaryThin: "\u539F\u6587\u5F88\u77ED"
+    summaryThin: "\u539F\u6587\u5F88\u77ED",
+    views: "\u89C6\u56FE",
+    viewAll: "\u5168\u90E8",
+    viewUnread: "\u672A\u8BFB",
+    viewStarred: "\u6536\u85CF",
+    categories: "\u5206\u7C7B",
+    uncategorized: "\u672A\u5206\u7C7B",
+    allSources: "\u6240\u6709\u6765\u6E90",
+    selectHint: "\u4ECE\u5DE6\u8FB9\u9009\u4E00\u6761\uFF0C\u6458\u8981\u548C\u6B63\u6587\u4F1A\u663E\u793A\u5728\u8FD9\u91CC\u3002",
+    reading: "\u6B63\u6587",
+    articleLoading: "\u6B63\u5728\u6293\u6B63\u6587\u2026",
+    articleFailed: "\u6B63\u6587\u6CA1\u6293\u5230",
+    articleEmpty: "\u8FD9\u4E2A\u9875\u9762\u6CA1\u62BD\u51FA\u6B63\u6587\uFF08\u53EF\u80FD\u662F\u4ED8\u8D39\u5899\u6216\u7EAF JS \u6E32\u67D3\uFF09\u3002",
+    openOriginal: "\u6253\u5F00\u539F\u6587",
+    retryArticle: "\u91CD\u8BD5",
+    videoTitle: "\u89C6\u9891\u6761\u76EE",
+    videoHint: "\u89C6\u9891\u4E0D\u505A\u672C\u9875\u9605\u8BFB\u2014\u2014\u5B57\u5E55\u6CA1\u6709\u753B\u9762\u548C\u65F6\u95F4\u8F74\uFF0C\u8BFB\u8D77\u6765\u662F\u6298\u78E8\u3002\u70B9\u300C\u8DF3\u8F6C\u300D\u53BB\u89C6\u9891\u9875\u9762\u770B\u3002",
+    loadImage: "\u70B9\u51FB\u52A0\u8F7D\u56FE\u7247",
+    imageHint: "\u56FE\u7247\u4E0D\u4F1A\u81EA\u52A8\u52A0\u8F7D\uFF1A\u907F\u514D\u6DF1\u8272\u4E3B\u9898\u523A\u773C\uFF0C\u4E5F\u907F\u514D\u5411\u7B2C\u4E09\u65B9\u66B4\u9732\u4F60\u7684 IP\u3002",
+    summaryCta: "\u751F\u6210\u6458\u8981",
+    noSummary: "\u8FD8\u6CA1\u6709\u6458\u8981\u3002",
+    star: "\u6536\u85CF",
+    unstar: "\u53D6\u6D88\u6536\u85CF",
+    markRead: "\u6807\u8BB0\u5DF2\u8BFB",
+    markUnread: "\u6807\u8BB0\u672A\u8BFB",
+    now: "\u521A\u521A",
+    minutesAgo: "{n} \u5206\u949F\u524D",
+    hoursAgo: "{n} \u5C0F\u65F6\u524D",
+    daysAgo: "{n} \u5929\u524D",
+    readingTime: "\u7EA6 {n} \u5206\u949F\u8BFB\u5B8C"
   }
 };
 
@@ -100,7 +4283,7 @@ var zh_default = {
 var en_default = {
   meta: {
     title: "RSS Lite",
-    description: "Subscribe to RSS/Atom/JSON Feeds and YouTube: one-line L0 excerpts, one-click open in browser, agent tools. Not a reader.",
+    description: "Subscribe to RSS/Atom/JSON feeds and YouTube: one-line L0 summaries, read articles in place, open videos in one click.",
     detail: "docs/DETAIL.md"
   },
   ui: {
@@ -109,16 +4292,18 @@ var en_default = {
     refreshing: "Fetching\u2026",
     markAllRead: "Mark all read",
     jump: "Open",
-    empty: "No subscriptions yet. Ask the agent to add one with rsslite_add, or add it here.",
-    emptyFiltered: "No unread items.",
+    empty: "No subscriptions yet. Ask the agent to run rsslite_add, or click Add here.",
+    emptyFiltered: "Nothing here yet.",
     truncated: "truncated",
-    fromFeed: "From feed summary",
-    timeUnknown: "Time unknown",
+    fromFeed: "from the feed",
+    timeUnknown: "time unknown",
     noExcerpt: "(feed provided no summary)",
     add: "Add",
     addHint: "Paste an RSS / Atom / JSON Feed URL, or a YouTube channel URL",
     url: "Feed URL",
-    name: "Name (optional)",
+    name: "Display name (optional)",
+    category: "Category (optional)",
+    categoryHint: "e.g. Tech, Culture",
     remove: "Remove",
     loading: "Loading\u2026",
     failed: "Failed to load",
@@ -133,12 +4318,12 @@ var en_default = {
     disable: "Disable",
     delete: "Delete",
     confirmDelete: "Confirm delete",
-    deleteHint: "Click again to confirm \u2014 its items are deleted too",
+    deleteHint: "Click Confirm delete again; its items are removed too",
     lastChecked: "Last checked",
     lastSuccess: "Last success",
-    neverFetched: "Never fetched",
-    disabled: "Disabled",
-    lastFailed: "Last attempt failed",
+    neverFetched: "never fetched",
+    disabled: "disabled",
+    lastFailed: "Last failure",
     noSources: "No subscriptions yet.",
     summarize: "Summarize",
     summarizing: "Summarizing\u2026",
@@ -146,11 +4331,40 @@ var en_default = {
     summaryCached: "cached",
     summaryLocal: "local summary",
     summaryTruncated: "Long content: only the first chunks were processed",
-    summaryThin: "Very short source"
+    summaryThin: "Very short source",
+    views: "Views",
+    viewAll: "All",
+    viewUnread: "Unread",
+    viewStarred: "Starred",
+    categories: "Categories",
+    uncategorized: "Uncategorized",
+    allSources: "All sources",
+    selectHint: "Pick an item on the left; its summary and text show up here.",
+    reading: "Article",
+    articleLoading: "Fetching the article\u2026",
+    articleFailed: "Could not extract the article",
+    articleEmpty: "No body text was extracted (paywall or JS-rendered page).",
+    openOriginal: "Open original",
+    retryArticle: "Retry",
+    videoTitle: "Video item",
+    videoHint: "Videos are not read in place \u2014 transcripts without picture or timeline are painful. Click Open to watch it.",
+    loadImage: "Click to load image",
+    imageHint: "Images do not load automatically: easier on the eyes in dark mode, and no IP leak to third parties.",
+    summaryCta: "Summarize",
+    noSummary: "No summary yet.",
+    star: "Star",
+    unstar: "Unstar",
+    markRead: "Mark read",
+    markUnread: "Mark unread",
+    now: "just now",
+    minutesAgo: "{n} min ago",
+    hoursAgo: "{n} h ago",
+    daysAgo: "{n} d ago",
+    readingTime: "~{n} min read"
   }
 };
 
-// src/client/index.jsx
+// src/client/lib.js
 var API_PATH = "/api/rss-lite/rss";
 var WORDS = { zh: zh_default.ui, en: en_default.ui };
 var currentLanguage = "zh";
@@ -160,9 +4374,12 @@ function setLanguage(next) {
   currentLanguage = next;
   for (const listener of languageListeners) listener();
 }
+function getTitle() {
+  return (WORDS[currentLanguage] ?? WORDS.zh).title;
+}
 function useLanguage() {
-  const [, force] = import_react.default.useState(0);
-  import_react.default.useEffect(() => {
+  const [, force] = import_react2.default.useState(0);
+  import_react2.default.useEffect(() => {
     const listener = () => force((value) => value + 1);
     languageListeners.add(listener);
     return () => languageListeners.delete(listener);
@@ -171,7 +4388,8 @@ function useLanguage() {
 }
 function useT() {
   const language = useLanguage();
-  return import_react.default.useCallback(
+  return import_react2.default.useCallback(
+    /** @param {string} key */
     (key) => WORDS[language]?.[key] ?? WORDS.zh[key] ?? key,
     [language]
   );
@@ -181,518 +4399,400 @@ function formatTime(iso, t) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return t("timeUnknown");
   const diff = Date.now() - date.getTime();
-  if (diff < 6e4) return "\u521A\u521A";
-  if (diff < 36e5) return `${Math.floor(diff / 6e4)} \u5206\u949F\u524D`;
-  if (diff < 864e5) return `${Math.floor(diff / 36e5)} \u5C0F\u65F6\u524D`;
-  if (diff < 7 * 864e5) return `${Math.floor(diff / 864e5)} \u5929\u524D`;
+  const withCount = (key) => t(key).replace("{n}", String(Math.round(diff / 6e4)));
+  if (diff < 6e4) return t("now");
+  if (diff < 36e5) return withCount("minutesAgo");
+  if (diff < 864e5) return t("hoursAgo").replace("{n}", String(Math.floor(diff / 36e5)));
+  if (diff < 7 * 864e5) return t("daysAgo").replace("{n}", String(Math.floor(diff / 864e5)));
   const pad = (n) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
-async function callApi(path, init) {
-  const response = await fetch(`${API_PATH}${path}`, {
-    credentials: "same-origin",
-    cache: "no-store",
-    ...init
-  });
-  if (!response.ok && response.status !== 400) {
-    throw new Error(`\u63A5\u53E3\u8FD4\u56DE HTTP ${response.status}`);
-  }
+async function callApi(path) {
+  const response = await fetch(`${API_PATH}${path}`, { credentials: "same-origin", cache: "no-store" });
+  if (!response.ok && response.status !== 400) throw new Error(`\u63A5\u53E3\u8FD4\u56DE HTTP ${response.status}`);
   return response.json();
 }
 async function postAction(payload) {
-  return callApi("", {
+  const response = await fetch(API_PATH, {
     method: "POST",
+    credentials: "same-origin",
+    cache: "no-store",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(payload)
   });
+  if (!response.ok && response.status !== 400) throw new Error(`\u63A5\u53E3\u8FD4\u56DE HTTP ${response.status}`);
+  return response.json();
 }
-var CSS = `
-.dsh-rss-lite-page {
-  display: flex; flex-direction: column; height: 100%; min-height: 0;
-  background: var(--dsw-alias-bg-base, #fff);
-  color: var(--dsw-alias-label-primary, #1e293b);
-  font: 14px/1.55 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+
+// src/client/panel.jsx
+var VIEWS = [
+  { id: "all", label: "viewAll" },
+  { id: "unread", label: "viewUnread" },
+  { id: "starred", label: "viewStarred" }
+];
+function isVideoUrl(url) {
+  return /(?:^https?:\/\/(?:www\.)?youtube\.com\/watch|^https?:\/\/youtu\.be\/)/i.test(String(url ?? ""));
 }
-.dsh-rss-lite-header {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  padding: 14px 18px; border-bottom: 1px solid var(--dsw-alias-border-l2, #e2e8f0);
-}
-.dsh-rss-lite-title { font-size: 16px; font-weight: 650; margin: 0; display: flex; align-items: center; gap: 8px; }
-.dsh-rss-lite-count {
-  font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
-  background: var(--dsw-alias-interactive-bg-active, rgba(65,118,230,.11));
-  color: var(--dsw-alias-state-business-primary, #3b6fe0);
-}
-.dsh-rss-lite-spacer { flex: 1 1 auto; }
-.dsh-rss-lite-btn {
-  font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap;
-  padding: 5px 11px; border-radius: 7px;
-  border: 1px solid var(--dsw-alias-border-l2, #cbd5e1);
-  /* \u80CC\u666F\u900F\u660E + \u7528\u4E3B\u6587\u5B57\u8272\uFF1A\u8FD9\u6837\u5728\u4EAE\u8272/\u6697\u8272\u4E0B\u90FD\u4E0E\u9875\u9762\u6B63\u6587\u540C\u8272\uFF0C\u6C38\u4E0D\u51FA\u73B0\u300C\u767D\u5E95\u767D\u5B57\u300D\u3002
-     \u4E4B\u524D\u7528 bg-layer-1 + label-secondary \u7EC4\u5408\uFF0C\u6697\u8272\u4E0B both \u89E3\u6790\u9519\u5C31\u770B\u4E0D\u89C1\u4E86\u3002 */
-  background: transparent;
-  color: var(--dsw-alias-label-primary, #1e293b);
-  text-decoration: none;
-  display: inline-block;
-  text-align: center;
-  transition: background .12s ease, border-color .12s ease, opacity .12s ease;
-}
-.dsh-rss-lite-btn:hover:not(:disabled) {
-  background: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, .14));
-  border-color: var(--dsw-alias-border-l3, #94a3b8);
-}
-.dsh-rss-lite-btn:disabled { opacity: .45; cursor: default; }
-/* \u4E3B\u6309\u94AE\uFF1A\u56FA\u5B9A\u7684\u54C1\u724C\u84DD + \u767D\u5B57\u3002**\u4E0D**\u5F15\u7528 *-fill / *-ink \u2014\u2014 \u90A3\u4E24\u4E2A token \u7684\u8BED\u4E49\u5728
-   \u6697\u8272\u4E3B\u9898\u4E0B\u4E0E\u6211\u4EEC\u7684\u5047\u8BBE\u4E0D\u4E00\u81F4\uFF0C\u4F1A\u628A\u5B57\u548C\u5E95\u90FD\u53D8\u6210\u767D\u8272\u3002 */
-.dsh-rss-lite-btn-primary {
-  background: #3b6fe0;
-  border-color: #3b6fe0;
-  color: #fff;
-}
-.dsh-rss-lite-btn-primary:hover:not(:disabled) { background: #2f5fc8; border-color: #2f5fc8; }
-.dsh-rss-lite-btn-ghost {
-  border-color: transparent;
-  color: var(--dsw-alias-label-primary, #1e293b);
-  opacity: .72;
-}
-.dsh-rss-lite-btn-ghost:hover:not(:disabled) { opacity: 1; border-color: transparent; }
-/* \u4E24\u6B65\u786E\u8BA4\u7684\u7B2C\u4E8C\u6001\uFF1A\u7528\u9519\u8BEF\u8272\uFF0C\u8BA9\u300C\u8FD9\u4E00\u6B21\u70B9\u4E0B\u53BB\u5C31\u771F\u5220\u4E86\u300D\u770B\u5F97\u89C1 */
-.dsh-rss-lite-btn[data-confirm="true"] {
-  color: var(--dsw-alias-state-error-primary, #c6392f);
-  border-color: currentColor;
-  opacity: 1;
-}
-.dsh-rss-lite-notice {
-  padding: 7px 18px; font-size: 12.5px;
-  color: var(--dsw-alias-label-secondary, #526075);
-  background: var(--dsw-alias-bg-layer-1, #f8fafc);
-  border-bottom: 1px solid var(--dsw-alias-border-l2, #e2e8f0);
-}
-.dsh-rss-lite-notice-error { color: var(--dsw-alias-state-error-primary, #c6392f); }
-.dsh-rss-lite-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1 1 auto; min-height: 0; }
-.dsh-rss-lite-row {
-  display: flex; gap: 12px; align-items: flex-start;
-  padding: 12px 18px; border-bottom: 1px solid var(--dsw-alias-border-l2, #eef2f7);
-}
-.dsh-rss-lite-row:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(15,23,42,.045)); }
-.dsh-rss-lite-row[data-read="true"] { opacity: .62; }
-.dsh-rss-lite-dot {
-  width: 7px; height: 7px; border-radius: 50%; margin-top: 8px; flex: 0 0 auto;
-  background: var(--dsw-alias-state-business-primary, #3b6fe0);
-}
-.dsh-rss-lite-row[data-read="true"] .dsh-rss-lite-dot { background: transparent; }
-.dsh-rss-lite-main { flex: 1 1 auto; min-width: 0; }
-.dsh-rss-lite-rowhead { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.dsh-rss-lite-source {
-  font-size: 11.5px; font-weight: 600; letter-spacing: .02em;
-  color: var(--dsw-alias-label-tertiary, #64748b);
-  max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.dsh-rss-lite-time { font-size: 11.5px; color: var(--dsw-alias-label-tertiary, #64748b); }
-.dsh-rss-lite-itemtitle {
-  font-size: 14px; font-weight: 600; color: var(--dsw-alias-label-primary, #1e293b);
-  text-decoration: none; display: block; margin: 2px 0 3px;
-  overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-}
-.dsh-rss-lite-itemtitle:hover { color: var(--dsw-alias-state-business-primary, #3b6fe0); }
-.dsh-rss-lite-excerpt {
-  font-size: 12.5px; color: var(--dsw-alias-label-secondary, #526075);
-  margin: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-}
-.dsh-rss-lite-cut {
-  font-size: 11px; color: var(--dsw-alias-label-tertiary, #94a3b8);
-  border: 1px solid var(--dsw-alias-border-l2, #e2e8f0); border-radius: 4px;
-  padding: 0 4px; margin-left: 4px; white-space: nowrap;
-}
-.dsh-rss-lite-actions { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; align-items: stretch; }
-.dsh-rss-lite-empty { padding: 48px 24px; text-align: center; color: var(--dsw-alias-label-secondary, #526075); }
-.dsh-rss-lite-empty h3 { margin: 0 0 8px; font-size: 15px; color: var(--dsw-alias-label-primary, #1e293b); }
-/* \u6458\u8981\u5757\uFF1A\u5DE6\u4FA7\u4E00\u6761\u5F3A\u8C03\u7EBF\uFF0C\u4E0E\u300C\u6765\u81EA\u8BA2\u9605\u7684 L0 \u6458\u8981\u300D\u89C6\u89C9\u4E0A\u533A\u5206\u5F00 */
-.dsh-rss-lite-summary {
-  margin: 8px 0 0; padding: 8px 10px;
-  border-left: 2px solid var(--dsw-alias-state-business-primary, #3b6fe0);
-  background: var(--dsw-alias-bg-layer-1, #f8fafc);
-  border-radius: 0 6px 6px 0;
-}
-.dsh-rss-lite-summary-tldr {
-  margin: 0 0 6px; font-size: 13px; font-weight: 600;
-  color: var(--dsw-alias-label-primary, #1e293b);
-}
-.dsh-rss-lite-summary-points {
-  margin: 0; padding-left: 18px; font-size: 12.5px;
-  color: var(--dsw-alias-label-secondary, #526075);
-}
-.dsh-rss-lite-summary-points li { margin: 2px 0; }
-.dsh-rss-lite-summary-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-/* \u5931\u8D25\u539F\u56E0\u5FC5\u987B\u770B\u5F97\u89C1\uFF1A\u964D\u7EA7\u65F6\u7528\u6237\u8981\u80FD\u5224\u65AD\u662F\u300C\u6A21\u578B\u6CA1\u914D\u597D\u300D\u8FD8\u662F\u300C\u5185\u5BB9\u62BD\u4E0D\u5230\u300D */
-.dsh-rss-lite-summary-warn {
-  margin: 6px 0 0; font-size: 11.5px; line-height: 1.5;
-  color: var(--dsw-alias-state-error-primary, #c6392f);
-  display: flex; flex-direction: column; gap: 2px;
-}
-.dsh-rss-lite-form {
-  display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 18px;
-  border-bottom: 1px solid var(--dsw-alias-border-l2, #e2e8f0);
-  background: var(--dsw-alias-bg-layer-1, #f8fafc);
-}
-.dsh-rss-lite-input {
-  font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 7px;
-  border: 1px solid var(--dsw-alias-border-l2, #e2e8f0);
-  background: var(--dsw-alias-bg-base, #fff);
-  color: var(--dsw-alias-label-primary, #1e293b);
-}
-.dsh-rss-lite-input[dsh-rss-lite-wide] { flex: 1 1 260px; min-width: 180px; }
-.dsh-rss-lite-sources { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 18px; border-bottom: 1px solid var(--dsw-alias-border-l2, #eef2f7); }
-.dsh-rss-lite-chip {
-  font-size: 12px; padding: 2px 9px; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--dsw-alias-border-l2, #cbd5e1);
-  background: transparent;
-  color: var(--dsw-alias-label-primary, #1e293b);
-  opacity: .78;
-}
-.dsh-rss-lite-chip[data-active="true"] {
-  opacity: 1;
-  background: var(--dsw-alias-interactive-bg-active, rgba(65,118,230,.14));
-  border-color: transparent;
-  color: var(--dsw-alias-state-business-primary, #3b6fe0);
-}
-.dsh-rss-lite-chip[data-error="true"] { color: var(--dsw-alias-state-error-primary, #d4574b); opacity: 1; }
-`;
-function Styles() {
-  return /* @__PURE__ */ import_react.default.createElement("style", null, CSS);
-}
-var RSS_PATH = "M6.18 17.82a2.18 2.18 0 1 1-4.36 0 2.18 2.18 0 0 1 4.36 0ZM1.82 8.73a11.45 11.45 0 0 1 11.45 11.45h-3.27A8.18 8.18 0 0 0 1.82 12v-3.27ZM1.82 2a18.18 18.18 0 0 1 18.18 18.18h-3.27A14.91 14.91 0 0 0 1.82 5.27V2Z";
-function RssIcon({ size = 18 }) {
-  return /* @__PURE__ */ import_react.default.createElement("svg", { width: size, height: size, viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" }, /* @__PURE__ */ import_react.default.createElement("path", { d: RSS_PATH, fill: "currentColor" }));
-}
-function Row({ item, t, onOpen, onToggleRead, onStar, onSummarize, summary, summarizing, busy }) {
-  return /* @__PURE__ */ import_react.default.createElement(
-    "li",
-    {
-      className: "dsh-rss-lite-row",
-      "data-read": item.read ? "true" : "false",
-      "data-dsh-rss-lite-id": item.id
-    },
-    /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-dot", "aria-hidden": "true" }),
-    /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-main" }, /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-rowhead" }, /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-source", title: item.sourceName }, item.sourceName || t("source")), /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-time" }, formatTime(item.publishedAt || item.fetchedAt, t)), item.starred ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut", title: "\u5DF2\u6536\u85CF" }, "\u2605") : null), /* @__PURE__ */ import_react.default.createElement(
-      "a",
-      {
-        className: "dsh-rss-lite-itemtitle",
-        href: item.url,
-        title: item.title,
-        target: "_blank",
-        rel: "noopener noreferrer",
-        onClick: () => onOpen(item)
-      },
-      item.title
-    ), /* @__PURE__ */ import_react.default.createElement("p", { className: "dsh-rss-lite-excerpt" }, item.excerpt || t("noExcerpt"), item.excerptCut ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut", title: t("fromFeed") }, t("truncated")) : null), summary ? /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-summary" }, /* @__PURE__ */ import_react.default.createElement("p", { className: "dsh-rss-lite-summary-tldr" }, summary.summary?.tldr || t("summaryFailed")), summary.summary?.points?.length ? /* @__PURE__ */ import_react.default.createElement("ul", { className: "dsh-rss-lite-summary-points" }, summary.summary.points.map((point, index) => /* @__PURE__ */ import_react.default.createElement("li", { key: index }, point))) : null, /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-summary-meta" }, summary.degraded === "local" ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, t("summaryLocal")) : null, summary.fromCache ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, t("summaryCached")) : null, summary.thin ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, t("summaryThin")) : null, summary.truncatedChunks > 0 ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, t("summaryTruncated"), " ", summary.chunkTotal - summary.truncatedChunks, "/", summary.chunkTotal) : null, summary.model ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, summary.model) : null), summary.warnings?.length ? /* @__PURE__ */ import_react.default.createElement("p", { className: "dsh-rss-lite-summary-warn" }, summary.warnings.map((warning, index) => /* @__PURE__ */ import_react.default.createElement("span", { key: index }, warning))) : null) : null),
-    /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-actions" }, /* @__PURE__ */ import_react.default.createElement(
-      "a",
-      {
-        className: "dsh-rss-lite-btn dsh-rss-lite-btn-primary",
-        href: item.url,
-        target: "_blank",
-        rel: "noopener noreferrer",
-        onClick: () => onOpen(item)
-      },
-      t("jump")
-    ), /* @__PURE__ */ import_react.default.createElement(
-      "button",
-      {
-        type: "button",
-        className: "dsh-rss-lite-btn dsh-rss-lite-btn-ghost",
-        disabled: busy || summarizing,
-        onClick: () => onSummarize(item)
-      },
-      summarizing ? t("summarizing") : summary ? t("summarize") : t("summarize")
-    ), /* @__PURE__ */ import_react.default.createElement(
-      "button",
-      {
-        type: "button",
-        className: "dsh-rss-lite-btn dsh-rss-lite-btn-ghost",
-        disabled: busy,
-        onClick: () => onToggleRead(item)
-      },
-      item.read ? "\u6807\u8BB0\u672A\u8BFB" : "\u6807\u8BB0\u5DF2\u8BFB"
-    ), /* @__PURE__ */ import_react.default.createElement(
-      "button",
-      {
-        type: "button",
-        className: "dsh-rss-lite-btn dsh-rss-lite-btn-ghost",
-        disabled: busy,
-        onClick: () => onStar(item)
-      },
-      item.starred ? "\u53D6\u6D88\u6536\u85CF" : "\u6536\u85CF"
-    ))
-  );
-}
-function ManageList({ sources, t, busy, pendingDelete, onToggle, onRemove }) {
-  if (sources.length === 0) {
-    return /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-empty" }, /* @__PURE__ */ import_react.default.createElement("h3", null, t("noSources")));
+function groupByCategory(sources, uncategorized) {
+  const groups = /* @__PURE__ */ new Map();
+  for (const source of sources) {
+    const key = String(source.category ?? "").trim() || uncategorized;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(source);
   }
-  return /* @__PURE__ */ import_react.default.createElement("ul", { className: "dsh-rss-lite-list" }, sources.map((source) => {
-    const failed = source.lastStatus === "error" || source.lastStatus === "auth";
-    return /* @__PURE__ */ import_react.default.createElement("li", { key: source.id, className: "dsh-rss-lite-row", "data-read": source.enabled ? "false" : "true" }, /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-main" }, /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-rowhead" }, /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-source" }, source.name), source.enabled ? null : /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, t("disabled")), failed ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut", title: `${source.lastErrorCode}: ${source.lastErrorText}` }, "\u26A0 ", t("lastFailed")) : null), /* @__PURE__ */ import_react.default.createElement(
-      "a",
-      {
-        className: "dsh-rss-lite-itemtitle",
-        href: source.url,
-        target: "_blank",
-        rel: "noopener noreferrer",
-        title: source.url
-      },
-      source.url
-    ), /* @__PURE__ */ import_react.default.createElement("p", { className: "dsh-rss-lite-excerpt" }, source.lastCheckedAt ? `${t("lastChecked")} ${formatTime(source.lastCheckedAt, t)}` : t("neverFetched"), source.lastSuccessAt ? ` \xB7 ${t("lastSuccess")} ${formatTime(source.lastSuccessAt, t)}` : "", failed && source.lastErrorText ? ` \xB7 ${source.lastErrorText}` : "")), /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-actions" }, /* @__PURE__ */ import_react.default.createElement(
-      "button",
-      {
-        type: "button",
-        className: "dsh-rss-lite-btn",
-        disabled: busy,
-        onClick: () => onToggle(source)
-      },
-      source.enabled ? t("disable") : t("enable")
-    ), /* @__PURE__ */ import_react.default.createElement(
-      "button",
-      {
-        type: "button",
-        className: "dsh-rss-lite-btn dsh-rss-lite-btn-ghost",
-        disabled: busy,
-        "data-confirm": pendingDelete === source.id ? "true" : "false",
-        onClick: () => onRemove(source)
-      },
-      pendingDelete === source.id ? t("confirmDelete") : t("delete")
-    )));
-  }));
+  return [...groups.entries()].map(([name, list]) => ({ name, sources: list }));
 }
-function Panel() {
-  const t = useT();
-  const [snapshot, setSnapshot] = import_react.default.useState(null);
-  const [status, setStatus] = import_react.default.useState("loading");
-  const [error, setError] = import_react.default.useState("");
-  const [notice, setNotice] = import_react.default.useState("");
-  const [busy, setBusy] = import_react.default.useState("");
-  const [unreadOnly, setUnreadOnly] = import_react.default.useState(true);
-  const [sourceFilter, setSourceFilter] = import_react.default.useState("");
-  const [showAdd, setShowAdd] = import_react.default.useState(false);
-  const [managing, setManaging] = import_react.default.useState(false);
-  const [pendingDelete, setPendingDelete] = import_react.default.useState("");
-  const [draft, setDraft] = import_react.default.useState({ url: "", name: "" });
-  const [summaries, setSummaries] = import_react.default.useState({});
-  const [summarizing, setSummarizing] = import_react.default.useState("");
-  const aliveRef = import_react.default.useRef(true);
-  import_react.default.useEffect(() => {
-    aliveRef.current = true;
-    return () => {
-      aliveRef.current = false;
-    };
-  }, []);
-  const query = import_react.default.useMemo(() => {
-    const params = new URLSearchParams();
-    if (unreadOnly) params.set("unreadOnly", "1");
-    if (sourceFilter) params.set("sourceId", sourceFilter);
-    return params.toString();
-  }, [unreadOnly, sourceFilter]);
-  const load = import_react.default.useCallback(async () => {
-    try {
-      const data = await callApi(query ? `?${query}` : "");
-      if (!aliveRef.current) return;
-      setSnapshot(data);
-      setStatus("ready");
-      setError("");
-    } catch (cause) {
-      if (!aliveRef.current) return;
-      setError(cause instanceof Error ? cause.message : String(cause));
-      setStatus("error");
+function SummaryBlock({ summary, t }) {
+  const data = summary.summary ?? {};
+  const points = Array.isArray(data.points) ? data.points : [];
+  const quotes = Array.isArray(data.quotes) ? data.quotes : [];
+  const tags = Array.isArray(data.tags) ? data.tags : [];
+  return /* @__PURE__ */ import_react3.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-summary-tldr" }, data.tldr || t("summaryFailed")), points.length > 0 ? /* @__PURE__ */ import_react3.default.createElement("ul", { className: "dsrl-summary-points" }, points.map((point, index) => /* @__PURE__ */ import_react3.default.createElement("li", { key: index }, point))) : null, quotes.length > 0 ? /* @__PURE__ */ import_react3.default.createElement("ul", { className: "dsrl-quotes" }, quotes.map((quote, index) => /* @__PURE__ */ import_react3.default.createElement("li", { className: "dsrl-quote", key: index }, quote.at ? /* @__PURE__ */ import_react3.default.createElement("time", null, quote.at) : null, quote.text))) : null, tags.length > 0 ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-tags" }, tags.map((tag, index) => /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-tag", key: index }, tag))) : null, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-summary-meta" }, summary.degraded === "local" ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-chip" }, t("summaryLocal")) : null, summary.fromCache ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-chip" }, t("summaryCached")) : null, summary.thin ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-chip" }, t("summaryThin")) : null, summary.truncatedChunks > 0 ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-chip" }, t("summaryTruncated"), " ", summary.chunkTotal - summary.truncatedChunks, "/", summary.chunkTotal) : null, summary.model ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-chip" }, summary.model) : null), summary.warnings?.length ? /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-warn" }, summary.warnings.map((warning, index) => /* @__PURE__ */ import_react3.default.createElement("span", { key: index }, warning))) : null);
+}
+function DetailPane({ item, t, summary, summarizing, article, busy, onSummarize, onStar, onToggleRead, onRetryArticle }) {
+  if (!item) {
+    return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react3.default.createElement("h3", null, t("selectHint")));
+  }
+  const video = isVideoUrl(item.url);
+  const readingMinutes = article.data?.markdownChars ? Math.max(1, Math.round(article.data.markdownChars / 500)) : 0;
+  return /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("header", { className: "dsrl-detail-head" }, /* @__PURE__ */ import_react3.default.createElement("h1", { className: "dsrl-detail-title" }, item.title), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-detail-meta" }, /* @__PURE__ */ import_react3.default.createElement("span", null, item.sourceName || t("source")), /* @__PURE__ */ import_react3.default.createElement("span", null, "\xB7"), /* @__PURE__ */ import_react3.default.createElement("span", null, formatTime(item.publishedAt, t)), readingMinutes > 0 ? /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("span", null, "\xB7"), /* @__PURE__ */ import_react3.default.createElement("span", null, t("readingTime").replace("{n}", String(readingMinutes)))) : null, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-detail-actions" }, /* @__PURE__ */ import_react3.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summarize")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onStar(item) }, item.starred ? t("unstar") : t("star")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", disabled: busy, onClick: () => onToggleRead(item) }, item.read ? t("markUnread") : t("markRead"))))), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-detail-scroll" }, summary ? /* @__PURE__ */ import_react3.default.createElement(SummaryBlock, { summary, t }) : /* @__PURE__ */ import_react3.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-summary-empty" }, /* @__PURE__ */ import_react3.default.createElement("span", null, t("noSummary")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summaryCta")))), video ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react3.default.createElement("h3", null, t("videoTitle")), /* @__PURE__ */ import_react3.default.createElement("p", null, t("videoHint")), /* @__PURE__ */ import_react3.default.createElement("a", { className: "dsrl-btn dsrl-btn-primary", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump"))) : article.status === "loading" ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-skeleton" }, t("articleLoading")) : article.status === "error" ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react3.default.createElement("h3", null, t("articleFailed")), /* @__PURE__ */ import_react3.default.createElement("p", null, article.error), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => onRetryArticle(item) }, t("retryArticle")), /* @__PURE__ */ import_react3.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal")))) : article.status === "ready" ? article.data?.html || article.data?.markdown ? /* @__PURE__ */ import_react3.default.createElement(
+    ArticleBody,
+    {
+      html: article.data.html,
+      markdown: article.data.markdown,
+      plain: article.data.plain,
+      imageLabel: t("loadImage")
     }
-  }, [query]);
-  import_react.default.useEffect(() => {
-    setStatus("loading");
-    void load();
-  }, [load]);
-  const run = import_react.default.useCallback(
-    async (label, payload, done) => {
-      setBusy(label);
-      setNotice("");
-      try {
-        const result = await postAction({ ...payload, unreadOnly, sourceId: sourceFilter || void 0 });
-        if (!aliveRef.current) return;
-        if (result.snapshot) {
-          setSnapshot(result.snapshot);
-          setStatus("ready");
-        }
-        if (result.ok === false) {
-          const hint = result.error?.hint ? ` \u2014 ${result.error.hint}` : "";
-          setError(`${result.error?.message ?? "\u64CD\u4F5C\u5931\u8D25"}${hint}`);
-        } else {
-          setError("");
-          if (done) done(result);
-        }
-      } catch (cause) {
-        if (aliveRef.current) setError(cause instanceof Error ? cause.message : String(cause));
-      } finally {
-        if (aliveRef.current) setBusy("");
-      }
+  ) : /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react3.default.createElement("h3", null, t("articleEmpty")), /* @__PURE__ */ import_react3.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null));
+}
+function NavPane({ sources, items, total, unread, view, sourceId, t, onView, onSource }) {
+  const groups = groupByCategory(sources, t("uncategorized"));
+  const unreadBySource = import_react3.default.useMemo(() => {
+    const map = /* @__PURE__ */ new Map();
+    for (const item of items) if (!item.read) map.set(item.sourceId, (map.get(item.sourceId) ?? 0) + 1);
+    return map;
+  }, [items]);
+  return /* @__PURE__ */ import_react3.default.createElement("aside", { className: "dsrl-col dsrl-nav" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-nav-group" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-nav-label" }, t("views")), VIEWS.map((entry) => /* @__PURE__ */ import_react3.default.createElement(
+    "button",
+    {
+      key: entry.id,
+      type: "button",
+      className: "dsrl-nav-item",
+      "data-active": view === entry.id && sourceId === "",
+      onClick: () => onView(entry.id)
     },
-    [unreadOnly, sourceFilter]
-  );
-  const onOpen = import_react.default.useCallback(
-    (item) => {
-      if (!item.read) void run("", { action: "markRead", ids: [item.id], read: true });
-    },
-    [run]
-  );
-  const onToggleRead = (item) => {
-    void run("", { action: "markRead", ids: [item.id], read: !item.read });
-  };
-  const onStar = (item) => {
-    void run("", { action: "star", id: item.id, starred: !item.starred });
-  };
-  const onToggleSource = (source) => {
-    void run("toggle", { action: "toggle", id: source.id, enabled: !source.enabled });
-  };
-  const onSummarize = (item) => {
-    setSummarizing(item.id);
-    void run("summary", { action: "summarize", itemId: item.id }, (result) => {
-      if (result.result) setSummaries((current) => ({ ...current, [item.id]: result.result }));
-    }).finally(() => {
-      if (aliveRef.current) setSummarizing("");
-    });
-  };
-  const onRemoveSource = (source) => {
-    if (pendingDelete !== source.id) {
-      setPendingDelete(source.id);
-      setNotice(`\u300A${source.name}\u300B${t("deleteHint")}`);
-      return;
-    }
-    setPendingDelete("");
-    void run("remove", { action: "remove", id: source.id }, () => {
-      setNotice(`\u5DF2\u5220\u9664\u300A${source.name}\u300B`);
-    });
-  };
-  const doRefresh = () => {
-    void run("refresh", { action: "refresh" }, (result) => {
-      const inserted = result.result?.inserted ?? 0;
-      const failed = result.result?.failed ?? 0;
-      setNotice(
-        inserted > 0 ? `${inserted} ${t("newCount")}${failed > 0 ? `\uFF0C${failed} \u4E2A\u6E90\u5931\u8D25` : ""}` : failed > 0 ? `\u6CA1\u6709\u65B0\u5185\u5BB9\uFF0C${failed} \u4E2A\u6E90\u5931\u8D25\u4E86\uFF08\u770B\u4E0B\u65B9\u6765\u6E90\u884C\u7684\u7EA2\u8272\u6807\u8BB0\uFF09` : "\u6CA1\u6709\u65B0\u5185\u5BB9"
-      );
-    });
-  };
-  const submitAdd = (event) => {
-    event.preventDefault();
-    if (!draft.url.trim()) return;
-    void run("add", { action: "add", url: draft.url.trim(), name: draft.name.trim() }, (result) => {
-      const created = result.result?.created;
-      setNotice(created ? `\u5DF2\u6DFB\u52A0\uFF0C\u65B0\u589E ${result.result?.itemCount ?? 0} \u6761` : result.result?.note || "\u8BE5\u5730\u5740\u5DF2\u5B58\u5728");
-      setDraft({ url: "", name: "" });
-      setShowAdd(false);
-    });
-  };
-  const sources = snapshot?.sources ?? [];
-  const items = snapshot?.items ?? [];
-  const counts = snapshot?.counts ?? { total: 0, unread: 0, sources: 0 };
-  return /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-page" }, /* @__PURE__ */ import_react.default.createElement(Styles, null), /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-header" }, /* @__PURE__ */ import_react.default.createElement("h1", { className: "dsh-rss-lite-title" }, /* @__PURE__ */ import_react.default.createElement(RssIcon, { size: 17 }), t("title"), counts.unread > 0 ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-count" }, counts.unread) : null), /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-spacer" }), /* @__PURE__ */ import_react.default.createElement("button", { type: "button", className: "dsh-rss-lite-btn", onClick: () => setUnreadOnly((value) => !value) }, unreadOnly ? t("showAll") : t("unreadOnly")), /* @__PURE__ */ import_react.default.createElement(
+    /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-nav-name" }, t(entry.label)),
+    /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-nav-count" }, entry.id === "all" ? total : entry.id === "unread" ? unread : items.filter((item) => item.starred).length)
+  ))), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-nav-group" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-nav-label" }, t("categories")), /* @__PURE__ */ import_react3.default.createElement(
     "button",
     {
       type: "button",
-      className: "dsh-rss-lite-btn",
-      onClick: () => {
-        setManaging((value) => !value);
-        setPendingDelete("");
-        setNotice("");
-      }
+      className: "dsrl-nav-item",
+      "data-active": sourceId === "",
+      onClick: () => onSource("")
     },
-    managing ? t("done") : t("manage")
-  ), /* @__PURE__ */ import_react.default.createElement("button", { type: "button", className: "dsh-rss-lite-btn", onClick: () => setShowAdd((value) => !value) }, t("add")), /* @__PURE__ */ import_react.default.createElement(
-    "button",
-    {
-      type: "button",
-      className: "dsh-rss-lite-btn",
-      disabled: busy !== "" || counts.unread === 0,
-      onClick: () => void run("read", { action: "markRead", all: true })
-    },
-    t("markAllRead")
-  ), /* @__PURE__ */ import_react.default.createElement(
-    "button",
-    {
-      type: "button",
-      className: "dsh-rss-lite-btn dsh-rss-lite-btn-primary",
-      disabled: busy !== "",
-      onClick: doRefresh
-    },
-    busy === "refresh" ? t("refreshing") : t("refresh")
-  )), showAdd ? /* @__PURE__ */ import_react.default.createElement("form", { className: "dsh-rss-lite-form", onSubmit: submitAdd }, /* @__PURE__ */ import_react.default.createElement(
-    "input",
-    {
-      className: "dsh-rss-lite-input",
-      "dsh-rss-lite-wide": "",
-      placeholder: t("addHint"),
-      value: draft.url,
-      onChange: (event) => setDraft({ ...draft, url: event.target.value }),
-      "aria-label": t("url")
-    }
-  ), /* @__PURE__ */ import_react.default.createElement(
-    "input",
-    {
-      className: "dsh-rss-lite-input",
-      placeholder: t("name"),
-      value: draft.name,
-      onChange: (event) => setDraft({ ...draft, name: event.target.value }),
-      "aria-label": t("name")
-    }
-  ), /* @__PURE__ */ import_react.default.createElement("button", { type: "submit", className: "dsh-rss-lite-btn dsh-rss-lite-btn-primary", disabled: busy !== "" }, busy === "add" ? "\u2026" : t("add"))) : null, error ? /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-notice dsh-rss-lite-notice-error" }, error) : null, !error && notice ? /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-notice" }, notice) : null, sources.length > 0 ? /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-sources" }, /* @__PURE__ */ import_react.default.createElement(
-    "button",
-    {
-      type: "button",
-      className: "dsh-rss-lite-chip",
-      "data-active": sourceFilter === "" ? "true" : "false",
-      onClick: () => setSourceFilter("")
-    },
-    "\u5168\u90E8\uFF08",
-    counts.total,
-    "\uFF09"
-  ), sources.map((source) => /* @__PURE__ */ import_react.default.createElement(
+    /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-dot", "data-off": "true" }),
+    /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-nav-name" }, t("allSources"))
+  ), groups.map((group) => /* @__PURE__ */ import_react3.default.createElement("div", { key: group.name }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-nav-label", style: { paddingTop: 8 } }, group.name), group.sources.map((source) => /* @__PURE__ */ import_react3.default.createElement(
     "button",
     {
       key: source.id,
       type: "button",
-      className: "dsh-rss-lite-chip",
-      "data-active": sourceFilter === source.id ? "true" : "false",
-      "data-error": source.lastStatus === "error" || source.lastStatus === "auth" ? "true" : "false",
-      title: source.lastStatus === "error" || source.lastStatus === "auth" ? `${source.lastErrorCode}: ${source.lastErrorText}${source.lastSuccessAt ? `
-${t("lastSuccess")} ${formatTime(source.lastSuccessAt, t)}` : ""}` : source.url,
-      onClick: () => setSourceFilter(sourceFilter === source.id ? "" : source.id)
+      className: "dsrl-nav-item",
+      "data-active": sourceId === source.id,
+      onClick: () => onSource(source.id),
+      title: source.url
     },
-    source.name,
-    source.lastStatus === "error" || source.lastStatus === "auth" ? " \u26A0" : ""
-  ))) : null, managing ? /* @__PURE__ */ import_react.default.createElement(
+    /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-dot", "data-off": !(unreadBySource.get(source.id) > 0) }),
+    /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-nav-name" }, source.name),
+    unreadBySource.get(source.id) ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-nav-count" }, unreadBySource.get(source.id)) : null
+  ))))));
+}
+function ItemList({ items, selectedId, t, onSelect, showSource }) {
+  return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-col dsrl-list" }, items.map((item) => /* @__PURE__ */ import_react3.default.createElement(
+    "button",
+    {
+      key: item.id,
+      type: "button",
+      className: "dsrl-item",
+      "data-active": selectedId === item.id,
+      "data-read": item.read,
+      onClick: () => onSelect(item)
+    },
+    /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-item-title" }, item.read ? null : /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-item-dot", "aria-hidden": "true" }), item.title),
+    /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-item-meta" }, showSource ? /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("span", null, item.sourceName), /* @__PURE__ */ import_react3.default.createElement("span", null, "\xB7")) : null, /* @__PURE__ */ import_react3.default.createElement("span", null, formatTime(item.publishedAt, t)), item.starred ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-star" }, "\u2605") : null),
+    item.excerpt ? /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-item-excerpt" }, item.excerpt) : null
+  )));
+}
+function ManageList({ sources, t, busy, pendingDelete, onToggle, onRemove }) {
+  if (sources.length === 0) {
+    return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react3.default.createElement("h3", null, t("noSources")));
+  }
+  return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-col", style: { gridColumn: "2 / -1" } }, sources.map((source) => /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-manage-row", key: source.id }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-manage-name" }, /* @__PURE__ */ import_react3.default.createElement("strong", null, source.name, source.enabled ? "" : ` \xB7 ${t("disabled")}`), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-manage-meta" }, source.category ? `${source.category} \xB7 ` : "", source.url), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-manage-meta" }, t("lastSuccess"), "\uFF1A", source.lastSuccessAt ? formatTime(source.lastSuccessAt, t) : t("neverFetched"), source.lastError ? ` \xB7 ${t("lastFailed")}\uFF1A${source.lastError}` : "")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onToggle(source) }, source.enabled ? t("disable") : t("enable")), /* @__PURE__ */ import_react3.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "dsrl-btn",
+      disabled: busy,
+      onClick: () => onRemove(source),
+      title: t("deleteHint")
+    },
+    pendingDelete === source.id ? t("confirmDelete") : t("delete")
+  ))));
+}
+function Panel() {
+  const t = useT();
+  const [snapshot, setSnapshot] = import_react3.default.useState(null);
+  const [loading, setLoading] = import_react3.default.useState(true);
+  const [error, setError] = import_react3.default.useState("");
+  const [busy, setBusy] = import_react3.default.useState("");
+  const [notice, setNotice] = import_react3.default.useState(null);
+  const [view, setView] = import_react3.default.useState("all");
+  const [sourceId, setSourceId] = import_react3.default.useState("");
+  const [selectedId, setSelectedId] = import_react3.default.useState("");
+  const [summaries, setSummaries] = import_react3.default.useState({});
+  const [summarizing, setSummarizing] = import_react3.default.useState("");
+  const [article, setArticle] = import_react3.default.useState({ status: "idle", data: null, error: "" });
+  const [addOpen, setAddOpen] = import_react3.default.useState(false);
+  const [manageOpen, setManageOpen] = import_react3.default.useState(false);
+  const [draft, setDraft] = import_react3.default.useState({ url: "", name: "", category: "" });
+  const [pendingDelete, setPendingDelete] = import_react3.default.useState("");
+  const alive = import_react3.default.useRef(true);
+  const articleCache = import_react3.default.useRef(/* @__PURE__ */ new Map());
+  const selectedRef = import_react3.default.useRef("");
+  import_react3.default.useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  const sources = snapshot?.sources ?? [];
+  const items = snapshot?.items ?? [];
+  const counts = snapshot?.counts ?? {};
+  const total = counts.items ?? counts.total ?? items.length;
+  const unread = counts.unread ?? 0;
+  const visible = view === "starred" ? items.filter((item) => item.starred) : items;
+  const selected = items.find((item) => item.id === selectedId) ?? null;
+  const load = import_react3.default.useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const params = new URLSearchParams();
+      if (view === "unread") params.set("unreadOnly", "1");
+      if (sourceId) params.set("sourceId", sourceId);
+      const query = params.toString();
+      const data = await callApi(query ? `?${query}` : "");
+      if (alive.current) setSnapshot(data);
+    } catch (cause) {
+      if (alive.current) setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      if (alive.current) setLoading(false);
+    }
+  }, [view, sourceId]);
+  import_react3.default.useEffect(() => {
+    void load();
+  }, [load]);
+  const run = import_react3.default.useCallback(
+    async (label, payload, done) => {
+      setBusy(label);
+      setNotice(null);
+      try {
+        const result = await postAction({ ...payload, unreadOnly: view === "unread", sourceId: sourceId || void 0 });
+        if (!alive.current) return;
+        if (result.snapshot) setSnapshot(result.snapshot);
+        if (result.ok === false) {
+          setNotice({ kind: "error", text: result.error?.message ?? "" });
+          return;
+        }
+        if (done) done(result);
+      } catch (cause) {
+        if (alive.current) setNotice({ kind: "error", text: cause instanceof Error ? cause.message : String(cause) });
+      } finally {
+        if (alive.current) setBusy("");
+      }
+    },
+    [view, sourceId]
+  );
+  const loadArticle = import_react3.default.useCallback(async (item) => {
+    const cached = articleCache.current.get(item.id);
+    if (cached) {
+      setArticle({ status: "ready", data: cached, error: "" });
+      return;
+    }
+    setArticle({ status: "loading", data: null, error: "" });
+    try {
+      const result = await postAction({ action: "article", itemId: item.id });
+      if (!alive.current || selectedRef.current !== item.id) return;
+      if (result.ok === false) throw new Error(result.error?.message ?? t("articleFailed"));
+      articleCache.current.set(item.id, result.result);
+      setArticle({ status: "ready", data: result.result, error: "" });
+    } catch (cause) {
+      if (!alive.current || selectedRef.current !== item.id) return;
+      setArticle({ status: "error", data: null, error: cause instanceof Error ? cause.message : String(cause) });
+    }
+  }, [t]);
+  const openItem = import_react3.default.useCallback(
+    (item) => {
+      selectedRef.current = item.id;
+      setSelectedId(item.id);
+      if (!item.read) void run("read", { action: "markRead", ids: [item.id], read: true });
+      if (isVideoUrl(item.url)) {
+        setArticle({ status: "video", data: null, error: "" });
+        return;
+      }
+      void loadArticle(item);
+    },
+    [loadArticle, run]
+  );
+  const onSummarize = import_react3.default.useCallback(
+    async (item) => {
+      setSummarizing(item.id);
+      setNotice(null);
+      try {
+        const result = await postAction({
+          action: "summarize",
+          itemId: item.id,
+          unreadOnly: view === "unread",
+          sourceId: sourceId || void 0
+        });
+        if (!alive.current) return;
+        if (result.ok === false) {
+          setNotice({ kind: "error", text: result.error?.message ?? "" });
+          return;
+        }
+        setSummaries((current) => ({ ...current, [item.id]: result.result }));
+      } catch (cause) {
+        if (alive.current) setNotice({ kind: "error", text: cause instanceof Error ? cause.message : String(cause) });
+      } finally {
+        if (alive.current) setSummarizing("");
+      }
+    },
+    [view, sourceId]
+  );
+  const onStar = import_react3.default.useCallback(
+    (item) => void run("star", { action: "star", id: item.id, starred: !item.starred }),
+    [run]
+  );
+  const onToggleRead = import_react3.default.useCallback(
+    (item) => void run("read", { action: "markRead", ids: [item.id], read: !item.read }),
+    [run]
+  );
+  const onRemoveSource = import_react3.default.useCallback(
+    (source) => {
+      if (pendingDelete !== source.id) {
+        setPendingDelete(source.id);
+        return;
+      }
+      setPendingDelete("");
+      void run("remove", { action: "remove", id: source.id });
+    },
+    [pendingDelete, run]
+  );
+  const submitAdd = import_react3.default.useCallback(
+    (event) => {
+      event.preventDefault();
+      if (draft.url.trim() === "") return;
+      void run("add", { action: "add", url: draft.url.trim(), name: draft.name.trim(), category: draft.category.trim() }, () => {
+        setDraft({ url: "", name: "", category: "" });
+        setAddOpen(false);
+      });
+    },
+    [draft, run]
+  );
+  const body = manageOpen ? /* @__PURE__ */ import_react3.default.createElement(
     ManageList,
     {
       sources,
       t,
       busy: busy !== "",
       pendingDelete,
-      onToggle: onToggleSource,
+      onToggle: (source) => void run("toggle", { action: "toggle", id: source.id, enabled: !source.enabled }),
       onRemove: onRemoveSource
     }
-  ) : status === "loading" ? /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-empty" }, t("loading")) : status === "error" ? /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-empty" }, /* @__PURE__ */ import_react.default.createElement("h3", null, t("failed")), /* @__PURE__ */ import_react.default.createElement("p", null, error), /* @__PURE__ */ import_react.default.createElement("button", { type: "button", className: "dsh-rss-lite-btn", onClick: () => void load() }, t("retry"))) : items.length === 0 ? /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-empty" }, /* @__PURE__ */ import_react.default.createElement("h3", null, sources.length === 0 ? t("empty") : t("emptyFiltered")), sources.length === 0 ? /* @__PURE__ */ import_react.default.createElement("p", null, "\u4F8B\u5982\uFF1Ahttps://blog.cloudflare.com/rss/") : null) : /* @__PURE__ */ import_react.default.createElement("ul", { className: "dsh-rss-lite-list" }, items.map((item) => /* @__PURE__ */ import_react.default.createElement(
-    Row,
+  ) : loading ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, t("loading")) : error ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react3.default.createElement("h3", null, t("failed")), /* @__PURE__ */ import_react3.default.createElement("p", null, error), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => void load() }, t("retry"))) : sources.length === 0 ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react3.default.createElement("h3", null, t("empty")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-primary", onClick: () => setAddOpen(true) }, t("add"))) : /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement(
+    NavPane,
     {
-      key: item.id,
-      item,
+      sources,
+      items,
+      total,
+      unread,
+      view,
+      sourceId,
       t,
-      busy: busy !== "",
-      onOpen,
-      onToggleRead,
-      onStar,
-      onSummarize,
-      summary: summaries[item.id],
-      summarizing: summarizing === item.id
+      onView: (next) => {
+        setView(next);
+        setSourceId("");
+      },
+      onSource: (next) => setSourceId(next)
     }
-  ))));
+  ), visible.length === 0 ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-col dsrl-list" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, t("emptyFiltered"))) : /* @__PURE__ */ import_react3.default.createElement(
+    ItemList,
+    {
+      items: visible,
+      selectedId,
+      t,
+      onSelect: openItem,
+      showSource: sourceId === "" && sources.length > 1
+    }
+  ), /* @__PURE__ */ import_react3.default.createElement("section", { className: "dsrl-col dsrl-detail" }, /* @__PURE__ */ import_react3.default.createElement(
+    DetailPane,
+    {
+      item: selected,
+      t,
+      summary: selected ? summaries[selected.id] : null,
+      summarizing: summarizing !== "" && summarizing === selected?.id,
+      article,
+      busy: busy !== "",
+      onSummarize,
+      onStar,
+      onToggleRead,
+      onRetryArticle: (item) => {
+        articleCache.current.delete(item.id);
+        void loadArticle(item);
+      }
+    }
+  )));
+  return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-root" }, /* @__PURE__ */ import_react3.default.createElement("style", null, CSS), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-toolbar" }, /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-title" }, t("title")), unread > 0 ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-badge" }, unread) : null, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-spacer" }), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy !== "", onClick: () => void run("refresh", { action: "refresh", sourceId: sourceId || void 0 }) }, busy === "refresh" ? t("refreshing") : t("refresh")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy !== "" || unread === 0, onClick: () => void run("readAll", { action: "markRead", all: true }) }, t("markAllRead")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", "data-active": addOpen, onClick: () => {
+    setAddOpen((open) => !open);
+    setManageOpen(false);
+  } }, t("add")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", "data-active": manageOpen, onClick: () => {
+    setManageOpen((open) => !open);
+    setAddOpen(false);
+  } }, manageOpen ? t("done") : t("manage"))), notice ? /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-note", "data-kind": notice.kind }, notice.text) : null, addOpen ? /* @__PURE__ */ import_react3.default.createElement("form", { className: "dsrl-form", onSubmit: submitAdd }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-url" }, t("url")), /* @__PURE__ */ import_react3.default.createElement(
+    "input",
+    {
+      id: "dsrl-url",
+      className: "dsrl-input",
+      placeholder: t("addHint"),
+      value: draft.url,
+      onChange: (event) => setDraft({ ...draft, url: event.target.value })
+    }
+  )), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-name" }, t("name")), /* @__PURE__ */ import_react3.default.createElement(
+    "input",
+    {
+      id: "dsrl-name",
+      className: "dsrl-input",
+      value: draft.name,
+      onChange: (event) => setDraft({ ...draft, name: event.target.value })
+    }
+  )), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-category" }, t("category")), /* @__PURE__ */ import_react3.default.createElement(
+    "input",
+    {
+      id: "dsrl-category",
+      className: "dsrl-input",
+      placeholder: t("categoryHint"),
+      value: draft.category,
+      onChange: (event) => setDraft({ ...draft, category: event.target.value })
+    }
+  )), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react3.default.createElement("button", { type: "submit", className: "dsrl-btn dsrl-btn-primary", disabled: busy !== "" || draft.url.trim() === "" }, t("add")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => setAddOpen(false) }, t("done")))) : null, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-body", "data-detail": selectedId !== "" }, body));
+}
+
+// src/client/index.jsx
+function RssIcon({ size = 16 }) {
+  return /* @__PURE__ */ import_react4.default.createElement("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react4.default.createElement("circle", { cx: "6", cy: "18", r: "2", fill: "currentColor" }), /* @__PURE__ */ import_react4.default.createElement("path", { d: "M4 11a9 9 0 0 1 9 9", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round" }), /* @__PURE__ */ import_react4.default.createElement("path", { d: "M4 5a15 15 0 0 1 15 15", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round" }));
 }
 var inject = ["slots", "locale"];
-function apply(ctx) {
+function apply3(ctx) {
   ctx.effect(() => {
     const service = ctx.get ? ctx.get("locale") : ctx.locale;
     const update = () => {
@@ -704,17 +4804,20 @@ function apply(ctx) {
     return typeof dispose === "function" ? dispose : void 0;
   }, "dsh-rss-lite: locale");
   ctx.slots.inject("main", () => ctx.slots.register({ name: "main", key: "dsh-rss-lite" }, Panel));
-  ctx.slots.inject("sidebar.panellist", () => ctx.slots.register(
-    {
-      name: "sidebar.panellist",
-      id: "dsh-rss-lite",
-      order: 60,
-      label: () => WORDS[currentLanguage].title
-    },
-    function RssPanelIcon({ size }) {
-      return /* @__PURE__ */ import_react.default.createElement(RssIcon, { size });
-    }
-  ));
+  ctx.slots.inject(
+    "sidebar.panellist",
+    () => ctx.slots.register(
+      {
+        name: "sidebar.panellist",
+        id: "dsh-rss-lite",
+        order: 60,
+        label: () => getTitle()
+      },
+      function RssPanelIcon({ size }) {
+        return /* @__PURE__ */ import_react4.default.createElement(RssIcon, { size });
+      }
+    )
+  );
 }
 
     })(module, exports, require);

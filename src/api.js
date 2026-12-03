@@ -161,6 +161,30 @@ export async function handleApi(request, deps) {
         return respond({ result })
       }
 
+      case 'article': {
+        // 阅读模式：只抓正文并回传 HTML（客户端负责净化与图片占位）。
+        // 与「总结」共用同一条抽取路径，但**不调模型**——这一步不花钱。
+        const item = store.getItemById(String(body.itemId ?? ''))
+        if (!item) throw new RssError('internal', '找不到这个条目。', '它可能已被滚动窗口清理，刷新一下列表。')
+        const article = await service.fetchArticle(item.url)
+        return respond({
+          result: {
+            url: item.url,
+            title: article.title || item.title,
+            site: article.site,
+            author: article.author,
+            published: article.published,
+            // 正文 HTML 可能上百 KB，加一道上限，避免把面板拖死
+            html: article.html.length > 400_000 ? '' : article.html,
+            // 纯文本正文：客户端改用 Markdown 渲染（带 <pre> 兜底）
+            plain: article.plain === true,
+            markdown: article.plain && article.markdown.length <= 400_000 ? article.markdown : '',
+            markdownChars: article.markdown.length,
+            thin: article.thin,
+          },
+        })
+      }
+
       default:
         return json({ ok: false, error: { code: 'internal', message: `未知动作：${action || '(空)'}` } }, 400)
     }

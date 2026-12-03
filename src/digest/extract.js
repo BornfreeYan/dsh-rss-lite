@@ -54,6 +54,9 @@ export async function extractArticle(input) {
   }
 
   const markdown = String(result?.contentMarkdown ?? result?.content ?? '').trim()
+  // 阅读模式要的是 HTML（保住标题/表格/代码块的结构），摘要用的是 Markdown。
+  // 一次抽取同时产出两者，避免「点阅读」和「点总结」各抓一次。
+  const bodyHtml = String(result?.content ?? '').trim()
   if (markdown.length < MIN_CONTENT_CHARS) {
     throw new RssError(
       'extract-empty',
@@ -68,6 +71,11 @@ export async function extractArticle(input) {
     author: String(result?.author ?? '').trim(),
     published: String(result?.published ?? '').trim(),
     markdown,
+    html: bodyHtml,
+    // 有些静态博客把整篇文章当纯文本输出（实测常见于笔记型站点），
+    // defuddle 会原样返回、一个标签都没有。客户端据此改用 Markdown 渲染，
+    // 否则整篇会被折叠成一段，无法阅读。
+    plain: bodyHtml !== '' && !/<[a-z][\s>]/i.test(bodyHtml),
     wordCount: Number(result?.wordCount ?? 0),
     thin: markdown.length < THIN_CHARS,
   }

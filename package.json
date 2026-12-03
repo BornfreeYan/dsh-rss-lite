@@ -56,7 +56,9 @@
   "license": "MIT",
   "dependencies": {
     "defuddle": "^0.19.13",
+    "dompurify": "^3.5.1",
     "fast-xml-parser": "^5.12.1",
+    "marked": "^18.4.0",
     "undici": "^8.14.0"
   },
   "devDependencies": {

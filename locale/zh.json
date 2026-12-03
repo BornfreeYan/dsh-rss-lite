@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "轻量 RSS",
-    "description": "订阅 RSS/Atom/JSON Feed 与 YouTube 更新：L0 摘要一眼可读，一键跳转原文，agent 可调用工具。不做阅读器。",
+    "description": "订阅 RSS/Atom/JSON Feed 与 YouTube 更新：L0 摘要一眼可读，文章可在本页阅读，视频一键跳转。",
     "detail": "docs/DETAIL.md"
   },
   "ui": {
@@ -11,7 +11,7 @@
     "markAllRead": "全部已读",
     "jump": "跳转",
     "empty": "还没有订阅。让 agent 用 rsslite_add 添加第一个源，或在此点「添加」。",
-    "emptyFiltered": "没有未读条目。",
+    "emptyFiltered": "这里还没有内容。",
     "truncated": "已截断",
     "fromFeed": "来自订阅摘要",
     "timeUnknown": "时间未知",
@@ -20,6 +20,8 @@
     "addHint": "粘贴 RSS / Atom / JSON Feed 地址，或 YouTube 频道地址",
     "url": "订阅地址",
     "name": "显示名（可选）",
+    "category": "分类（可选）",
+    "categoryHint": "例如：科技、人文",
     "remove": "删除",
     "loading": "加载中…",
     "failed": "加载失败",
@@ -47,6 +49,35 @@
     "summaryCached": "缓存",
     "summaryLocal": "本地摘要",
     "summaryTruncated": "内容过长，只处理了前几段",
-    "summaryThin": "原文很短"
+    "summaryThin": "原文很短",
+    "views": "视图",
+    "viewAll": "全部",
+    "viewUnread": "未读",
+    "viewStarred": "收藏",
+    "categories": "分类",
+    "uncategorized": "未分类",
+    "allSources": "所有来源",
+    "selectHint": "从左边选一条，摘要和正文会显示在这里。",
+    "reading": "正文",
+    "articleLoading": "正在抓正文…",
+    "articleFailed": "正文没抓到",
+    "articleEmpty": "这个页面没抽出正文（可能是付费墙或纯 JS 渲染）。",
+    "openOriginal": "打开原文",
+    "retryArticle": "重试",
+    "videoTitle": "视频条目",
+    "videoHint": "视频不做本页阅读——字幕没有画面和时间轴，读起来是折磨。点「跳转」去视频页面看。",
+    "loadImage": "点击加载图片",
+    "imageHint": "图片不会自动加载：避免深色主题刺眼，也避免向第三方暴露你的 IP。",
+    "summaryCta": "生成摘要",
+    "noSummary": "还没有摘要。",
+    "star": "收藏",
+    "unstar": "取消收藏",
+    "markRead": "标记已读",
+    "markUnread": "标记未读",
+    "now": "刚刚",
+    "minutesAgo": "{n} 分钟前",
+    "hoursAgo": "{n} 小时前",
+    "daysAgo": "{n} 天前",
+    "readingTime": "约 {n} 分钟读完"
   }
 }

@@ -46,6 +46,7 @@
     "summaryFailed": "Summarize failed",
     "summaryCached": "cached",
     "summaryLocal": "local summary",
-    "summaryTruncated": "Long content: only the first chunks were processed"
+    "summaryTruncated": "Long content: only the first chunks were processed",
+    "summaryThin": "Very short source"
   }
 }

@@ -204,6 +204,12 @@ const CSS = `
 }
 .dsh-rss-lite-summary-points li { margin: 2px 0; }
 .dsh-rss-lite-summary-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+/* 失败原因必须看得见：降级时用户要能判断是「模型没配好」还是「内容抽不到」 */
+.dsh-rss-lite-summary-warn {
+  margin: 6px 0 0; font-size: 11.5px; line-height: 1.5;
+  color: var(--dsw-alias-state-error-primary, #c6392f);
+  display: flex; flex-direction: column; gap: 2px;
+}
 .dsh-rss-lite-form {
   display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 18px;
   border-bottom: 1px solid var(--dsw-alias-border-l2, #e2e8f0);
@@ -292,9 +298,21 @@ function Row({ item, t, onOpen, onToggleRead, onStar, onSummarize, summary, summ
             <div className="dsh-rss-lite-summary-meta">
               {summary.degraded === 'local' ? <span className="dsh-rss-lite-cut">{t('summaryLocal')}</span> : null}
               {summary.fromCache ? <span className="dsh-rss-lite-cut">{t('summaryCached')}</span> : null}
-              {summary.truncatedChunks > 0 ? <span className="dsh-rss-lite-cut">{t('summaryTruncated')}</span> : null}
+              {summary.thin ? <span className="dsh-rss-lite-cut">{t('summaryThin')}</span> : null}
+              {summary.truncatedChunks > 0 ? (
+                <span className="dsh-rss-lite-cut">
+                  {t('summaryTruncated')} {summary.chunkTotal - summary.truncatedChunks}/{summary.chunkTotal}
+                </span>
+              ) : null}
               {summary.model ? <span className="dsh-rss-lite-cut">{summary.model}</span> : null}
             </div>
+            {summary.warnings?.length ? (
+              <p className="dsh-rss-lite-summary-warn">
+                {summary.warnings.map((warning, index) => (
+                  <span key={index}>{warning}</span>
+                ))}
+              </p>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -465,7 +483,9 @@ function Panel() {
       setBusy(label)
       setNotice('')
       try {
-        const result = await postAction(payload)
+        // 带上当前筛选：服务端用它决定返回哪一份快照，
+        // 否则任何动作都会把列表切回「全部」而 chip 还亮着原来源。
+        const result = await postAction({ ...payload, unreadOnly, sourceId: sourceFilter || undefined })
         if (!aliveRef.current) return
         if (result.snapshot) {
           setSnapshot(result.snapshot)
@@ -484,7 +504,7 @@ function Panel() {
         if (aliveRef.current) setBusy('')
       }
     },
-    [],
+    [unreadOnly, sourceFilter],
   )
 
   /**

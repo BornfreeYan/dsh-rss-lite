@@ -91,6 +91,9 @@ function resolveSummarizeConfig(block) {
     enabled: optionalBoolean(block, 'enabled', true),
     provider,
     model,
+    // 默认**不指定**：DSH 会在发请求前用 reasoningEffort 校验模型能力，
+    // 转发一个模型没声明的档位会直接失败。摘要一般不需要高推理档。
+    reasoningEffort: optionalString(block, 'reasoningEffort'),
     language,
     // 用户自主任意控制摘要方式的唯一入口（PRD D-10）：会被拼进系统提示的最后
     instructions: optionalString(block, 'instructions').slice(0, 2000),
@@ -99,7 +102,9 @@ function resolveSummarizeConfig(block) {
     maxChunks: optionalInt(block, 'maxChunks', 12, { min: 1, max: 40, hint: '块数，例如 12' }),
     maxTokens: optionalInt(block, 'maxTokens', 1200, { min: 200, max: 8000, hint: 'tokens，例如 1200' }),
     temperature,
-    cache: optionalBoolean(block, 'cache', true),
+    // 默认**关**（用户决定）：摘要是「看一眼简介」，默认不做持久化缓存；
+    // 想要「同一内容不重复花钱」就显式开 cache: true。
+    cache: optionalBoolean(block, 'cache', false),
     videoLangs,
   }
 }

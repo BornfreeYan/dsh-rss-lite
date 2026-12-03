@@ -130,6 +130,15 @@ export const MIGRATIONS = [
       'CREATE INDEX IF NOT EXISTS idx_summaries_url ON summaries(url)',
     ],
   },
+  {
+    to: 6,
+    statements: [
+      // 一次性清理：v1 的 P4 版本会把「模型失败的本地摘要」也写进缓存，
+      // 导致临时故障被永久钉住、用户再点只会看到原文照抄。
+      // 新代码不再缓存降级结果，这里把历史遗留清掉，让用户能重新生成。
+      `DELETE FROM summaries WHERE COALESCE(degraded, '') <> ''`,
+    ],
+  },
 ]
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].to

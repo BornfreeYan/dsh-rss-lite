@@ -28,8 +28,31 @@ export function apply(ctx, config) {
 
   const store = new Store({ dbPath: resolved.storage.dbPath })
   const runtime = new NetworkRuntime(resolved.network)
-  // LLM 服务：摘要用用户当前选的模型，插件自己不管端点与密钥（P4 决策）
-  const llm = ctx.get?.('llm') ?? ctx.llm ?? null
+  // LLM 服务：摘要用用户当前选的模型，插件自己不管端点与密钥（P4 决策）。
+  // 用「可变引用 + 惰性读取」而不是构造时按值捕获：宿主准备好 llm 的时机
+  // 可能晚于 apply，按值捕获会让 service 永远拿着 null。
+  const llmRef = { current: null, source: '' }
+  try {
+    ctx.inject(['llm'], (host) => {
+      if (!llmRef.current && host.llm) {
+        llmRef.current = host.llm
+        llmRef.source = 'inject'
+      }
+    })
+  } catch {
+    /* 宿主没有 inject 兼容形态，走下面的兜底 */
+  }
+  if (!llmRef.current) {
+    try {
+      const fromGet = ctx.get?.('llm')
+      if (fromGet) {
+        llmRef.current = fromGet
+        llmRef.source = 'get'
+      }
+    } catch {
+      /* 没有 llm 服务：摘要会降级，插件照常工作 */
+    }
+  }
   /** 面板没有工具上下文，摘要用 DSH 的默认模型 */
   const resolveModelSelection = () => {
     try {
@@ -38,7 +61,8 @@ export function apply(ctx, config) {
       return null
     }
   }
-  const service = new RssService({ store, runtime, config: resolved, llm })
+  const service = new RssService({ store, runtime, config: resolved, getLlm: () => llmRef.current })
+  Object.defineProperty(service, 'llmSource', { get: () => llmRef.source, configurable: true })
 
   ctx.effect(() => () => {
     store.close()

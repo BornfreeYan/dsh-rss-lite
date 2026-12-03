@@ -91,7 +91,8 @@ var zh_default = {
     summaryFailed: "\u603B\u7ED3\u5931\u8D25",
     summaryCached: "\u7F13\u5B58",
     summaryLocal: "\u672C\u5730\u6458\u8981",
-    summaryTruncated: "\u5185\u5BB9\u8FC7\u957F\uFF0C\u53EA\u5904\u7406\u4E86\u524D\u51E0\u6BB5"
+    summaryTruncated: "\u5185\u5BB9\u8FC7\u957F\uFF0C\u53EA\u5904\u7406\u4E86\u524D\u51E0\u6BB5",
+    summaryThin: "\u539F\u6587\u5F88\u77ED"
   }
 };
 
@@ -144,7 +145,8 @@ var en_default = {
     summaryFailed: "Summarize failed",
     summaryCached: "cached",
     summaryLocal: "local summary",
-    summaryTruncated: "Long content: only the first chunks were processed"
+    summaryTruncated: "Long content: only the first chunks were processed",
+    summaryThin: "Very short source"
   }
 };
 
@@ -322,6 +324,12 @@ var CSS = `
 }
 .dsh-rss-lite-summary-points li { margin: 2px 0; }
 .dsh-rss-lite-summary-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+/* \u5931\u8D25\u539F\u56E0\u5FC5\u987B\u770B\u5F97\u89C1\uFF1A\u964D\u7EA7\u65F6\u7528\u6237\u8981\u80FD\u5224\u65AD\u662F\u300C\u6A21\u578B\u6CA1\u914D\u597D\u300D\u8FD8\u662F\u300C\u5185\u5BB9\u62BD\u4E0D\u5230\u300D */
+.dsh-rss-lite-summary-warn {
+  margin: 6px 0 0; font-size: 11.5px; line-height: 1.5;
+  color: var(--dsw-alias-state-error-primary, #c6392f);
+  display: flex; flex-direction: column; gap: 2px;
+}
 .dsh-rss-lite-form {
   display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 18px;
   border-bottom: 1px solid var(--dsw-alias-border-l2, #e2e8f0);
@@ -377,7 +385,7 @@ function Row({ item, t, onOpen, onToggleRead, onStar, onSummarize, summary, summ
         onClick: () => onOpen(item)
       },
       item.title
-    ), /* @__PURE__ */ import_react.default.createElement("p", { className: "dsh-rss-lite-excerpt" }, item.excerpt || t("noExcerpt"), item.excerptCut ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut", title: t("fromFeed") }, t("truncated")) : null), summary ? /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-summary" }, /* @__PURE__ */ import_react.default.createElement("p", { className: "dsh-rss-lite-summary-tldr" }, summary.summary?.tldr || t("summaryFailed")), summary.summary?.points?.length ? /* @__PURE__ */ import_react.default.createElement("ul", { className: "dsh-rss-lite-summary-points" }, summary.summary.points.map((point, index) => /* @__PURE__ */ import_react.default.createElement("li", { key: index }, point))) : null, /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-summary-meta" }, summary.degraded === "local" ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, t("summaryLocal")) : null, summary.fromCache ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, t("summaryCached")) : null, summary.truncatedChunks > 0 ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, t("summaryTruncated")) : null, summary.model ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, summary.model) : null)) : null),
+    ), /* @__PURE__ */ import_react.default.createElement("p", { className: "dsh-rss-lite-excerpt" }, item.excerpt || t("noExcerpt"), item.excerptCut ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut", title: t("fromFeed") }, t("truncated")) : null), summary ? /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-summary" }, /* @__PURE__ */ import_react.default.createElement("p", { className: "dsh-rss-lite-summary-tldr" }, summary.summary?.tldr || t("summaryFailed")), summary.summary?.points?.length ? /* @__PURE__ */ import_react.default.createElement("ul", { className: "dsh-rss-lite-summary-points" }, summary.summary.points.map((point, index) => /* @__PURE__ */ import_react.default.createElement("li", { key: index }, point))) : null, /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-summary-meta" }, summary.degraded === "local" ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, t("summaryLocal")) : null, summary.fromCache ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, t("summaryCached")) : null, summary.thin ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, t("summaryThin")) : null, summary.truncatedChunks > 0 ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, t("summaryTruncated"), " ", summary.chunkTotal - summary.truncatedChunks, "/", summary.chunkTotal) : null, summary.model ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, summary.model) : null), summary.warnings?.length ? /* @__PURE__ */ import_react.default.createElement("p", { className: "dsh-rss-lite-summary-warn" }, summary.warnings.map((warning, index) => /* @__PURE__ */ import_react.default.createElement("span", { key: index }, warning))) : null) : null),
     /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-actions" }, /* @__PURE__ */ import_react.default.createElement(
       "a",
       {
@@ -506,7 +514,7 @@ function Panel() {
       setBusy(label);
       setNotice("");
       try {
-        const result = await postAction(payload);
+        const result = await postAction({ ...payload, unreadOnly, sourceId: sourceFilter || void 0 });
         if (!aliveRef.current) return;
         if (result.snapshot) {
           setSnapshot(result.snapshot);
@@ -525,7 +533,7 @@ function Panel() {
         if (aliveRef.current) setBusy("");
       }
     },
-    []
+    [unreadOnly, sourceFilter]
   );
   const onOpen = import_react.default.useCallback(
     (item) => {

@@ -53,13 +53,22 @@ async function mapLimit(items, limit, worker) {
 
 export class RssService {
   /**
-   * @param {{ store: import('./db/store.js').Store, runtime: import('./net/dispatcher.js').NetworkRuntime, config: any, llm?: any }} deps
+   * @param {{ store: import('./db/store.js').Store, runtime: import('./net/dispatcher.js').NetworkRuntime, config: any, llm?: any, getLlm?: () => any }} deps
    */
-  constructor({ store, runtime, config, llm }) {
+  constructor({ store, runtime, config, llm, getLlm }) {
     this.store = store
     this.runtime = runtime
     this.config = config
     this.llm = llm
+    // 惰性读取：宿主可能在 apply 之后才把 llm 服务准备好，
+    // 按值捕获会让 service 永远拿着 null。
+    this.getLlm = getLlm
+  }
+
+  /** 每次调用时现取，避免构造顺序把 llm 钉成 null。 */
+  llmRuntime() {
+    const candidate = this.getLlm ? this.getLlm() : this.llm
+    return candidate ?? null
   }
 
   /**
@@ -431,9 +440,15 @@ export class RssService {
       if (cached && cached.level === level) return { ...cached, fromCache: true }
     }
 
+    // 模型选择：配置显式指定优先；否则用调用方给的（工具上下文里的当前模型）。
+    // **故意不转发 selection.reasoningEffort**：DSH 会在发请求前用它校验模型能力，
+    // 一旦模型没声明这一档就直接失败。摘要不需要高推理档。
     const selection = cfg.provider && cfg.model
-      ? { provider: cfg.provider, model: cfg.model, reasoningEffort: input.modelSelection?.reasoningEffort }
+      ? { provider: cfg.provider, model: cfg.model }
       : input.modelSelection
+        ? { provider: input.modelSelection.provider, model: input.modelSelection.model }
+        : null
+    if (selection && cfg.reasoningEffort) selection.reasoningEffort = cfg.reasoningEffort
 
     /** @type {{ text: string, start: number }[]} */
     let chunks
@@ -468,6 +483,8 @@ export class RssService {
 
     const limited = chunks.slice(0, cfg.maxChunks)
     const truncatedChunks = chunks.length - limited.length
+    const chunkTotal = chunks.length
+    const thin = sourceText.length < 400
     const system = buildSystemPrompt({ language: cfg.language, instructions: cfg.instructions })
 
     /** @type {any} */
@@ -478,7 +495,7 @@ export class RssService {
 
     const ask = async (prompt) => {
       const output = await completeText({
-        llm: this.llm,
+        llm: this.llmRuntime(),
         selection,
         system,
         prompt,
@@ -536,14 +553,20 @@ export class RssService {
       level,
       summary,
       model: selection ? `${selection.provider}/${selection.model}` : '',
+      llmSource: this.llmSource ?? '',
+      llmAvailable: this.llmRuntime() !== null,
       degraded,
       warnings,
       truncatedChunks,
+      chunkTotal,
+      thin,
       generatedAt: new Date().toISOString(),
       fromCache: false,
     }
 
-    if (item && cfg.cache) {
+    // 只缓存「真的成功」的摘要。降级结果（模型不可用）绝不能缓存，
+    // 否则一次临时故障会被永久钉在缓存里，用户再点也只会看到那份原文照抄。
+    if (item && cfg.cache && degraded === '') {
       this.store.putSummary({
         itemId: item.id,
         url,

@@ -97,7 +97,10 @@ export async function handleApi(request, deps) {
   const { store, service } = deps
   const unreadOnly = Boolean(body?.unreadOnly)
   const limit = Number(body?.limit) || undefined
-  const respond = (extra) => json({ ok: true, ...extra, snapshot: snapshot(deps, { unreadOnly, limit }) })
+  // 关键：动作后返回的快照必须**保持当前筛选**。之前漏了 sourceId，
+  // 于是点任何动作都会把列表切回「全部」，而筛选 chip 还亮着原来源。
+  const sourceId = typeof body?.sourceId === 'string' && body.sourceId !== '' ? body.sourceId : undefined
+  const respond = (extra) => json({ ok: true, ...extra, snapshot: snapshot(deps, { unreadOnly, limit, sourceId }) })
 
   try {
     switch (action) {

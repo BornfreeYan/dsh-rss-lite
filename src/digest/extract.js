@@ -26,8 +26,13 @@ async function loadDefuddle() {
   return defuddlePromise
 }
 
-/** 少于这个长度就认为没抽到正文（导航页、付费墙、登录墙）。 */
-const MIN_CONTENT_CHARS = 200
+/**
+ * 少于这个长度就认为没抽到正文（导航页、付费墙、登录墙）。
+ * 注意不能设太高：短博客、笔记类站点整篇可能只有一两百字，那不是失败。
+ */
+const MIN_CONTENT_CHARS = 80
+/** 低于这个长度会给「内容很短」的提示，但仍照常摘要。 */
+const THIN_CHARS = 400
 
 /**
  * @param {{ url: string, html: string }} input
@@ -64,5 +69,6 @@ export async function extractArticle(input) {
     published: String(result?.published ?? '').trim(),
     markdown,
     wordCount: Number(result?.wordCount ?? 0),
+    thin: markdown.length < THIN_CHARS,
   }
 }

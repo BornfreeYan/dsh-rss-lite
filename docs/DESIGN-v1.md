@@ -164,7 +164,7 @@ CREATE INDEX IF NOT EXISTS idx_items_unread
 | `COALESCE(published_at, fetched_at)` 建索引 | 有些 Atom 源没有 `published`，只有 `updated`，甚至都没有。排序统一到"有一个时间" |
 | `etag` / `last_modified` 落在 `sources` | 条件请求能显著降低被限流概率（对 P2 的 X 尤其重要），现在建好字段，P1 就用上 |
 | `excerpt_cut` 独立成列 | PRD §5.1-4 要求"截断时必须可见标记"，用布尔列而不是猜文本长度 |
-| 不做 items 的软删除 | 滚动窗口直接 `DELETE`；已沉淀的记录在 P5 的账本里（另一个表），不依赖 items 行存在 |
+| 不做 items 的软删除 | 滚动窗口直接 `DELETE`；不依赖任何「已沉淀」账本（原 P5 的账本设计已随阶段取消） |
 
 ### 3.3 写入策略
 

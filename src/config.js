@@ -110,9 +110,12 @@ function resolveSummarizeConfig(block) {
     language,
     // 用户自主任意控制摘要方式的唯一入口（PRD D-10）：会被拼进系统提示的最后
     instructions: optionalString(block, 'instructions').slice(0, 2000),
-    chunkChars: optionalInt(block, 'chunkChars', 2000, { min: 400, max: 8000, hint: '字符数，例如 2000' }),
-    chunkOverlap: optionalInt(block, 'chunkOverlap', 200, { min: 0, max: 2000, hint: '字符数，例如 200' }),
-    maxChunks: optionalInt(block, 'maxChunks', 12, { min: 1, max: 40, hint: '块数，例如 12' }),
+    // 块大小按「现代模型上下文」定，不再按老模型保守取值：
+    // 2k/块会把一篇带表格的短文章切成 2 块再合并（3 次调用），而 1M 上下文完全吃得下。
+    // 8k/块 + 最多 8 块 = 覆盖 64k 字，绝大多数文章与视频一轮搞定。
+    chunkChars: optionalInt(block, 'chunkChars', 8000, { min: 400, max: 24000, hint: '字符数，例如 8000' }),
+    chunkOverlap: optionalInt(block, 'chunkOverlap', 300, { min: 0, max: 2000, hint: '字符数，例如 300' }),
+    maxChunks: optionalInt(block, 'maxChunks', 8, { min: 1, max: 40, hint: '块数，例如 8' }),
     maxTokens,
     temperature,
     // 默认**关**（用户决定）：摘要是「看一眼简介」，默认不做持久化缓存；

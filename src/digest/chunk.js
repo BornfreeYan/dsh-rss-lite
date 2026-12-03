@@ -20,7 +20,7 @@ const SENTENCE_END = /[。！？!?；;\n]/
  * @returns {string[]}
  */
 export function chunkText(text, options = {}) {
-  const size = Math.max(200, Math.floor(options.size ?? 2000))
+  const size = Math.max(200, Math.floor(options.size ?? 8000))
   const overlap = Math.min(Math.max(0, Math.floor(options.overlap ?? 200)), Math.floor(size / 2))
   const source = String(text ?? '').trim()
   if (source === '') return []
@@ -58,8 +58,8 @@ export function chunkText(text, options = {}) {
  * @returns {{ text: string, start: number }[]}
  */
 export function chunkTranscript(segments, options = {}) {
-  const size = Math.max(200, Math.floor(options.size ?? 2000))
-  const overlap = Math.min(Math.max(0, Math.floor(options.overlap ?? 200)), Math.floor(size / 2))
+  const size = Math.max(200, Math.floor(options.size ?? 8000))
+  const overlap = Math.min(Math.max(0, Math.floor(options.overlap ?? 300)), Math.floor(size / 2))
   const list = Array.isArray(segments) ? segments : []
   if (list.length === 0) return []
 

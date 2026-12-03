@@ -14,12 +14,20 @@
 import React from 'react'
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
+import { stripFrontmatter } from './text.js'
 
 /** 直接剔掉：样式表、脚本、表单控件、以及能外链资源的标签。 */
 const FORBID_TAGS = [
   'style', 'script', 'iframe', 'object', 'embed', 'form', 'input',
   'button', 'textarea', 'select', 'link', 'meta', 'base', 'video', 'audio', 'source',
 ]
+
+/**
+ * 去掉 Markdown 开头的 YAML frontmatter。实现见 ./text.js（那边可在 Node 里单测）。
+ *
+ * @param {string} text
+ * @returns {string}
+ */
 
 /** style 属性也剔掉：正文的排版由我们的 .dsrl-prose 决定，否则深色主题会被打乱。 */
 const FORBID_ATTR = ['style', 'srcset', 'sizes', 'onerror', 'onload', 'onclick']
@@ -30,7 +38,7 @@ const FORBID_ATTR = ['style', 'srcset', 'sizes', 'onerror', 'onload', 'onclick']
  * @returns {string} 可直接 innerHTML 的字符串
  */
 export function prepareArticleHtml(input, imageLabel) {
-  const source = input?.plain ? String(input.markdown ?? '') : String(input?.html ?? '')
+  const source = input?.plain ? stripFrontmatter(input.markdown) : String(input?.html ?? '')
   if (source === '') return ''
 
   let raw = source

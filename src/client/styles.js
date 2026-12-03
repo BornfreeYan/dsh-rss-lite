@@ -48,7 +48,7 @@ export const CSS = `
 .dsrl-btn {
   appearance: none; border: 1px solid var(--dsrl-border);
   background: transparent; color: var(--dsrl-text);
-  padding: 5px 11px; border-radius: 7px;
+  padding: 6px 12px; border-radius: 9px;
   font: inherit; font-size: 13px; cursor: pointer;
   transition: background 140ms var(--dsrl-ease), transform 100ms var(--dsrl-ease), border-color 140ms var(--dsrl-ease);
 }
@@ -74,7 +74,7 @@ export const CSS = `
 }
 .dsrl-col { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .dsrl-col + .dsrl-col { border-left: 1px solid var(--dsrl-border); }
-.dsrl-nav { background: var(--dsrl-surface); padding: 8px; }
+.dsrl-nav { background: var(--dsrl-surface); padding: 10px 8px; }
 .dsrl-detail { display: flex; flex-direction: column; }
 
 @media (max-width: 900px) {
@@ -96,7 +96,7 @@ export const CSS = `
 }
 .dsrl-nav-item {
   display: flex; align-items: center; gap: 6px; width: 100%;
-  padding: 6px 8px; border: 0; border-radius: 7px; background: transparent;
+  padding: 6px 9px; border: 0; border-radius: 9px; background: transparent;
   color: var(--dsrl-text); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
   transition: background 140ms var(--dsrl-ease), transform 100ms var(--dsrl-ease);
 }
@@ -113,18 +113,18 @@ export const CSS = `
 
 /* -------------------------------------------------------------- 条目列表 */
 
-.dsrl-list { display: flex; flex-direction: column; }
+.dsrl-list { display: flex; flex-direction: column; padding: 8px; gap: 4px; }
 .dsrl-item {
   display: block; width: 100%; text-align: left; cursor: pointer;
-  padding: 11px 14px; border: 0; border-bottom: 1px solid var(--dsrl-border);
+  padding: 10px 12px; border: 1px solid transparent; border-radius: 10px;
   background: transparent; color: inherit; font: inherit;
-  transition: background 140ms var(--dsrl-ease);
+  transition: background 140ms var(--dsrl-ease), border-color 140ms var(--dsrl-ease), transform 100ms var(--dsrl-ease);
 }
 .dsrl-item:hover { background: var(--dsrl-surface); }
-.dsrl-item:active { background: var(--dsrl-surface-2); }
+.dsrl-item:active { background: var(--dsrl-surface-2); transform: scale(0.995); }
 .dsrl-item[data-active="true"] {
   background: var(--dsrl-accent-soft);
-  box-shadow: inset 2px 0 0 var(--dsrl-accent);
+  border-color: rgba(59, 111, 224, 0.32);
 }
 .dsrl-item[data-read="true"] .dsrl-item-title { font-weight: 500; color: var(--dsrl-muted); }
 .dsrl-item-title {
@@ -167,7 +167,7 @@ export const CSS = `
 
 .dsrl-summary {
   margin: 0 0 16px; padding: 12px 14px;
-  background: var(--dsrl-surface); border-radius: 10px;
+  background: var(--dsrl-surface); border-radius: 12px;
   border: 1px solid var(--dsrl-border);
 }
 .dsrl-summary-tldr {
@@ -246,7 +246,7 @@ export const CSS = `
 .dsrl-prose hr { border: 0; border-top: 1px solid var(--dsrl-border); margin: 1.4em 0; }
 .dsrl-img-holder {
   display: inline-flex; align-items: center; gap: 6px;
-  margin: 4px 0; padding: 8px 12px; border-radius: 8px;
+  margin: 4px 0; padding: 8px 12px; border-radius: 10px;
   border: 1px dashed var(--dsrl-border); background: var(--dsrl-surface);
   color: var(--dsrl-muted); font-size: 12px; cursor: pointer;
   transition: border-color 140ms var(--dsrl-ease), transform 100ms var(--dsrl-ease);
@@ -282,7 +282,7 @@ export const CSS = `
 .dsrl-field label { display: block; margin-bottom: 4px; font-size: 12px; color: var(--dsrl-muted); }
 .dsrl-input {
   width: 100%; box-sizing: border-box; padding: 6px 9px;
-  border: 1px solid var(--dsrl-border); border-radius: 7px;
+  border: 1px solid var(--dsrl-border); border-radius: 9px;
   background: var(--dsw-alias-bg-base, #fff); color: var(--dsrl-text);
   font: inherit; font-size: 13px;
   transition: border-color 140ms var(--dsrl-ease);
@@ -338,7 +338,7 @@ export const CSS = `
 .dsrl-body[data-manage="true"] { grid-template-columns: minmax(0, 1fr); }
 .dsrl-body[data-manage="true"] .dsrl-manage { grid-column: 1 / -1; }
 .dsrl-source {
-  border: 1px solid var(--dsrl-border); border-radius: 10px;
+  border: 1px solid var(--dsrl-border); border-radius: 12px;
   margin: 0 0 10px; background: var(--dsrl-surface);
 }
 .dsrl-source-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }

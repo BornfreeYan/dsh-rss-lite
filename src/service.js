@@ -9,6 +9,7 @@
  */
 
 import { parseFeed } from './collect/parse.js'
+import { BILIBILI_INSTANCES, bilibiliFeedUrl, bilibiliUidFromInput } from './collect/bilibili.js'
 import { BROWSER_UA, resolveYouTube } from './collect/youtube.js'
 import { chunkText, chunkTranscript } from './digest/chunk.js'
 import { extractArticle } from './digest/extract.js'
@@ -312,7 +313,10 @@ export class RssService {
       )
     }
 
-    const converted = feedUrlFor(youtube?.feedUrl || input.url)
+    // B 站：UP 主空间地址 / UID → RSSHub 上的 RSS（官方 API 是 412 风控，只能走镜像）
+    const bilibili = await this.resolveBilibili(input.url)
+
+    const converted = feedUrlFor(bilibili?.feedUrl || youtube?.feedUrl || input.url)
     if (!converted.url) {
       throw new RssError(
         'not-feed',
@@ -376,6 +380,7 @@ export class RssService {
       feedTitle: feed.title,
       note: [
         youtube?.note,
+        bilibili?.note,
         converted.note,
         feed.items.length === 0 ? '该源当前没有条目（可能暂无更新）。' : '',
         skippedOld > 0 ? `${skippedOld} 条早于 ${this.config.items.retentionDays} 天窗口的旧条目已忽略。` : '',
@@ -383,6 +388,71 @@ export class RssService {
         .filter(Boolean)
         .join(' ') || undefined,
     }
+  }
+
+  /**
+   * B 站 UP 主 → RSSHub 上的 RSS 地址。
+   *
+   * 官方 API 直连实测 412（WBI 签名风控），所以只能走镜像；依次探测，
+   * 第一个能产出条目的实例就定下来。订阅成功后它就是一个普通 RSS 源，
+   * 抓取/去重/阅读全走既有路径。
+   *
+   * @param {string} input
+   * @returns {Promise<{ feedUrl: string, uid: string, items: number, instance: string, note: string } | null>}
+   */
+  async resolveBilibili(input) {
+    const uid = bilibiliUidFromInput(input)
+    if (uid === '') return null
+
+    await this.runtime.beginCycle()
+    const dispatcher = this.runtime.dispatcherFor('inherit')
+    const policy = this.runtime.resolvePolicy('inherit')
+
+    /** @type {string[]} */
+    const failures = []
+    for (const instance of BILIBILI_INSTANCES) {
+      const host = (() => {
+        try {
+          return new URL(instance).host
+        } catch {
+          return instance
+        }
+      })()
+      const feedUrl = bilibiliFeedUrl(uid, instance)
+      try {
+        const response = await fetchFeed(feedUrl, {
+          dispatcher,
+          timeoutMs: Math.max(this.config.network.timeoutMs, 20000),
+          maxBodyBytes: this.config.network.maxBodyBytes,
+          userAgent: this.config.network.userAgent,
+          proxyConfigured: policy.kind === 'proxy',
+        })
+        const feed = parseFeed(response.body, {
+          contentType: response.contentType,
+          feedUrl,
+          excerptMaxChars: this.config.items.excerptMaxChars,
+        })
+        if (feed.items.length === 0) {
+          failures.push(`${host}: 0 条`)
+          continue
+        }
+        return {
+          feedUrl,
+          uid,
+          items: feed.items.length,
+          instance: host,
+          note: `B 站 UP 主（UID ${uid}）经 ${host} 订阅，${feed.items.length} 条。`,
+        }
+      } catch (error) {
+        failures.push(`${host}: ${error instanceof Error ? error.message : String(error)}`)
+      }
+    }
+
+    throw new RssError(
+      'not-feed',
+      `没找到能用的 B 站镜像（UID ${uid}）。`,
+      `试过 ${BILIBILI_INSTANCES.length} 个实例：${failures.join('；')}。也可以自己找一个 RSSHub 地址直接订阅。`,
+    )
   }
 
   // ------------------------------------------------------- 摘要（P4）

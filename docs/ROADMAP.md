@@ -21,7 +21,7 @@
 | **P0** | 方案冻结 | PRD v1.0 + ROADMAP + DESIGN-v1 + ADR×3 | — | 三份文档互不矛盾，无"待定"；已决项有 ADR |
 | **P1** | 订阅线骨架 | bundle 脚手架、网络层、RSS/Atom/JSON 解析、SQLite 存储、工具栏（6 个）、面板（列表+跳转+已读） | D-01 ~ D-04 | PRD §5.1 全 9 条 |
 | **P1.5** | YouTube | `@handle`/频道地址/feed 地址三种输入统一解析、真频道名、UULF 推导 | D-05、D-06 | PRD §5.2 全 2 条 |
-| **P2** | X 线 | syndication → GraphQL → 官方博客三级回退、来源标注、`rss_digest` 简版 | D-07 | PRD §5.3 全 2 条 |
+| **P2** | X 线 | fxtwitter 校验 → syndication 取条目 → 限流降级并标注陈旧 | D-07、D-18 ✅ | PRD §5.3：**13 ✅ / 12 待验证（B-01）** |
 | **P3** | 稳定性加固 | 后台定时、退避、错误分类文案、OPML | D-08 | 连续 7 天零重复零崩溃；错误分类与 DESIGN §6 的表格逐条对得上 |
 | **P4** | 消化线 | 正文抽取、字幕获取、分块、LLM 摘要、缓存、降级 | D-09 ~ D-11 | PRD §5.4 全 4 条 |
 | **P5** | 归档线 | 知识库模板、幂等账本、`AGENTS.md` 注入、通知、B 站、`rss_search` | D-12 ~ D-14 | PRD §5.5 全 3 条 |
@@ -46,6 +46,8 @@
 | ~~D-00f~~ | 面板挂在哪里 | **`main` slot 全页 + `sidebar.panellist` 入口** | [ADR-0003](./adr/0003-ui-surface.md) |
 | ~~D-00g~~ | 工具叫什么名字 | **全部带 `rsslite_` 前缀** | **硬约束**：DSH 拒绝重复工具名，`dsh-rss` 已占用 `rss_*`。2026-12-03 在 `install_bundle` 阶段实测被拒，非偏好问题。已写入 [PRD v1.1](./PRD.md#变更记录) |
 | ~~D-00h~~ | Host 侧用 TypeScript 还是纯 JavaScript | **纯 ESM JavaScript + JSDoc** | [ADR-0004](./adr/0004-plain-esm-host.md)：`@deepseek-ai/*` 的类型包在 profile 里不可达，TS 只会得到 `any` 上下文；省掉 tsc 构建步骤 |
+| ~~D-18~~（原 P2 进场门） | `dsh-daily-brief` 的许可证 | **MIT，Copyright (c) 2026 Mo_XI** | 已核到 [LICENSE 正文](https://github.com/MosesMuxiXie/dsh-daily-brief/blob/main/LICENSE)（1062 B）。可以读、可以借鉴；本次仍按其**契约**（端点与 JSON 路径）自己实现，未复制代码 |
+| ~~D-07~~（原 P2 进场门） | X 是否强制走 RSSHub | **默认引导走 RSSHub，内置 syndication 作为「尽力而为」** | 实测结论见下：X 的两种直连路径在当前环境都不可用 |
 
 ---
 
@@ -96,7 +98,22 @@
 | **D-13** | 是否做 B 站 | **做**（`defuddle` 已支持，边际成本低） | P5 第 1 天 | 适配器 |
 | **D-14** | 默认目标目录 | `6 Info/60 Raw/RSS-archive/{feed}` | P5 第 1 天 | 模板渲染 |
 
-### 3.7 不阻塞任何阶段
+### 3.7 X 的实测结论（2026-12-03，决定 P2 形态）
+
+| 路径 | 结果 | 说明 |
+| --- | --- | --- |
+| syndication `srv/timeline-profile` | **429 Rate limit exceeded** | 同一出口 IP 上持续 25 分钟不恢复；换账号、加 cache-bust 参数都无效。硬限额是 **30 次 / 15 分钟 / 出口 IP** |
+| GraphQL `UserTweets` / `UserByScreenName`（带 guest token） | **403 空响应** | `POST /1.1/guest/activate.json` 能拿到 guest_token（200），但业务端点一律 403：X 现在要求浏览器生成的 `x-client-transaction-id`，Node 侧无法稳定伪造 |
+| `api.fxtwitter.com/<handle>` | **200，只有用户资料** | 没有时间线接口，不能代替 syndication；但**足够确认账号存在并拿到显示名** |
+
+**因此 P2 的实际形态**：fxtwitter 做存在性校验与命名 → syndication 取条目 → 命中限流则保留旧条目并标 `degraded`（不判死、不清空）。想要稳定刷 X，只能配 RSSHub 地址（它按普通 RSS 源处理，不受这个限流影响）。
+
+### 3.8 阻塞项（需要外部协助）
+
+| 编号 | 阻塞什么 | 现状 | 需要谁做什么 |
+| --- | --- | --- | --- |
+| **B-01** | PRD §5.3-12「能订阅一个 X 账号**并拿到条目**」 | 代码已实现并通过单测，但**无法在本机验证**：出口 IP 被 429 封了 25 分钟以上 | 二选一：① 等限流窗口过去后再试一次（`npm run verify -- --url https://x.com/<handle>`）；② 提供/确认一个可用的 RSSHub 地址，用它验证等效结果。**另需你拍板：是否接受「RSSHub 源」作为 §5.3-12 的等效验收方式**（PRD 已冻结，改验收要你同意） |
+### 3.9 不阻塞任何阶段
 
 | 编号 | 问题 | 状态 |
 | --- | --- | --- |
@@ -191,6 +208,7 @@
 | P0 | 2026-12-03 | ✅ | 文档三件套 + 3 份 ADR + 归档 v0.3 |
 | P1 | 2026-12-03 | 🟡 **主体完成，待人工验收** | 网络层/解析/SQLite/6 工具/面板/API 全部跑通；`install_bundle` → `application: applied`；§5.1 的 1~5、7~9 已由脚本验证；**第 6 条（7 天不重复）用浸泡测试部分替代**（见下）；第 3 条（浏览器里点跳转）已由用户确认可用 |
 | P1.5 | 2026-12-03 | ✅ **完成** | `@handle` / `/channel/UC…` / `feeds/videos.xml` 三种输入统一解析；订阅名取自频道页（不再是 `Videos`）；PRD §5.2 两条均满足 |
+| P2 | 2026-12-03 | 🟡 **代码完成，一条验收被外部阻塞** | §5.3-13（降级标注）已实测通过；§5.3-12（拿到条目）因出口 IP 被 X 限流无法验证 → **B-01** |
 | P2 | — | — | |
 | P3 | — | — | |
 | P4 | — | — | |
@@ -209,6 +227,9 @@
 | 插件真的在跑 | 检查数据库文件 | `$DSH_HOME/storages/rss-lite/rss.db` 由 apply 创建（45 KB） |
 | **去重幂等（§5.1-6 的替代证据）** | `node scripts/soak.mjs --url <你的博客> --cycles 15` | 15 轮刷新，21 条，首轮之后每轮新增恒为 0 |
 | YouTube 三种输入 | `node scripts/verify.mjs --url <三种地址>` | `@handle` →「Marques Brownlee」7 条；`/channel/UC…` 同；原始 `playlist_id` 不退化 |
+| **X 降级路径（§5.3-13）** | `npm run verify -- --url https://x.com/mkbhd` | 账号校验通过（「Marques Brownlee」）、订阅建立（`source_type=x`）；syndication 429 → 状态 `degraded`、提示「30 次/15 分钟/出口 IP」，**旧条目未被清空** |
+| **迁移 v1 → v3** | 手工造一个含数据的 v1 库再打开 | 28 条目 / 2 订阅无损；`last_success_at` 可用；可插入 `x` 类型；外键在迁移后已恢复（删除源会级联） |
+| 单测 | `npm test` | **60 项**全过（新增 X 适配器 11 项、迁移断言 1 项） |
 | 工具总数与命名 | `node scripts/smoke-host.mjs` | 6 个，全部 `rsslite_` 前缀 |
 
 > **§5.1-6「连续 7 天不重复」的处理方式**：这是时间维度的验收，当前无法压缩。

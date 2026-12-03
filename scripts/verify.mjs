@@ -66,8 +66,10 @@ for (const url of urls) {
     const one = refreshed.results[0]
     console.log(`  抓取：status=${one.status} inserted=${one.inserted}${one.notModified ? ' (304 未变更)' : ''}`)
     if (one.error) {
-      failures += 1
-      console.log(`  错误：${one.error.code} — ${one.error.message}`)
+      // degraded 是「源可达但这次没数据」（如 X 限流），不算失败；error 才是失败
+      const hardFailure = one.status === 'error'
+      if (hardFailure) failures += 1
+      console.log(`  ${hardFailure ? '错误' : '降级'}：${one.error.code} — ${one.error.message}`)
       console.log(`  建议：${one.error.hint}`)
     }
   } catch (error) {

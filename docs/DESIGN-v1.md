@@ -354,6 +354,8 @@ class DispatcherCache {
 | `http-404` | 404 | **地址不存在（说明网络是通的）**——把 §5.4 的判据直接写进文案 |
 | `http-4xx` | 其它 4xx | 请求被拒绝；检查是否需要额外参数 |
 | `http-5xx` | 5xx | 源站故障，稍后重试 |
+| `rate-limited` | 429（X 的 syndication 常见） | 限流：30 次/15 分钟/出口 IP；等一会儿或改用 RSSHub |
+| `x-structure` | X 页面里找不到 `__NEXT_DATA__` | X 可能改版；改用 RSSHub 源 |
 | `too-large` | 超过 `maxBodyBytes` | 响应过大已中止 |
 | `timeout` | 总超时 | 抓取超时 |
 | `parse` | XML/JSON 结构损坏 | 源格式异常 |
@@ -717,6 +719,31 @@ UULF 播放列表 feed 的 `<title>` 永远只是 `Videos`（有时是 `Uploads`
 `window.open(url, '_blank', 'noopener,noreferrer')` 在带 `noopener` 特性时**按规范返回 `null`**，即使窗口正常打开。用它判断拦截必然误报——用户实测到「新窗口开了，但面板提示『浏览器拦截了新窗口，请手动打开』」。
 
 最终做法：跳转交给原生 `<a href target="_blank" rel="noopener noreferrer">`，JS 只负责标记已读。顺带免费拿到中键点击与右键复制链接。
+
+### 13.7 X 只剩一条直连路径（三条都实测过）
+
+| 路径 | 实测结果 | 结论 |
+| --- | --- | --- |
+| syndication `srv/timeline-profile` | 200 时可用（曾拿到 401 KB 含 `__NEXT_DATA__`）；但高频 429，本次持续 25 分钟不恢复 | **唯一可用**，但硬限额 30 次/15 分钟/出口 IP |
+| GraphQL `UserTweets` / `UserByScreenName` | `guest/activate.json` 200 拿到 token，业务端点一律 **403 空响应** | 不可用：X 现在要浏览器生成的 `x-client-transaction-id` |
+| `api.fxtwitter.com/<handle>` | 200，**只有用户资料，没有时间线** | 只用来做存在性校验与命名 |
+
+所以 `collect/x.js` 的分工是：fxtwitter 判「账号在不在 + 叫什么」，syndication 取条目，限流则 `degraded` 并保留旧条目。
+
+**解析要留后路**：主路径是 `props.pageProps.timeline.entries[].content.tweet`，但 X 改版会让它失效。所以再退一层——**结构无关的深搜**：递归找同时带 `id_str`、`full_text`、`created_at` 的对象。两者都拿不到才报 `x-structure`。
+
+### 13.8 改 CHECK 约束要重建表，且必须临时关外键
+
+`source_type` 的白名单在 v1 里写死了 `('auto','rss','atom','json','youtube','page')`，加 X 就是加一个枚举值——但 **SQLite 改不了 CHECK 约束**，只能建新表 → 拷数据 → 删旧表 → 改名（迁移 v3）。
+
+这里有个会静默毁数据的坑：`items.source_id` 是 `REFERENCES sources(id) ON DELETE CASCADE`，`DROP TABLE sources` 会**级联删掉所有条目**。而 `PRAGMA foreign_keys` 在事务内不生效，所以必须在 `migrate()` 外面切换：
+
+```js
+db.exec('PRAGMA foreign_keys = OFF')
+try { version = migrate(db) } finally { db.exec('PRAGMA foreign_keys = ON') }
+```
+
+实测：v1 库（2 订阅 / 28 条目）升到 v3 后数据无损、外键恢复。
 
 ---
 

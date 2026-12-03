@@ -61,13 +61,56 @@ export const MIGRATIONS = [
         ON items(read, COALESCE(published_at, fetched_at) DESC)`,
     ],
   },
+  {
+    to: 2,
+    statements: [
+      // 「上次成功抓取」与 last_checked_at 不是一回事：限流/失败时 last_checked_at
+      // 会前移，但数据其实更旧了。面板要靠这一列告诉用户「内容有多陈旧」（PRD §5.3-13）。
+      'ALTER TABLE sources ADD COLUMN last_success_at TEXT',
+    ],
+  },
+  {
+    to: 3,
+    statements: [
+      // 加 'x' 到 source_type 的白名单。SQLite 改不了 CHECK 约束，只能重建表。
+      // 注意：重建期间必须关掉 foreign_keys，否则 DROP TABLE sources 会级联删掉所有 items
+      // （open.js 在迁移前后显式切换这个 PRAGMA）。
+      `CREATE TABLE sources_v3 (
+        id              TEXT PRIMARY KEY,
+        url             TEXT NOT NULL UNIQUE,
+        name            TEXT NOT NULL,
+        category        TEXT,
+        source_type     TEXT NOT NULL DEFAULT 'auto'
+                        CHECK (source_type IN ('auto','rss','atom','json','youtube','page','x')),
+        enabled         INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)),
+        network_mode    TEXT CHECK (network_mode IN ('inherit','off','system','manual','direct')),
+        etag            TEXT,
+        last_modified   TEXT,
+        last_checked_at TEXT,
+        last_success_at TEXT,
+        last_status     TEXT CHECK (last_status IN ('ok','degraded','error','auth')),
+        last_error_code TEXT,
+        last_error_text TEXT,
+        created_at      TEXT NOT NULL
+      )`,
+      `INSERT INTO sources_v3
+         (id, url, name, category, source_type, enabled, network_mode, etag, last_modified,
+          last_checked_at, last_success_at, last_status, last_error_code, last_error_text, created_at)
+       SELECT id, url, name, category, source_type, enabled, network_mode, etag, last_modified,
+              last_checked_at, last_success_at, last_status, last_error_code, last_error_text, created_at
+         FROM sources`,
+      'DROP TABLE sources',
+      'ALTER TABLE sources_v3 RENAME TO sources',
+      'CREATE INDEX IF NOT EXISTS idx_sources_due ON sources(enabled, last_checked_at)',
+    ],
+  },
 ]
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].to
 
+/** 连接级 PRAGMA。foreign_keys 不在这里：迁移要在关闭外键的状态下重建表，由 open.js 显式切换。 */
 export const PRAGMAS = [
   'PRAGMA journal_mode = WAL',
   'PRAGMA synchronous = NORMAL',
-  'PRAGMA foreign_keys = ON',
   'PRAGMA busy_timeout = 5000',
 ]

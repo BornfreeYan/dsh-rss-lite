@@ -27,6 +27,19 @@
     "unreadOnly": "Unread only",
     "showAll": "Show all",
     "newCount": "new items",
-    "source": "Source"
+    "source": "Source",
+    "manage": "Manage",
+    "done": "Done",
+    "enable": "Enable",
+    "disable": "Disable",
+    "delete": "Delete",
+    "confirmDelete": "Confirm delete",
+    "deleteHint": "Click again to confirm — its items are deleted too",
+    "lastChecked": "Last checked",
+    "lastSuccess": "Last success",
+    "neverFetched": "Never fetched",
+    "disabled": "Disabled",
+    "lastFailed": "Last attempt failed",
+    "noSources": "No subscriptions yet."
   }
 }

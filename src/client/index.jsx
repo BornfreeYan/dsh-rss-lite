@@ -136,6 +136,12 @@ const CSS = `
   opacity: .72;
 }
 .dsh-rss-lite-btn-ghost:hover:not(:disabled) { opacity: 1; border-color: transparent; }
+/* 两步确认的第二态：用错误色，让「这一次点下去就真删了」看得见 */
+.dsh-rss-lite-btn[data-confirm="true"] {
+  color: var(--dsw-alias-state-error-primary, #c6392f);
+  border-color: currentColor;
+  opacity: 1;
+}
 .dsh-rss-lite-notice {
   padding: 7px 18px; font-size: 12.5px;
   color: var(--dsw-alias-label-secondary, #526075);
@@ -288,6 +294,77 @@ function Row({ item, t, onOpen, onToggleRead, onStar, busy }) {
   )
 }
 
+// ---------------------------------------------------------------- 订阅管理
+
+/**
+ * 订阅管理：删除与启停。
+ *
+ * 删除做成「两步确认」而不是 window.confirm：原生弹窗在 Web GUI 里打断感太强，
+ * 而且会被某些环境拦截；两步确认还能把「会一并删掉条目」这句后果说清楚。
+ */
+function ManageList({ sources, t, busy, pendingDelete, onToggle, onRemove }) {
+  if (sources.length === 0) {
+    return <div className="dsh-rss-lite-empty"><h3>{t('noSources')}</h3></div>
+  }
+  return (
+    <ul className="dsh-rss-lite-list">
+      {sources.map((source) => {
+        const failed = source.lastStatus === 'error' || source.lastStatus === 'auth'
+        return (
+          <li key={source.id} className="dsh-rss-lite-row" data-read={source.enabled ? 'false' : 'true'}>
+            <div className="dsh-rss-lite-main">
+              <div className="dsh-rss-lite-rowhead">
+                <span className="dsh-rss-lite-source">{source.name}</span>
+                {source.enabled ? null : <span className="dsh-rss-lite-cut">{t('disabled')}</span>}
+                {failed ? (
+                  <span className="dsh-rss-lite-cut" title={`${source.lastErrorCode}: ${source.lastErrorText}`}>
+                    ⚠ {t('lastFailed')}
+                  </span>
+                ) : null}
+              </div>
+              <a
+                className="dsh-rss-lite-itemtitle"
+                href={source.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={source.url}
+              >
+                {source.url}
+              </a>
+              <p className="dsh-rss-lite-excerpt">
+                {source.lastCheckedAt
+                  ? `${t('lastChecked')} ${formatTime(source.lastCheckedAt, t)}`
+                  : t('neverFetched')}
+                {source.lastSuccessAt ? ` · ${t('lastSuccess')} ${formatTime(source.lastSuccessAt, t)}` : ''}
+                {failed && source.lastErrorText ? ` · ${source.lastErrorText}` : ''}
+              </p>
+            </div>
+            <div className="dsh-rss-lite-actions">
+              <button
+                type="button"
+                className="dsh-rss-lite-btn"
+                disabled={busy}
+                onClick={() => onToggle(source)}
+              >
+                {source.enabled ? t('disable') : t('enable')}
+              </button>
+              <button
+                type="button"
+                className="dsh-rss-lite-btn dsh-rss-lite-btn-ghost"
+                disabled={busy}
+                data-confirm={pendingDelete === source.id ? 'true' : 'false'}
+                onClick={() => onRemove(source)}
+              >
+                {pendingDelete === source.id ? t('confirmDelete') : t('delete')}
+              </button>
+            </div>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 // ---------------------------------------------------------------- 面板
 
 function Panel() {
@@ -300,6 +377,8 @@ function Panel() {
   const [unreadOnly, setUnreadOnly] = React.useState(true)
   const [sourceFilter, setSourceFilter] = React.useState('')
   const [showAdd, setShowAdd] = React.useState(false)
+  const [managing, setManaging] = React.useState(false)
+  const [pendingDelete, setPendingDelete] = React.useState('')
   const [draft, setDraft] = React.useState({ url: '', name: '' })
   const aliveRef = React.useRef(true)
 
@@ -386,6 +465,22 @@ function Panel() {
     void run('', { action: 'star', id: item.id, starred: !item.starred })
   }
 
+  const onToggleSource = (source) => {
+    void run('toggle', { action: 'toggle', id: source.id, enabled: !source.enabled })
+  }
+
+  const onRemoveSource = (source) => {
+    if (pendingDelete !== source.id) {
+      setPendingDelete(source.id)
+      setNotice(`《${source.name}》${t('deleteHint')}`)
+      return
+    }
+    setPendingDelete('')
+    void run('remove', { action: 'remove', id: source.id }, () => {
+      setNotice(`已删除《${source.name}》`)
+    })
+  }
+
   const doRefresh = () => {
     void run('refresh', { action: 'refresh' }, (result) => {
       const inserted = result.result?.inserted ?? 0
@@ -428,6 +523,17 @@ function Panel() {
         <span className="dsh-rss-lite-spacer" />
         <button type="button" className="dsh-rss-lite-btn" onClick={() => setUnreadOnly((value) => !value)}>
           {unreadOnly ? t('showAll') : t('unreadOnly')}
+        </button>
+        <button
+          type="button"
+          className="dsh-rss-lite-btn"
+          onClick={() => {
+            setManaging((value) => !value)
+            setPendingDelete('')
+            setNotice('')
+          }}
+        >
+          {managing ? t('done') : t('manage')}
         </button>
         <button type="button" className="dsh-rss-lite-btn" onClick={() => setShowAdd((value) => !value)}>
           {t('add')}
@@ -495,7 +601,9 @@ function Panel() {
               data-error={source.lastStatus === 'error' || source.lastStatus === 'auth' ? 'true' : 'false'}
               title={
                 source.lastStatus === 'error' || source.lastStatus === 'auth'
-                  ? `${source.lastErrorCode}: ${source.lastErrorText}`
+                  ? `${source.lastErrorCode}: ${source.lastErrorText}${
+                      source.lastSuccessAt ? `\n${t('lastSuccess')} ${formatTime(source.lastSuccessAt, t)}` : ''
+                    }`
                   : source.url
               }
               onClick={() => setSourceFilter(sourceFilter === source.id ? '' : source.id)}
@@ -507,7 +615,16 @@ function Panel() {
         </div>
       ) : null}
 
-      {status === 'loading' ? (
+      {managing ? (
+        <ManageList
+          sources={sources}
+          t={t}
+          busy={busy !== ''}
+          pendingDelete={pendingDelete}
+          onToggle={onToggleSource}
+          onRemove={onRemoveSource}
+        />
+      ) : status === 'loading' ? (
         <div className="dsh-rss-lite-empty">{t('loading')}</div>
       ) : status === 'error' ? (
         <div className="dsh-rss-lite-empty">

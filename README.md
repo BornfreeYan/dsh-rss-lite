@@ -49,6 +49,28 @@ npm test           # 离线单测，不联网
 - **订阅名来自频道页，不是订阅源**：UULF 播放列表的 `<title>` 永远只是 `Videos`。
 - `@handle` 需要多抓一次频道页，抓不到时会明确提示改用 `/channel/UC…`。
 
+## 订阅 X（受限，建议走 RSSHub）
+
+支持 `https://x.com/<handle>`、`https://twitter.com/<handle>`、`@handle` 三种写法。**但 X 现在只剩一条直连路径，且限流很紧**：
+
+| 路径 | 实测 | 用不用 |
+| --- | --- | --- |
+| x.com GraphQL（guest token） | `guest/activate` 200，`UserTweets` **403**（X 要浏览器生成的 `x-client-transaction-id`） | ❌ 用不了 |
+| `api.fxtwitter.com` | 只返回用户资料，**没有时间线** | ✅ 只用来校验账号与取名字 |
+| syndication `srv/timeline-profile` | 能用，但 **30 次 / 15 分钟 / 出口 IP** | ✅ 取条目，命中限流就降级 |
+
+所以行为是：**账号校验通过就允许订阅；条目取不到时保留旧内容、状态标成 `degraded` 并说明是限流**，不会清空也不会判死。
+
+> 要稳定刷 X，请用 **RSSHub** 生成的地址（例如 `https://rsshub.app/twitter/user/<handle>` 或你自建实例），它按普通 RSS 源处理，完全不受这个限流影响。
+
+## 订阅管理
+
+点面板右上「管理」可以：
+
+- **删除**订阅（两步确认，会一并删掉它的条目）
+- **停用 / 启用**订阅（停用的源不参与刷新）
+- 看到每个源的上次检查时间、上次成功时间、上次失败原因
+
 ## 装完之后怎么测
 
 1. 刷新 <http://127.0.0.1:3080>，侧栏点「更新」。

@@ -31,6 +31,7 @@ function toSource(row) {
     enabled: row.enabled === 1,
     networkMode: row.network_mode ?? 'inherit',
     lastCheckedAt: row.last_checked_at ?? '',
+    lastSuccessAt: row.last_success_at ?? '',
     lastStatus: row.last_status ?? '',
     lastErrorCode: row.last_error_code ?? '',
     lastErrorText: row.last_error_text ?? '',
@@ -200,7 +201,8 @@ export class Store {
     this.stmt(
       `UPDATE sources
           SET last_checked_at = ?, last_status = ?, last_error_code = ?, last_error_text = ?,
-              etag = COALESCE(?, etag), last_modified = COALESCE(?, last_modified)
+              etag = COALESCE(?, etag), last_modified = COALESCE(?, last_modified),
+              last_success_at = CASE WHEN ? = 'ok' THEN ? ELSE last_success_at END
         WHERE id = ?`,
     ).run(
       nowIso(),
@@ -209,6 +211,8 @@ export class Store {
       result.errorText ?? null,
       result.etag ?? null,
       result.lastModified ?? null,
+      result.status,
+      nowIso(),
       id,
     )
   }

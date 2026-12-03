@@ -1,0 +1,190 @@
+/**
+ * X（Twitter）适配：**只走公开、免登录的 syndication 端点**，不做 GraphQL。
+ *
+ * 为什么不做 GraphQL（2026-12-03 实测，全部在本机跑过）：
+ *  - `POST /1.1/guest/activate.json` 能拿到 guest_token（HTTP 200）；
+ *  - 但 `UserTweets` / `UserByScreenName` 一律 **HTTP 403 空响应** —— X 现在要求
+ *    浏览器生成的 `x-client-transaction-id`，无法在 Node 侧稳定伪造。
+ *  - `api.fxtwitter.com/<handle>` 只返回用户资料，**没有时间线**。
+ * 所以只剩 syndication 一条直连路径，而它是 **30 次 / 15 分钟 / 出口 IP** 的硬限流。
+ *
+ * 这决定了本插件的 X 策略（已写入 ROADMAP D-07）：
+ *   syndication 尽力而为 → 命中限流就展示上次结果并标注陈旧 → 想要稳定就配 RSSHub 源。
+ *
+ * @module dsh-rss-lite/collect/x
+ */
+
+import { makeExcerpt } from './parse.js'
+
+const X_HOSTS = new Set([
+  'x.com', 'www.x.com', 'mobile.x.com',
+  'twitter.com', 'www.twitter.com', 'mobile.twitter.com',
+])
+
+export const SYNDICATION_LIMIT_PER_WINDOW = 30
+export const SYNDICATION_WINDOW_MS = 15 * 60 * 1000
+
+/** 用户可能粘的形态：主页、带状态链接、@handle、纯 handle。 */
+export function xHandleFromInput(input) {
+  const raw = String(input ?? '').trim()
+  if (raw === '') return null
+
+  if (raw.startsWith('@')) {
+    const handle = raw.slice(1).trim()
+    return /^[A-Za-z0-9_]{1,15}$/.test(handle) ? { handle, url: xProfileUrl(handle) } : null
+  }
+
+  let url
+  try {
+    url = new URL(raw)
+  } catch {
+    // 纯 handle（不含点、不含斜杠）
+    if (/^[A-Za-z0-9_]{1,15}$/.test(raw)) return { handle: raw, url: xProfileUrl(raw) }
+    return null
+  }
+  if (!X_HOSTS.has(url.hostname)) return null
+
+  const first = url.pathname.split('/').filter(Boolean)[0] ?? ''
+  // 这些是站点自己的路径，不是用户名
+  if (['i', 'home', 'explore', 'search', 'settings', 'intent', 'share', 'hashtag'].includes(first.toLowerCase())) {
+    return null
+  }
+  if (!/^[A-Za-z0-9_]{1,15}$/.test(first)) return null
+  return { handle: first, url: xProfileUrl(first) }
+}
+
+export function xProfileUrl(handle) {
+  return `https://x.com/${handle}`
+}
+
+export function tweetUrl(handle, id) {
+  return `https://x.com/${encodeURIComponent(handle)}/status/${id}`
+}
+
+export function syndicationUrl(handle) {
+  return `https://syndication.twitter.com/srv/timeline-profile/screen-name/${encodeURIComponent(handle)}?lang=en&showReplies=false`
+}
+
+/**
+ * fxtwitter 只用来做两件事：确认账号存在、拿显示名。
+ * 它**没有时间线接口**（实测 `/handle` 只返回用户资料），所以不能代替 syndication。
+ */
+export function fxProfileUrl(handle) {
+  return `https://api.fxtwitter.com/${encodeURIComponent(handle)}`
+}
+
+/**
+ * @param {string} body fxtwitter 的响应
+ * @returns {{ exists: boolean, name: string }}
+ */
+export function parseFxProfile(body) {
+  try {
+    const data = JSON.parse(String(body ?? ''))
+    const user = data?.user
+    if (!user || typeof user.screen_name !== 'string') return { exists: false, name: '' }
+    return { exists: true, name: String(user.name ?? '').trim() }
+  } catch {
+    return { exists: false, name: '' }
+  }
+}
+
+/**
+ * 从响应里判断是不是限流。syndication 命中限流时返回 429 + 纯文本。
+ * @param {number} status @param {string} body
+ */
+export function isRateLimited(status, body) {
+  if (status === 429) return true
+  return /rate limit exceeded/i.test(String(body ?? '').slice(0, 200))
+}
+
+/** 递归找「像推文的对象」：结构变了也能捞回来。 */
+function walkTweetNodes(node, out, depth = 0) {
+  if (!node || typeof node !== 'object' || depth > 12) return out
+  if (Array.isArray(node)) {
+    for (const entry of node) walkTweetNodes(entry, out, depth + 1)
+    return out
+  }
+  const id = node.id_str ?? node.rest_id
+  const text = node.full_text ?? node.text
+  if (typeof id === 'string' && typeof text === 'string' && /^\d{6,}$/.test(id)) {
+    out.push(node)
+    return out
+  }
+  for (const value of Object.values(node)) walkTweetNodes(value, out, depth + 1)
+  return out
+}
+
+/**
+ * 解析 syndication 页面。
+ * 主路径是已知的 `props.pageProps.timeline.entries[].content.tweet`；
+ * 主路径拿不到时退回结构无关的深搜 —— X 改版时不会整条挂掉。
+ *
+ * @param {string} html
+ * @param {string} handle
+ * @returns {{ tweets: { id: string, text: string, createdAt: string, author: string }[], error?: string }}
+ */
+export function parseSyndicationTweets(html, handle) {
+  const text = String(html ?? '')
+  const match = /<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/.exec(text)
+  if (!match) {
+    return { tweets: [], error: '没有找到 __NEXT_DATA__：X 可能改了页面结构，或返回了验证页。' }
+  }
+
+  let data
+  try {
+    data = JSON.parse(match[1])
+  } catch {
+    return { tweets: [], error: '__NEXT_DATA__ 不是合法 JSON。' }
+  }
+
+  /** @type {any[]} */
+  let candidates = []
+  const entries = data?.props?.pageProps?.timeline?.entries
+  if (Array.isArray(entries)) {
+    for (const entry of entries) {
+      const tweet = entry?.content?.tweet
+      if (tweet) candidates.push(tweet)
+    }
+  }
+  if (candidates.length === 0) candidates = walkTweetNodes(data, [])
+
+  const wanted = String(handle).toLowerCase()
+  const seen = new Set()
+  const tweets = []
+  for (const tweet of candidates) {
+    const id = String(tweet.id_str ?? tweet.rest_id ?? '')
+    if (id === '' || seen.has(id)) continue
+    const author = String(tweet.user?.screen_name ?? tweet.screen_name ?? '')
+    if (author !== '' && author.toLowerCase() !== wanted) continue // 转推他人内容不算这条源的更新
+    const createdAtRaw = String(tweet.created_at ?? tweet.createdAt ?? '')
+    const createdAt = Number.isNaN(new Date(createdAtRaw).getTime()) ? '' : new Date(createdAtRaw).toISOString()
+    seen.add(id)
+    tweets.push({ id, text: String(tweet.full_text ?? tweet.text ?? ''), createdAt, author: author || handle })
+  }
+
+  tweets.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
+  return { tweets }
+}
+
+/**
+ * 推文 → 统一 Item。
+ * 标题取首行（X 没有标题），摘要取全文去换行后的截断。
+ * @param {{ id: string, text: string, createdAt: string, author: string }[]} tweets
+ * @param {{ handle: string, excerptMaxChars: number }} options
+ */
+export function tweetsToItems(tweets, { handle, excerptMaxChars }) {
+  return tweets.map((tweet) => {
+    const cleaned = tweet.text.replace(/\s+/g, ' ').trim()
+    const firstLine = cleaned.split(' ').slice(0, 14).join(' ').slice(0, 80)
+    const { excerpt, cut } = makeExcerpt(cleaned, excerptMaxChars)
+    return {
+      title: firstLine || tweetUrl(handle, tweet.id),
+      url: tweetUrl(handle, tweet.id),
+      dedupeKey: tweet.id,
+      author: `@${tweet.author}`,
+      publishedAt: tweet.createdAt,
+      excerpt,
+      excerptCut: cut,
+    }
+  })
+}

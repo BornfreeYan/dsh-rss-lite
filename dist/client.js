@@ -72,7 +72,20 @@ var zh_default = {
     unreadOnly: "\u53EA\u770B\u672A\u8BFB",
     showAll: "\u770B\u5168\u90E8",
     newCount: "\u6761\u65B0\u5185\u5BB9",
-    source: "\u6765\u6E90"
+    source: "\u6765\u6E90",
+    manage: "\u7BA1\u7406",
+    done: "\u5B8C\u6210",
+    enable: "\u542F\u7528",
+    disable: "\u505C\u7528",
+    delete: "\u5220\u9664",
+    confirmDelete: "\u786E\u8BA4\u5220\u9664",
+    deleteHint: "\u518D\u70B9\u4E00\u6B21\u300C\u786E\u8BA4\u5220\u9664\u300D\uFF0C\u4F1A\u4E00\u5E76\u5220\u6389\u5B83\u7684\u6761\u76EE",
+    lastChecked: "\u4E0A\u6B21\u68C0\u67E5",
+    lastSuccess: "\u4E0A\u6B21\u6210\u529F",
+    neverFetched: "\u8FD8\u6CA1\u6293\u53D6\u8FC7",
+    disabled: "\u5DF2\u505C\u7528",
+    lastFailed: "\u4E0A\u6B21\u5931\u8D25",
+    noSources: "\u8FD8\u6CA1\u6709\u8BA2\u9605\u3002"
   }
 };
 
@@ -106,7 +119,20 @@ var en_default = {
     unreadOnly: "Unread only",
     showAll: "Show all",
     newCount: "new items",
-    source: "Source"
+    source: "Source",
+    manage: "Manage",
+    done: "Done",
+    enable: "Enable",
+    disable: "Disable",
+    delete: "Delete",
+    confirmDelete: "Confirm delete",
+    deleteHint: "Click again to confirm \u2014 its items are deleted too",
+    lastChecked: "Last checked",
+    lastSuccess: "Last success",
+    neverFetched: "Never fetched",
+    disabled: "Disabled",
+    lastFailed: "Last attempt failed",
+    noSources: "No subscriptions yet."
   }
 };
 
@@ -216,6 +242,12 @@ var CSS = `
   opacity: .72;
 }
 .dsh-rss-lite-btn-ghost:hover:not(:disabled) { opacity: 1; border-color: transparent; }
+/* \u4E24\u6B65\u786E\u8BA4\u7684\u7B2C\u4E8C\u6001\uFF1A\u7528\u9519\u8BEF\u8272\uFF0C\u8BA9\u300C\u8FD9\u4E00\u6B21\u70B9\u4E0B\u53BB\u5C31\u771F\u5220\u4E86\u300D\u770B\u5F97\u89C1 */
+.dsh-rss-lite-btn[data-confirm="true"] {
+  color: var(--dsw-alias-state-error-primary, #c6392f);
+  border-color: currentColor;
+  opacity: 1;
+}
 .dsh-rss-lite-notice {
   padding: 7px 18px; font-size: 12.5px;
   color: var(--dsw-alias-label-secondary, #526075);
@@ -348,6 +380,44 @@ function Row({ item, t, onOpen, onToggleRead, onStar, busy }) {
     ))
   );
 }
+function ManageList({ sources, t, busy, pendingDelete, onToggle, onRemove }) {
+  if (sources.length === 0) {
+    return /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-empty" }, /* @__PURE__ */ import_react.default.createElement("h3", null, t("noSources")));
+  }
+  return /* @__PURE__ */ import_react.default.createElement("ul", { className: "dsh-rss-lite-list" }, sources.map((source) => {
+    const failed = source.lastStatus === "error" || source.lastStatus === "auth";
+    return /* @__PURE__ */ import_react.default.createElement("li", { key: source.id, className: "dsh-rss-lite-row", "data-read": source.enabled ? "false" : "true" }, /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-main" }, /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-rowhead" }, /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-source" }, source.name), source.enabled ? null : /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut" }, t("disabled")), failed ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-cut", title: `${source.lastErrorCode}: ${source.lastErrorText}` }, "\u26A0 ", t("lastFailed")) : null), /* @__PURE__ */ import_react.default.createElement(
+      "a",
+      {
+        className: "dsh-rss-lite-itemtitle",
+        href: source.url,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        title: source.url
+      },
+      source.url
+    ), /* @__PURE__ */ import_react.default.createElement("p", { className: "dsh-rss-lite-excerpt" }, source.lastCheckedAt ? `${t("lastChecked")} ${formatTime(source.lastCheckedAt, t)}` : t("neverFetched"), source.lastSuccessAt ? ` \xB7 ${t("lastSuccess")} ${formatTime(source.lastSuccessAt, t)}` : "", failed && source.lastErrorText ? ` \xB7 ${source.lastErrorText}` : "")), /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-actions" }, /* @__PURE__ */ import_react.default.createElement(
+      "button",
+      {
+        type: "button",
+        className: "dsh-rss-lite-btn",
+        disabled: busy,
+        onClick: () => onToggle(source)
+      },
+      source.enabled ? t("disable") : t("enable")
+    ), /* @__PURE__ */ import_react.default.createElement(
+      "button",
+      {
+        type: "button",
+        className: "dsh-rss-lite-btn dsh-rss-lite-btn-ghost",
+        disabled: busy,
+        "data-confirm": pendingDelete === source.id ? "true" : "false",
+        onClick: () => onRemove(source)
+      },
+      pendingDelete === source.id ? t("confirmDelete") : t("delete")
+    )));
+  }));
+}
 function Panel() {
   const t = useT();
   const [snapshot, setSnapshot] = import_react.default.useState(null);
@@ -358,6 +428,8 @@ function Panel() {
   const [unreadOnly, setUnreadOnly] = import_react.default.useState(true);
   const [sourceFilter, setSourceFilter] = import_react.default.useState("");
   const [showAdd, setShowAdd] = import_react.default.useState(false);
+  const [managing, setManaging] = import_react.default.useState(false);
+  const [pendingDelete, setPendingDelete] = import_react.default.useState("");
   const [draft, setDraft] = import_react.default.useState({ url: "", name: "" });
   const aliveRef = import_react.default.useRef(true);
   import_react.default.useEffect(() => {
@@ -427,6 +499,20 @@ function Panel() {
   const onStar = (item) => {
     void run("", { action: "star", id: item.id, starred: !item.starred });
   };
+  const onToggleSource = (source) => {
+    void run("toggle", { action: "toggle", id: source.id, enabled: !source.enabled });
+  };
+  const onRemoveSource = (source) => {
+    if (pendingDelete !== source.id) {
+      setPendingDelete(source.id);
+      setNotice(`\u300A${source.name}\u300B${t("deleteHint")}`);
+      return;
+    }
+    setPendingDelete("");
+    void run("remove", { action: "remove", id: source.id }, () => {
+      setNotice(`\u5DF2\u5220\u9664\u300A${source.name}\u300B`);
+    });
+  };
   const doRefresh = () => {
     void run("refresh", { action: "refresh" }, (result) => {
       const inserted = result.result?.inserted ?? 0;
@@ -449,7 +535,19 @@ function Panel() {
   const sources = snapshot?.sources ?? [];
   const items = snapshot?.items ?? [];
   const counts = snapshot?.counts ?? { total: 0, unread: 0, sources: 0 };
-  return /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-page" }, /* @__PURE__ */ import_react.default.createElement(Styles, null), /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-header" }, /* @__PURE__ */ import_react.default.createElement("h1", { className: "dsh-rss-lite-title" }, /* @__PURE__ */ import_react.default.createElement(RssIcon, { size: 17 }), t("title"), counts.unread > 0 ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-count" }, counts.unread) : null), /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-spacer" }), /* @__PURE__ */ import_react.default.createElement("button", { type: "button", className: "dsh-rss-lite-btn", onClick: () => setUnreadOnly((value) => !value) }, unreadOnly ? t("showAll") : t("unreadOnly")), /* @__PURE__ */ import_react.default.createElement("button", { type: "button", className: "dsh-rss-lite-btn", onClick: () => setShowAdd((value) => !value) }, t("add")), /* @__PURE__ */ import_react.default.createElement(
+  return /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-page" }, /* @__PURE__ */ import_react.default.createElement(Styles, null), /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-header" }, /* @__PURE__ */ import_react.default.createElement("h1", { className: "dsh-rss-lite-title" }, /* @__PURE__ */ import_react.default.createElement(RssIcon, { size: 17 }), t("title"), counts.unread > 0 ? /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-count" }, counts.unread) : null), /* @__PURE__ */ import_react.default.createElement("span", { className: "dsh-rss-lite-spacer" }), /* @__PURE__ */ import_react.default.createElement("button", { type: "button", className: "dsh-rss-lite-btn", onClick: () => setUnreadOnly((value) => !value) }, unreadOnly ? t("showAll") : t("unreadOnly")), /* @__PURE__ */ import_react.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "dsh-rss-lite-btn",
+      onClick: () => {
+        setManaging((value) => !value);
+        setPendingDelete("");
+        setNotice("");
+      }
+    },
+    managing ? t("done") : t("manage")
+  ), /* @__PURE__ */ import_react.default.createElement("button", { type: "button", className: "dsh-rss-lite-btn", onClick: () => setShowAdd((value) => !value) }, t("add")), /* @__PURE__ */ import_react.default.createElement(
     "button",
     {
       type: "button",
@@ -505,12 +603,23 @@ function Panel() {
       className: "dsh-rss-lite-chip",
       "data-active": sourceFilter === source.id ? "true" : "false",
       "data-error": source.lastStatus === "error" || source.lastStatus === "auth" ? "true" : "false",
-      title: source.lastStatus === "error" || source.lastStatus === "auth" ? `${source.lastErrorCode}: ${source.lastErrorText}` : source.url,
+      title: source.lastStatus === "error" || source.lastStatus === "auth" ? `${source.lastErrorCode}: ${source.lastErrorText}${source.lastSuccessAt ? `
+${t("lastSuccess")} ${formatTime(source.lastSuccessAt, t)}` : ""}` : source.url,
       onClick: () => setSourceFilter(sourceFilter === source.id ? "" : source.id)
     },
     source.name,
     source.lastStatus === "error" || source.lastStatus === "auth" ? " \u26A0" : ""
-  ))) : null, status === "loading" ? /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-empty" }, t("loading")) : status === "error" ? /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-empty" }, /* @__PURE__ */ import_react.default.createElement("h3", null, t("failed")), /* @__PURE__ */ import_react.default.createElement("p", null, error), /* @__PURE__ */ import_react.default.createElement("button", { type: "button", className: "dsh-rss-lite-btn", onClick: () => void load() }, t("retry"))) : items.length === 0 ? /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-empty" }, /* @__PURE__ */ import_react.default.createElement("h3", null, sources.length === 0 ? t("empty") : t("emptyFiltered")), sources.length === 0 ? /* @__PURE__ */ import_react.default.createElement("p", null, "\u4F8B\u5982\uFF1Ahttps://blog.cloudflare.com/rss/") : null) : /* @__PURE__ */ import_react.default.createElement("ul", { className: "dsh-rss-lite-list" }, items.map((item) => /* @__PURE__ */ import_react.default.createElement(
+  ))) : null, managing ? /* @__PURE__ */ import_react.default.createElement(
+    ManageList,
+    {
+      sources,
+      t,
+      busy: busy !== "",
+      pendingDelete,
+      onToggle: onToggleSource,
+      onRemove: onRemoveSource
+    }
+  ) : status === "loading" ? /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-empty" }, t("loading")) : status === "error" ? /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-empty" }, /* @__PURE__ */ import_react.default.createElement("h3", null, t("failed")), /* @__PURE__ */ import_react.default.createElement("p", null, error), /* @__PURE__ */ import_react.default.createElement("button", { type: "button", className: "dsh-rss-lite-btn", onClick: () => void load() }, t("retry"))) : items.length === 0 ? /* @__PURE__ */ import_react.default.createElement("div", { className: "dsh-rss-lite-empty" }, /* @__PURE__ */ import_react.default.createElement("h3", null, sources.length === 0 ? t("empty") : t("emptyFiltered")), sources.length === 0 ? /* @__PURE__ */ import_react.default.createElement("p", null, "\u4F8B\u5982\uFF1Ahttps://blog.cloudflare.com/rss/") : null) : /* @__PURE__ */ import_react.default.createElement("ul", { className: "dsh-rss-lite-list" }, items.map((item) => /* @__PURE__ */ import_react.default.createElement(
     Row,
     {
       key: item.id,

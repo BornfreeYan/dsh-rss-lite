@@ -119,6 +119,14 @@ export async function fetchFeed(url, options = {}) {
         '这说明代理与 DNS 都正常，只是这个订阅地址本身错了。检查路径或站点是否已停止提供 RSS。',
       )
     }
+    if (response.status === 429) {
+      await response.body?.cancel?.()
+      throw new RssError(
+        'rate-limited',
+        '被抓取方限流了（HTTP 429）。',
+        'X 的公开端点限流是 30 次 / 15 分钟 / 出口 IP。等一会儿再刷新，或改用 RSSHub 源。',
+      )
+    }
     if (response.status >= 500) {
       await response.body?.cancel?.()
       throw new RssError('http-5xx', `源站故障（HTTP ${response.status}）。`, '这是对方服务器的问题，稍后重试。')

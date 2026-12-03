@@ -10,6 +10,14 @@
 
 import { parseFeed } from './collect/parse.js'
 import { BROWSER_UA, resolveYouTube } from './collect/youtube.js'
+import {
+  fxProfileUrl,
+  parseFxProfile,
+  parseSyndicationTweets,
+  syndicationUrl,
+  tweetsToItems,
+  xHandleFromInput,
+} from './collect/x.js'
 import { describeError, RssError } from './errors.js'
 import { fetchFeed } from './net/fetch.js'
 import { feedUrlFor, guessSourceType, normalizeUrl } from './url.js'
@@ -46,6 +54,7 @@ export class RssService {
    * @returns {Promise<{ sourceId: string, status: string, inserted: number, skippedOld?: number, notModified?: boolean, feedTitle?: string, error?: { code: string, message: string, hint: string } }>}
    */
   async refreshSource(source) {
+    if (source.sourceType === 'x') return this.refreshX(source)
     const mode = source.networkMode ?? 'inherit'
     const policy = this.runtime.resolvePolicy(mode)
     try {
@@ -144,12 +153,119 @@ export class RssService {
   }
 
   /**
+   * 抓一个 X 源。
+   *
+   * 与 RSS 的关键差别：**限流不算失败**。X 的公开端点 30 次 / 15 分钟 / 出口 IP，
+   * 一天里被限流是常态。所以命中限流时保留已有条目、把状态标成 degraded 并说明原因，
+   * 而不是把源判死或清空（PRD §5.3-13）。
+   */
+  async refreshX(source) {
+    const parsed = xHandleFromInput(source.url)
+    if (!parsed) {
+      const error = { code: 'not-feed', message: '这不是一个有效的 X 账号地址。', hint: '用 https://x.com/<handle> 或 @handle。' }
+      this.store.recordFetch(source.id, { status: 'error', errorCode: error.code, errorText: error.message })
+      return { sourceId: source.id, status: 'error', inserted: 0, error }
+    }
+
+    try {
+      const html = await this.fetchHtml(syndicationUrl(parsed.handle))
+      const { tweets, error: structureError } = parseSyndicationTweets(html, parsed.handle)
+      if (structureError) {
+        const error = { code: 'x-structure', message: structureError, hint: 'X 可能改版了。改用 RSSHub 地址可以避开这类变化。' }
+        this.store.recordFetch(source.id, { status: 'error', errorCode: error.code, errorText: error.message })
+        return { sourceId: source.id, status: 'error', inserted: 0, error }
+      }
+
+      const items = tweetsToItems(tweets, {
+        handle: parsed.handle,
+        excerptMaxChars: this.config.items.excerptMaxChars,
+      })
+      const { inserted } = this.store.upsertItems(source.id, items, {
+        pruneDays: this.config.items.retentionDays,
+      })
+      return {
+        sourceId: source.id,
+        status: items.length === 0 ? 'degraded' : 'ok',
+        inserted,
+        feedTitle: `@${parsed.handle}`,
+      }
+    } catch (error) {
+      const described = describeError(error)
+      const transient = described.code === 'rate-limited' || described.code === 'timeout' || described.code === 'proxy-timeout'
+      this.store.recordFetch(source.id, {
+        status: transient ? 'degraded' : 'error',
+        errorCode: described.code,
+        errorText: described.message,
+      })
+      return { sourceId: source.id, status: transient ? 'degraded' : 'error', inserted: 0, error: described }
+    }
+  }
+
+  /**
+   * 添加 X 订阅：先用 fxtwitter 确认账号存在（它稳定、只返回资料），
+   * 再尽力抓一次条目；限流不算添加失败。
+   */
+  async addXSubscription({ handle, url, name, category, networkMode }) {
+    const existing = this.store.resolveSource({ url })
+    if (existing) {
+      return { source: existing, created: false, itemCount: 0, note: '该 X 账号已订阅，未重复添加。' }
+    }
+
+    let profile = { exists: false, name: '' }
+    try {
+      profile = parseFxProfile(await this.fetchHtml(fxProfileUrl(handle)))
+    } catch {
+      profile = { exists: false, name: '' }
+    }
+    if (!profile.exists) {
+      throw new RssError(
+        'not-feed',
+        `查不到 X 账号 @${handle}。`,
+        '确认用户名拼写；也可以直接订阅一个 RSSHub 生成的地址（它按普通 RSS 源处理，不受限流影响）。',
+      )
+    }
+
+    this.store.addSource({
+      url,
+      name: name || profile.name || `@${handle}`,
+      category,
+      sourceType: 'x',
+      networkMode: networkMode ?? 'inherit',
+    })
+
+    const refreshed = await this.refreshX(this.store.getSourceById(this.store.resolveSource({ url }).id))
+
+    return {
+      source: this.store.resolveSource({ url }),
+      created: true,
+      itemCount: refreshed.inserted ?? 0,
+      kind: 'x',
+      feedTitle: profile.name,
+      note: refreshed.error
+        ? `账号已添加（${profile.name}），但这次没拿到条目：${refreshed.error.message} 稍后点「刷新」即可。`
+        : undefined,
+    }
+  }
+
+  /**
    * 添加订阅：先抓取校验，再落库（PRD FR-1）。校验通过顺手把条目存进去，
    * 用户点完「添加」立刻能看到内容。
    * @param {{ url: string, name?: string, category?: string, networkMode?: string }} input
    */
   async addSubscription(input) {
     const explicitName = typeof input.name === 'string' ? input.name.trim() : ''
+
+    // X 最先识别：它不走 feed 解析
+    const xTarget = xHandleFromInput(input.url)
+    if (xTarget) {
+      return this.addXSubscription({
+        handle: xTarget.handle,
+        url: xTarget.url,
+        name: explicitName,
+        category: input.category,
+        networkMode: input.networkMode,
+      })
+    }
 
     // YouTube 先解析（@handle → channelId → UULF），非 YouTube 返回 null 走通用流程
     const youtube = await resolveYouTube(input.url, {
@@ -237,6 +353,64 @@ export class RssService {
    * @param {string} input
    */
   async checkUrl(input) {
+    // X 单独一条路：存在性用 fxtwitter 判定，条目尽力抓（限流不影响「账号有效」的结论）
+    const xTarget = xHandleFromInput(input)
+    if (xTarget) {
+      let profile = { exists: false, name: '' }
+      try {
+        profile = parseFxProfile(await this.fetchHtml(fxProfileUrl(xTarget.handle)))
+      } catch {
+        profile = { exists: false, name: '' }
+      }
+      if (!profile.exists) {
+        return {
+          ok: false,
+          url: xTarget.url,
+          error: { code: 'not-feed', message: `查不到 X 账号 @${xTarget.handle}。`, hint: '确认用户名拼写；也可以改用 RSSHub 地址。' },
+        }
+      }
+      try {
+        const html = await this.fetchHtml(syndicationUrl(xTarget.handle))
+        const { tweets, error } = parseSyndicationTweets(html, xTarget.handle)
+        if (error) {
+          return {
+            ok: true,
+            url: xTarget.url,
+            kind: 'x',
+            title: profile.name,
+            itemCount: 0,
+            sample: [],
+            note: `账号存在（${profile.name}），但页面结构解析失败：${error}`,
+            warning: { code: 'x-structure', message: error, hint: '改用 RSSHub 地址更稳。' },
+          }
+        }
+        const items = tweetsToItems(tweets, { handle: xTarget.handle, excerptMaxChars: this.config.items.excerptMaxChars })
+        return {
+          ok: true,
+          url: xTarget.url,
+          kind: 'x',
+          title: profile.name,
+          itemCount: items.length,
+          sample: items.slice(0, 3).map((item) => ({ title: item.title, url: item.url, publishedAt: item.publishedAt })),
+          note: 'X 走公开 syndication 端点，限流较严（30 次 / 15 分钟 / 出口 IP）；要稳定请用 RSSHub 源。',
+          network: this.runtime.describe('inherit'),
+        }
+      } catch (error) {
+        const described = describeError(error)
+        return {
+          ok: true,
+          url: xTarget.url,
+          kind: 'x',
+          title: profile.name,
+          itemCount: 0,
+          sample: [],
+          note: `账号存在（${profile.name}），但这次没拿到条目：${described.message}`,
+          warning: described,
+          network: this.runtime.describe('inherit'),
+        }
+      }
+    }
+
     const youtube = await resolveYouTube(input, { fetchHtml: (pageUrl) => this.fetchHtml(pageUrl) })
     if (youtube && !youtube.feedUrl) {
       return {

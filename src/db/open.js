@@ -92,6 +92,15 @@ export function openDatabase(config = {}) {
   const db = new sqlite.DatabaseSync(path)
   for (const pragma of PRAGMAS) db.exec(pragma)
 
-  const version = migrate(db)
+  // 迁移期间必须关外键：重建 sources 的 DROP TABLE 会级联删掉 items。
+  // PRAGMA 在事务内无效，所以只能在 migrate() 外面切换，跑完立刻恢复。
+  db.exec('PRAGMA foreign_keys = OFF')
+  let version
+  try {
+    version = migrate(db)
+  } finally {
+    db.exec('PRAGMA foreign_keys = ON')
+  }
+
   return { db, path, version }
 }

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, test } from 'node:test'
 import { Store } from '../src/db/store.js'
+import { SCHEMA_VERSION } from '../src/db/schema.js'
 
 /** @type {Store} */
 let store
@@ -25,8 +26,13 @@ function recentIso(daysAgo = 0) {
 }
 
 test('新建库自动建表并写入 schema 版本', () => {
-  assert.equal(store.schemaVersion, 1)
+  assert.equal(store.schemaVersion, SCHEMA_VERSION)
   assert.equal(store.counts().total, 0)
+})
+
+test('迁移真的加了 v2 的列（不是只改了版本号）', () => {
+  const columns = store.db.prepare('PRAGMA table_info(sources)').all().map((row) => row.name)
+  assert.ok(columns.includes('last_success_at'), `sources 缺 last_success_at，实际有 ${columns.join(',')}`)
 })
 
 test('添加订阅：同一 URL 不产生第二条', () => {
@@ -114,7 +120,7 @@ test('prune 不动收藏条目', () => {
 
 test('health 不发网络请求也能给出结论', () => {
   const health = store.health()
-  assert.equal(health.schemaVersion, 1)
+  assert.equal(health.schemaVersion, SCHEMA_VERSION)
   assert.ok(health.dbPath.endsWith('test.db'))
   assert.ok(health.sizeBytes > 0)
 })

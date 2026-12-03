@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { BILIBILI_INSTANCES, bilibiliFeedUrl, bilibiliUidFromInput } from '../src/collect/bilibili.js'
-import { stripFrontmatter } from '../src/client/text.js'
+import { stripFrontmatter, stripLeadingMetadataBlock } from '../src/client/text.js'
 
 // ------------------------------------------------------------------ B 站
 
@@ -51,4 +51,21 @@ test('stripFrontmatter：开头的分隔线但内容不像 key: value 时保留'
 test('stripFrontmatter：没有 frontmatter 时原样返回', () => {
   assert.equal(stripFrontmatter('# 标题\n正文'), '# 标题\n正文')
   assert.equal(stripFrontmatter(''), '')
+})
+
+test('stripLeadingMetadataBlock：站点把 frontmatter 渲染成文本时也要去掉', () => {
+  // 实测样本：分隔线与冒号都丢了
+  const text = 'Date2026-12-31\n\nRead time1 min\n\nWords21\n\nCategoryEnglish\n\nTags日志\n\n> 个人的英语学习日志。'
+  const stripped = stripLeadingMetadataBlock(text)
+  assert.equal(stripped.trim(), '> 个人的英语学习日志。')
+})
+
+test('stripLeadingMetadataBlock：不足 3 条时不动（避免误删正文）', () => {
+  const text = 'Date2026 年很特别\n\n正文开始'
+  assert.equal(stripLeadingMetadataBlock(text), text)
+})
+
+test('stripLeadingMetadataBlock：普通开头完全不动', () => {
+  const text = '## Backend Dev\n\n- Python\n- Go'
+  assert.equal(stripLeadingMetadataBlock(text), text)
 })

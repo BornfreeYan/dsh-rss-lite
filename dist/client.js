@@ -3829,6 +3829,53 @@ function stripFrontmatter(text2) {
   if (body !== "" && !/^[A-Za-z_][\w-]*\s*:/.test(body)) return source;
   return source.slice(match[0].length);
 }
+var META_KEYS = [
+  "Date",
+  "Read time",
+  "Reading time",
+  "Words",
+  "Word count",
+  "Category",
+  "Categories",
+  "Tags",
+  "Title",
+  "Author",
+  "Published",
+  "Updated",
+  "Description",
+  "Draft",
+  "Cover",
+  "Series",
+  "Summary",
+  "Slug",
+  "Layout",
+  "Permalink",
+  "Last modified"
+];
+var META_LINE = new RegExp(
+  `^(?:${META_KEYS.map((key) => key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})[^\\n]*$`
+);
+function stripLeadingMetadataBlock(text2) {
+  const source = String(text2 ?? "");
+  const lines = source.split(/\r?\n/);
+  let cursor = 0;
+  let matched = 0;
+  while (cursor < lines.length) {
+    const line = lines[cursor].trim();
+    if (line === "") {
+      cursor += 1;
+      continue;
+    }
+    if (META_LINE.test(line)) {
+      matched += 1;
+      cursor += 1;
+      continue;
+    }
+    break;
+  }
+  if (matched < 3) return source;
+  return lines.slice(cursor).join("\n").replace(/^\s*\n/, "");
+}
 
 // src/client/prose.jsx
 var FORBID_TAGS = [
@@ -3851,7 +3898,7 @@ var FORBID_TAGS = [
 ];
 var FORBID_ATTR = ["style", "srcset", "sizes", "onerror", "onload", "onclick"];
 function prepareArticleHtml(input, imageLabel) {
-  const source = input?.plain ? stripFrontmatter(input.markdown) : String(input?.html ?? "");
+  const source = input?.plain ? stripLeadingMetadataBlock(stripFrontmatter(input.markdown)) : String(input?.html ?? "");
   if (source === "") return "";
   let raw = source;
   if (input?.plain) {

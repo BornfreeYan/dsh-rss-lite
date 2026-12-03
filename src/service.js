@@ -421,6 +421,53 @@ export class RssService {
   }
 
   /**
+   * 运行期设置：数据库里的覆盖优先，其次 cordis 配置，最后内置默认。
+   *
+   * 为什么要数据库这一层：改 cordis.patch.yml 需要重载插件，而模型/提示词
+   * 属于「边用边调」的东西，必须在面板里改完立刻生效。
+   */
+  settings() {
+    const base = this.config.summarize
+    const stored = this.store.allSettings()
+    const read = (key, fallback) => {
+      const value = stored[`summarize.${key}`]
+      return value === undefined ? fallback : value
+    }
+    return {
+      ...base,
+      provider: read('provider', base.provider),
+      model: read('model', base.model),
+      language: read('language', base.language) || 'zh',
+      reasoningEffort: read('reasoningEffort', base.reasoningEffort),
+      instructions: read('instructions', base.instructions),
+    }
+  }
+
+  /**
+   * @param {{ provider?: string, model?: string, language?: string, reasoningEffort?: string, instructions?: string }} patch
+   */
+  saveSettings(patch) {
+    const languages = ['zh', 'source', 'both']
+    if (patch.language !== undefined && !languages.includes(patch.language)) {
+      throw new RssError('internal', `语言只能是 ${languages.join(' / ')} 之一。`)
+    }
+    const current = this.settings()
+    const provider = patch.provider !== undefined ? patch.provider : current.provider
+    const model = patch.model !== undefined ? patch.model : current.model
+    if ((provider === '') !== (model === '')) {
+      throw new RssError(
+        'internal',
+        'provider 与 model 必须同时留空或同时填写。',
+        '两个都留空表示跟随你在 DSH 里选择的模型。',
+      )
+    }
+    for (const key of ['provider', 'model', 'language', 'reasoningEffort', 'instructions']) {
+      if (patch[key] !== undefined) this.store.setSetting(`summarize.${key}`, patch[key])
+    }
+    return this.settings()
+  }
+
+  /**
    * 对单条内容按需生成摘要（PRD FR-4 的 L1 / L2）。
    *
    * 只有被显式调用才跑，绝不随抓取自动执行。
@@ -428,7 +475,7 @@ export class RssService {
    * @param {{ itemId?: string, url?: string, level?: 'auto'|'L1'|'L2', force?: boolean, modelSelection?: any, sessionId?: string, signal?: AbortSignal }} [input]
    */
   async summarize(input = {}) {
-    const cfg = this.config.summarize
+    const cfg = this.settings()
     if (!cfg.enabled) {
       throw new RssError('internal', '摘要功能已被配置关闭（summarize.enabled: false）。', '想用就把这一项改成 true 或删掉。')
     }
@@ -496,7 +543,10 @@ export class RssService {
     const truncatedChunks = chunks.length - limited.length
     const chunkTotal = chunks.length
     const thin = sourceText.length < 400
-    const system = buildSystemPrompt({ language: cfg.language, instructions: cfg.instructions })
+    // 提示词：全局打底，源级追加（源级在最后 = 优先级最高）
+    const source = item ? this.store.getSourceById(item.sourceId) : null
+    const instructions = [cfg.instructions, source?.summarizePrompt].filter(Boolean).join('\n\n')
+    const system = buildSystemPrompt({ language: cfg.language, instructions })
 
     /** @type {any} */
     let summary
@@ -523,7 +573,7 @@ export class RssService {
       if (!parsed) {
         throw new RssError(
           'llm-failed',
-          '模型没有返回可解析的 JSON。',
+          `模型没有返回可解析的 JSON${output.truncated ? '（输出被长度上限截断）' : ''}。`,
           `原始输出前 200 字：${output.text.slice(0, 200)}`,
         )
       }

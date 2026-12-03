@@ -51,6 +51,8 @@ function snapshot(deps, query = {}) {
       pageSize: config.items.pageSize,
       networkMode: config.network.mode,
     },
+    // 面板里可改的运行期设置（模型 / 语言 / 全局提示词）
+    settings: typeof deps.service.settings === 'function' ? deps.service.settings() : {},
     network: runtime.describe('inherit'),
   }
 }
@@ -183,6 +185,28 @@ export async function handleApi(request, deps) {
             thin: article.thin,
           },
         })
+      }
+
+      case 'updateSource': {
+        const id = String(body.id ?? '')
+        const patch = {}
+        if (typeof body.name === 'string') patch.name = body.name.trim()
+        if (typeof body.category === 'string') patch.category = body.category.trim()
+        if (typeof body.summarizePrompt === 'string') patch.summarizePrompt = body.summarizePrompt.trim()
+        const source = store.updateSource(id, patch)
+        if (!source) throw new RssError('internal', '找不到这个订阅。')
+        return respond({ result: { source } })
+      }
+
+      case 'saveSettings': {
+        const settings = service.saveSettings({
+          ...(typeof body.provider === 'string' ? { provider: body.provider.trim() } : {}),
+          ...(typeof body.model === 'string' ? { model: body.model.trim() } : {}),
+          ...(typeof body.language === 'string' ? { language: body.language.trim() } : {}),
+          ...(typeof body.reasoningEffort === 'string' ? { reasoningEffort: body.reasoningEffort.trim() } : {}),
+          ...(typeof body.instructions === 'string' ? { instructions: body.instructions } : {}),
+        })
+        return respond({ result: { settings } })
       }
 
       default:

@@ -78,6 +78,26 @@
     "minutesAgo": "{n} min ago",
     "hoursAgo": "{n} h ago",
     "daysAgo": "{n} d ago",
-    "readingTime": "~{n} min read"
+    "readingTime": "~{n} min read",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saved": "Saved.",
+    "settings": "Summary settings",
+    "settingsModelHint": "Leave both blank to follow the model selected in DSH. Changes apply immediately, no plugin reload.",
+    "provider": "Provider",
+    "providerPlaceholder": "blank = follow DSH",
+    "model": "Model",
+    "modelPlaceholder": "blank = follow DSH",
+    "language": "Summary language",
+    "reasoningEffort": "Reasoning effort",
+    "instructions": "Global prompt",
+    "instructionsPlaceholder": "e.g. Chinese only, at most 50 characters per point, max 2 quotes.",
+    "instructionsHint": "Appended to the end of the system prompt with the highest priority. Each source can add its own prompt under Manage.",
+    "edit": "Edit",
+    "collapse": "Collapse",
+    "sourcePrompt": "Extra prompt for this source",
+    "sourcePromptPlaceholder": "e.g. keep technical terms in English; only 3 points.",
+    "sourcePromptHint": "Takes priority over the global prompt: the global one comes first, this one is appended last.",
+    "manageHint": "Source management: rename, set category, give a source its own summary prompt, disable or delete."
   }
 }

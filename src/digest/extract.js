@@ -75,8 +75,7 @@ export async function extractArticle(input) {
     // 有些静态博客把整篇文章当纯文本输出（实测常见于笔记型站点），
     // defuddle 会原样返回、一个标签都没有。客户端据此改用 Markdown 渲染，
     // 否则整篇会被折叠成一段，无法阅读。
-    plain: bodyHtml !== '' && !/<[a-z][\s>]/i.test(bodyHtml),
-    wordCount: Number(result?.wordCount ?? 0),
+    plain: bodyHtml !== '' && !/<[a-z][\s>]/i.test(bodyHtml),    wordCount: Number(result?.wordCount ?? 0),
     thin: markdown.length < THIN_CHARS,
   }
 }

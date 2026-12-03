@@ -40,10 +40,10 @@ __export(index_exports, {
   inject: () => inject
 });
 module.exports = __toCommonJS(index_exports);
-var import_react4 = __toESM(require("react"), 1);
+var import_react5 = __toESM(require("react"), 1);
 
 // src/client/panel.jsx
-var import_react3 = __toESM(require("react"), 1);
+var import_react4 = __toESM(require("react"), 1);
 
 // src/client/prose.jsx
 var import_react = __toESM(require("react"), 1);
@@ -4183,6 +4183,62 @@ var CSS = `
 .dsrl-manage-name strong { display: block; font-size: 13.5px; font-weight: 600; }
 .dsrl-manage-meta { font-size: 11.5px; color: var(--dsrl-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* ---------------------------------------------------------------- \u5F39\u7A97 */
+
+.dsrl-overlay {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 8vh 16px 16px;
+  background: rgba(8, 10, 14, 0.5);
+  backdrop-filter: blur(2px);
+}
+.dsrl-dialog {
+  width: min(560px, 100%); max-height: 84vh;
+  display: flex; flex-direction: column;
+  background: var(--dsw-alias-bg-base, #fff);
+  color: var(--dsrl-text);
+  border: 1px solid var(--dsrl-border); border-radius: 14px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+  animation: dsrl-pop 160ms var(--dsrl-ease);
+}
+@keyframes dsrl-pop { from { opacity: 0; transform: translateY(-6px) scale(0.99); } }
+.dsrl-dialog-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 16px 10px; border-bottom: 1px solid var(--dsrl-border);
+}
+.dsrl-dialog-title { flex: 1 1 auto; font-size: 14.5px; font-weight: 640; }
+.dsrl-dialog-body { padding: 14px 16px; overflow-y: auto; }
+.dsrl-dialog-actions {
+  display: flex; justify-content: flex-end; gap: 8px;
+  padding: 10px 16px 14px; border-top: 1px solid var(--dsrl-border);
+}
+.dsrl-textarea { resize: vertical; min-height: 84px; line-height: 1.5; font-family: inherit; }
+.dsrl-hint { margin: 0 0 10px; font-size: 11.5px; line-height: 1.55; color: var(--dsrl-muted); }
+.dsrl-hint-inline { margin: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsrl-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ------------------------------------------------------------ \u7BA1\u7406\u5DE5\u4F5C\u533A */
+
+.dsrl-manage { grid-column: 2 / -1; padding: 14px 18px 40px; }
+/* \u7BA1\u7406\u662F\u5168\u5BBD\u5DE5\u4F5C\u533A\uFF0C\u4E0D\u662F\u4E09\u680F\u4E4B\u4E00\uFF1A\u4E0D\u8FD9\u6837\u5199\u5DE6\u4FA7\u4F1A\u7A7A\u4E00\u5927\u5757 */
+.dsrl-body[data-manage="true"] { grid-template-columns: minmax(0, 1fr); }
+.dsrl-body[data-manage="true"] .dsrl-manage { grid-column: 1 / -1; }
+.dsrl-source {
+  border: 1px solid var(--dsrl-border); border-radius: 10px;
+  margin: 0 0 10px; background: var(--dsrl-surface);
+}
+.dsrl-source-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+.dsrl-source-name { flex: 1 1 auto; min-width: 0; }
+.dsrl-source-name strong { display: block; font-size: 13.5px; font-weight: 620; }
+.dsrl-source-meta {
+  display: block; font-size: 11.5px; color: var(--dsrl-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.dsrl-source-body {
+  padding: 10px 12px 12px; border-top: 1px solid var(--dsrl-border);
+  background: var(--dsw-alias-bg-base, #fff);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dsrl-root *, .dsrl-root *::before, .dsrl-root *::after {
     transition-duration: 0.01ms !important;
@@ -4190,6 +4246,9 @@ var CSS = `
   }
 }
 `;
+
+// src/client/dialogs.jsx
+var import_react3 = __toESM(require("react"), 1);
 
 // src/client/lib.js
 var import_react2 = __toESM(require("react"), 1);
@@ -4275,7 +4334,27 @@ var zh_default = {
     minutesAgo: "{n} \u5206\u949F\u524D",
     hoursAgo: "{n} \u5C0F\u65F6\u524D",
     daysAgo: "{n} \u5929\u524D",
-    readingTime: "\u7EA6 {n} \u5206\u949F\u8BFB\u5B8C"
+    readingTime: "\u7EA6 {n} \u5206\u949F\u8BFB\u5B8C",
+    cancel: "\u53D6\u6D88",
+    save: "\u4FDD\u5B58",
+    saved: "\u5DF2\u4FDD\u5B58\u3002",
+    settings: "\u6458\u8981\u8BBE\u7F6E",
+    settingsModelHint: "\u7559\u7A7A\u8868\u793A\u8DDF\u968F\u4F60\u5728 DSH \u91CC\u9009\u62E9\u7684\u6A21\u578B\u3002\u6539\u5B8C\u7ACB\u523B\u751F\u6548\uFF0C\u4E0D\u9700\u8981\u91CD\u8F7D\u63D2\u4EF6\u3002",
+    provider: "Provider",
+    providerPlaceholder: "\u7559\u7A7A = \u8DDF\u968F DSH",
+    model: "\u6A21\u578B",
+    modelPlaceholder: "\u7559\u7A7A = \u8DDF\u968F DSH",
+    language: "\u6458\u8981\u8BED\u8A00",
+    reasoningEffort: "\u601D\u8003\u5F3A\u5EA6",
+    instructions: "\u5168\u5C40\u63D0\u793A\u8BCD",
+    instructionsPlaceholder: "\u4F8B\u5982\uFF1A\u53EA\u8F93\u51FA\u4E2D\u6587\uFF0C\u6BCF\u6761\u8981\u70B9\u4E0D\u8D85\u8FC7 50 \u5B57\uFF0C\u91D1\u53E5\u6700\u591A 2 \u6761\u3002",
+    instructionsHint: "\u62FC\u5728\u7CFB\u7EDF\u63D0\u793A\u672B\u5C3E\uFF0C\u4F18\u5148\u7EA7\u6700\u9AD8\u3002\u6BCF\u4E2A\u8BA2\u9605\u6E90\u8FD8\u53EF\u4EE5\u8FFD\u52A0\u81EA\u5DF1\u7684\u63D0\u793A\u8BCD\uFF08\u5728\u300C\u7BA1\u7406\u300D\u91CC\uFF09\u3002",
+    edit: "\u7F16\u8F91",
+    collapse: "\u6536\u8D77",
+    sourcePrompt: "\u8FD9\u4E2A\u6E90\u7684\u8FFD\u52A0\u63D0\u793A\u8BCD",
+    sourcePromptPlaceholder: "\u4F8B\u5982\uFF1A\u6280\u672F\u672F\u8BED\u4FDD\u7559\u82F1\u6587\u539F\u6587\uFF1B\u53EA\u8981 3 \u6761\u8981\u70B9\u3002",
+    sourcePromptHint: "\u4F18\u5148\u7EA7\u9AD8\u4E8E\u5168\u5C40\u63D0\u793A\u8BCD\uFF1A\u5168\u5C40\u6253\u5E95\uFF0C\u8FD9\u91CC\u7684\u8FFD\u52A0\u5728\u6700\u540E\u3002",
+    manageHint: "\u8BA2\u9605\u6E90\u7BA1\u7406\uFF1A\u6539\u540D\u5B57/\u5206\u7C7B\u3001\u4E3A\u6BCF\u4E2A\u6E90\u5355\u72EC\u5199\u6458\u8981\u63D0\u793A\u8BCD\u3001\u542F\u505C\u6216\u5220\u9664\u3002"
   }
 };
 
@@ -4360,7 +4439,27 @@ var en_default = {
     minutesAgo: "{n} min ago",
     hoursAgo: "{n} h ago",
     daysAgo: "{n} d ago",
-    readingTime: "~{n} min read"
+    readingTime: "~{n} min read",
+    cancel: "Cancel",
+    save: "Save",
+    saved: "Saved.",
+    settings: "Summary settings",
+    settingsModelHint: "Leave both blank to follow the model selected in DSH. Changes apply immediately, no plugin reload.",
+    provider: "Provider",
+    providerPlaceholder: "blank = follow DSH",
+    model: "Model",
+    modelPlaceholder: "blank = follow DSH",
+    language: "Summary language",
+    reasoningEffort: "Reasoning effort",
+    instructions: "Global prompt",
+    instructionsPlaceholder: "e.g. Chinese only, at most 50 characters per point, max 2 quotes.",
+    instructionsHint: "Appended to the end of the system prompt with the highest priority. Each source can add its own prompt under Manage.",
+    edit: "Edit",
+    collapse: "Collapse",
+    sourcePrompt: "Extra prompt for this source",
+    sourcePromptPlaceholder: "e.g. keep technical terms in English; only 3 points.",
+    sourcePromptHint: "Takes priority over the global prompt: the global one comes first, this one is appended last.",
+    manageHint: "Source management: rename, set category, give a source its own summary prompt, disable or delete."
   }
 };
 
@@ -4424,6 +4523,216 @@ async function postAction(payload) {
   return response.json();
 }
 
+// src/client/dialogs.jsx
+function Overlay({ children, onClose }) {
+  return /* @__PURE__ */ import_react3.default.createElement(
+    "div",
+    {
+      className: "dsrl-overlay",
+      role: "presentation",
+      onMouseDown: (event) => {
+        if (event.target === event.currentTarget) onClose();
+      }
+    },
+    children
+  );
+}
+function Dialog({ title, children, actions, onClose }) {
+  import_react3.default.useEffect(() => {
+    const onKey = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return /* @__PURE__ */ import_react3.default.createElement(Overlay, { onClose }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-dialog", role: "dialog", "aria-modal": "true", "aria-label": title }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-dialog-head" }, /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-dialog-title" }, title), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", onClick: onClose, "aria-label": "close" }, "\u2715")), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-dialog-body" }, children), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-dialog-actions" }, actions)));
+}
+function AddDialog({ t, busy, onClose, onSubmit }) {
+  const [draft, setDraft] = import_react3.default.useState({ url: "", name: "", category: "" });
+  const submit = (event) => {
+    event.preventDefault();
+    if (draft.url.trim() === "") return;
+    onSubmit({ url: draft.url.trim(), name: draft.name.trim(), category: draft.category.trim() });
+  };
+  return /* @__PURE__ */ import_react3.default.createElement(
+    Dialog,
+    {
+      title: t("add"),
+      onClose,
+      actions: /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: onClose }, t("cancel")), /* @__PURE__ */ import_react3.default.createElement(
+        "button",
+        {
+          type: "submit",
+          form: "dsrl-add-form",
+          className: "dsrl-btn dsrl-btn-primary",
+          disabled: busy || draft.url.trim() === ""
+        },
+        t("add")
+      ))
+    },
+    /* @__PURE__ */ import_react3.default.createElement("form", { id: "dsrl-add-form", onSubmit: submit }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-url" }, t("url")), /* @__PURE__ */ import_react3.default.createElement(
+      "input",
+      {
+        id: "dsrl-url",
+        className: "dsrl-input",
+        autoFocus: true,
+        placeholder: t("addHint"),
+        value: draft.url,
+        onChange: (event) => setDraft({ ...draft, url: event.target.value })
+      }
+    )), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-name" }, t("name")), /* @__PURE__ */ import_react3.default.createElement(
+      "input",
+      {
+        id: "dsrl-name",
+        className: "dsrl-input",
+        value: draft.name,
+        onChange: (event) => setDraft({ ...draft, name: event.target.value })
+      }
+    )), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-category" }, t("category")), /* @__PURE__ */ import_react3.default.createElement(
+      "input",
+      {
+        id: "dsrl-category",
+        className: "dsrl-input",
+        placeholder: t("categoryHint"),
+        value: draft.category,
+        onChange: (event) => setDraft({ ...draft, category: event.target.value })
+      }
+    )))
+  );
+}
+var LANGUAGES = [
+  { id: "zh", label: "\u4E2D\u6587 tldr + \u539F\u6587\u91D1\u53E5" },
+  { id: "source", label: "\u8DDF\u968F\u539F\u6587\u8BED\u8A00" },
+  { id: "both", label: "\u4E2D\u82F1\u5404\u4E00\u53E5" }
+];
+function SettingsDialog({ t, settings, busy, onClose, onSave }) {
+  const [draft, setDraft] = import_react3.default.useState({
+    provider: settings?.provider ?? "",
+    model: settings?.model ?? "",
+    language: settings?.language ?? "zh",
+    reasoningEffort: settings?.reasoningEffort ?? "low",
+    instructions: settings?.instructions ?? ""
+  });
+  return /* @__PURE__ */ import_react3.default.createElement(
+    Dialog,
+    {
+      title: t("settings"),
+      onClose,
+      actions: /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: onClose }, t("cancel")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-primary", disabled: busy, onClick: () => onSave(draft) }, t("save")))
+    },
+    /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("settingsModelHint")),
+    /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-grid-2" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-provider" }, t("provider")), /* @__PURE__ */ import_react3.default.createElement(
+      "input",
+      {
+        id: "dsrl-provider",
+        className: "dsrl-input",
+        placeholder: t("providerPlaceholder"),
+        value: draft.provider,
+        onChange: (event) => setDraft({ ...draft, provider: event.target.value })
+      }
+    )), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-model" }, t("model")), /* @__PURE__ */ import_react3.default.createElement(
+      "input",
+      {
+        id: "dsrl-model",
+        className: "dsrl-input",
+        placeholder: t("modelPlaceholder"),
+        value: draft.model,
+        onChange: (event) => setDraft({ ...draft, model: event.target.value })
+      }
+    ))),
+    /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-grid-2" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-language" }, t("language")), /* @__PURE__ */ import_react3.default.createElement(
+      "select",
+      {
+        id: "dsrl-language",
+        className: "dsrl-input",
+        value: draft.language,
+        onChange: (event) => setDraft({ ...draft, language: event.target.value })
+      },
+      LANGUAGES.map((entry) => /* @__PURE__ */ import_react3.default.createElement("option", { key: entry.id, value: entry.id }, entry.label))
+    )), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-effort" }, t("reasoningEffort")), /* @__PURE__ */ import_react3.default.createElement(
+      "select",
+      {
+        id: "dsrl-effort",
+        className: "dsrl-input",
+        value: draft.reasoningEffort,
+        onChange: (event) => setDraft({ ...draft, reasoningEffort: event.target.value })
+      },
+      ["off", "low", "medium", "high"].map((id) => /* @__PURE__ */ import_react3.default.createElement("option", { key: id, value: id }, id))
+    ))),
+    /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-instructions" }, t("instructions")), /* @__PURE__ */ import_react3.default.createElement(
+      "textarea",
+      {
+        id: "dsrl-instructions",
+        className: "dsrl-input dsrl-textarea",
+        rows: 6,
+        placeholder: t("instructionsPlaceholder"),
+        value: draft.instructions,
+        onChange: (event) => setDraft({ ...draft, instructions: event.target.value })
+      }
+    ), /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("instructionsHint")))
+  );
+}
+function SourceCard({ source, t, busy, pendingDelete, onToggle, onRemove, onSave }) {
+  const [draft, setDraft] = import_react3.default.useState({
+    name: source.name,
+    category: source.category ?? "",
+    summarizePrompt: source.summarizePrompt ?? ""
+  });
+  const [open, setOpen] = import_react3.default.useState(false);
+  const dirty = draft.name !== source.name || draft.category !== (source.category ?? "") || draft.summarizePrompt !== (source.summarizePrompt ?? "");
+  return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-source" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-source-head" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-source-name" }, /* @__PURE__ */ import_react3.default.createElement("strong", null, source.name), /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-source-meta" }, source.category ? `${source.category} \xB7 ` : "", source.enabled ? "" : `${t("disabled")} \xB7 `, t("lastSuccess"), "\uFF1A", source.lastSuccessAt ? formatTime(source.lastSuccessAt, t) : t("neverFetched"))), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", onClick: () => setOpen((value) => !value) }, open ? t("collapse") : t("edit")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onToggle(source) }, source.enabled ? t("disable") : t("enable")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onRemove(source) }, pendingDelete === source.id ? t("confirmDelete") : t("delete"))), open ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-source-body" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-grid-2" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", null, t("name")), /* @__PURE__ */ import_react3.default.createElement(
+    "input",
+    {
+      className: "dsrl-input",
+      value: draft.name,
+      onChange: (event) => setDraft({ ...draft, name: event.target.value })
+    }
+  )), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", null, t("category")), /* @__PURE__ */ import_react3.default.createElement(
+    "input",
+    {
+      className: "dsrl-input",
+      value: draft.category,
+      onChange: (event) => setDraft({ ...draft, category: event.target.value })
+    }
+  ))), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", null, t("sourcePrompt")), /* @__PURE__ */ import_react3.default.createElement(
+    "textarea",
+    {
+      className: "dsrl-input dsrl-textarea",
+      rows: 4,
+      placeholder: t("sourcePromptPlaceholder"),
+      value: draft.summarizePrompt,
+      onChange: (event) => setDraft({ ...draft, summarizePrompt: event.target.value })
+    }
+  ), /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("sourcePromptHint"))), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react3.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "dsrl-btn dsrl-btn-primary",
+      disabled: busy || !dirty,
+      onClick: () => onSave(source.id, draft)
+    },
+    t("save")
+  ), /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-hint dsrl-hint-inline" }, source.url))) : null);
+}
+function ManagePanel({ t, sources, busy, pendingDelete, onToggle, onRemove, onSave }) {
+  if (sources.length === 0) {
+    return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react3.default.createElement("h3", null, t("noSources")));
+  }
+  return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-col dsrl-manage" }, /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("manageHint")), sources.map((source) => /* @__PURE__ */ import_react3.default.createElement(
+    SourceCard,
+    {
+      key: source.id,
+      source,
+      t,
+      busy,
+      pendingDelete,
+      onToggle,
+      onRemove,
+      onSave
+    }
+  )));
+}
+
 // src/client/panel.jsx
 var VIEWS = [
   { id: "all", label: "viewAll" },
@@ -4447,15 +4756,15 @@ function SummaryBlock({ summary, t }) {
   const points = Array.isArray(data.points) ? data.points : [];
   const quotes = Array.isArray(data.quotes) ? data.quotes : [];
   const tags = Array.isArray(data.tags) ? data.tags : [];
-  return /* @__PURE__ */ import_react3.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-summary-tldr" }, data.tldr || t("summaryFailed")), points.length > 0 ? /* @__PURE__ */ import_react3.default.createElement("ul", { className: "dsrl-summary-points" }, points.map((point, index) => /* @__PURE__ */ import_react3.default.createElement("li", { key: index }, point))) : null, quotes.length > 0 ? /* @__PURE__ */ import_react3.default.createElement("ul", { className: "dsrl-quotes" }, quotes.map((quote, index) => /* @__PURE__ */ import_react3.default.createElement("li", { className: "dsrl-quote", key: index }, quote.at ? /* @__PURE__ */ import_react3.default.createElement("time", null, quote.at) : null, quote.text))) : null, tags.length > 0 ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-tags" }, tags.map((tag, index) => /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-tag", key: index }, tag))) : null, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-summary-meta" }, summary.degraded === "local" ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-chip" }, t("summaryLocal")) : null, summary.fromCache ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-chip" }, t("summaryCached")) : null, summary.thin ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-chip" }, t("summaryThin")) : null, summary.truncatedChunks > 0 ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-chip" }, t("summaryTruncated"), " ", summary.chunkTotal - summary.truncatedChunks, "/", summary.chunkTotal) : null, summary.model ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-chip" }, summary.model) : null), summary.warnings?.length ? /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-warn" }, summary.warnings.map((warning, index) => /* @__PURE__ */ import_react3.default.createElement("span", { key: index }, warning))) : null);
+  return /* @__PURE__ */ import_react4.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-summary-tldr" }, data.tldr || t("summaryFailed")), points.length > 0 ? /* @__PURE__ */ import_react4.default.createElement("ul", { className: "dsrl-summary-points" }, points.map((point, index) => /* @__PURE__ */ import_react4.default.createElement("li", { key: index }, point))) : null, quotes.length > 0 ? /* @__PURE__ */ import_react4.default.createElement("ul", { className: "dsrl-quotes" }, quotes.map((quote, index) => /* @__PURE__ */ import_react4.default.createElement("li", { className: "dsrl-quote", key: index }, quote.at ? /* @__PURE__ */ import_react4.default.createElement("time", null, quote.at) : null, quote.text))) : null, tags.length > 0 ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-tags" }, tags.map((tag, index) => /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-tag", key: index }, tag))) : null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-summary-meta" }, summary.degraded === "local" ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, t("summaryLocal")) : null, summary.fromCache ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, t("summaryCached")) : null, summary.thin ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, t("summaryThin")) : null, summary.truncatedChunks > 0 ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, t("summaryTruncated"), " ", summary.chunkTotal - summary.truncatedChunks, "/", summary.chunkTotal) : null, summary.model ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, summary.model) : null), summary.warnings?.length ? /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-warn" }, summary.warnings.map((warning, index) => /* @__PURE__ */ import_react4.default.createElement("span", { key: index }, warning))) : null);
 }
 function DetailPane({ item, t, summary, summarizing, article, busy, onSummarize, onStar, onToggleRead, onRetryArticle }) {
   if (!item) {
-    return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react3.default.createElement("h3", null, t("selectHint")));
+    return /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("selectHint")));
   }
   const video = isVideoUrl(item.url);
   const readingMinutes = article.data?.markdownChars ? Math.max(1, Math.round(article.data.markdownChars / 500)) : 0;
-  return /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("header", { className: "dsrl-detail-head" }, /* @__PURE__ */ import_react3.default.createElement("h1", { className: "dsrl-detail-title" }, item.title), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-detail-meta" }, /* @__PURE__ */ import_react3.default.createElement("span", null, item.sourceName || t("source")), /* @__PURE__ */ import_react3.default.createElement("span", null, "\xB7"), /* @__PURE__ */ import_react3.default.createElement("span", null, formatTime(item.publishedAt, t)), readingMinutes > 0 ? /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("span", null, "\xB7"), /* @__PURE__ */ import_react3.default.createElement("span", null, t("readingTime").replace("{n}", String(readingMinutes)))) : null, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-detail-actions" }, /* @__PURE__ */ import_react3.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summarize")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onStar(item) }, item.starred ? t("unstar") : t("star")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", disabled: busy, onClick: () => onToggleRead(item) }, item.read ? t("markUnread") : t("markRead"))))), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-detail-scroll" }, summary ? /* @__PURE__ */ import_react3.default.createElement(SummaryBlock, { summary, t }) : /* @__PURE__ */ import_react3.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-summary-empty" }, /* @__PURE__ */ import_react3.default.createElement("span", null, t("noSummary")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summaryCta")))), video ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react3.default.createElement("h3", null, t("videoTitle")), /* @__PURE__ */ import_react3.default.createElement("p", null, t("videoHint")), /* @__PURE__ */ import_react3.default.createElement("a", { className: "dsrl-btn dsrl-btn-primary", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump"))) : article.status === "loading" ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-skeleton" }, t("articleLoading")) : article.status === "error" ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react3.default.createElement("h3", null, t("articleFailed")), /* @__PURE__ */ import_react3.default.createElement("p", null, article.error), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => onRetryArticle(item) }, t("retryArticle")), /* @__PURE__ */ import_react3.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal")))) : article.status === "ready" ? article.data?.html || article.data?.markdown ? /* @__PURE__ */ import_react3.default.createElement(
+  return /* @__PURE__ */ import_react4.default.createElement(import_react4.default.Fragment, null, /* @__PURE__ */ import_react4.default.createElement("header", { className: "dsrl-detail-head" }, /* @__PURE__ */ import_react4.default.createElement("h1", { className: "dsrl-detail-title" }, item.title), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-detail-meta" }, /* @__PURE__ */ import_react4.default.createElement("span", null, item.sourceName || t("source")), /* @__PURE__ */ import_react4.default.createElement("span", null, "\xB7"), /* @__PURE__ */ import_react4.default.createElement("span", null, formatTime(item.publishedAt, t)), readingMinutes > 0 ? /* @__PURE__ */ import_react4.default.createElement(import_react4.default.Fragment, null, /* @__PURE__ */ import_react4.default.createElement("span", null, "\xB7"), /* @__PURE__ */ import_react4.default.createElement("span", null, t("readingTime").replace("{n}", String(readingMinutes)))) : null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-detail-actions" }, /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summarize")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onStar(item) }, item.starred ? t("unstar") : t("star")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", disabled: busy, onClick: () => onToggleRead(item) }, item.read ? t("markUnread") : t("markRead"))))), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-detail-scroll" }, summary ? /* @__PURE__ */ import_react4.default.createElement(SummaryBlock, { summary, t }) : /* @__PURE__ */ import_react4.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-summary-empty" }, /* @__PURE__ */ import_react4.default.createElement("span", null, t("noSummary")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summaryCta")))), video ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("videoTitle")), /* @__PURE__ */ import_react4.default.createElement("p", null, t("videoHint")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn dsrl-btn-primary", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump"))) : article.status === "loading" ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-skeleton" }, t("articleLoading")) : article.status === "error" ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("articleFailed")), /* @__PURE__ */ import_react4.default.createElement("p", null, article.error), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => onRetryArticle(item) }, t("retryArticle")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal")))) : article.status === "ready" ? article.data?.html || article.data?.markdown ? /* @__PURE__ */ import_react4.default.createElement(
     ArticleBody,
     {
       html: article.data.html,
@@ -4463,16 +4772,16 @@ function DetailPane({ item, t, summary, summarizing, article, busy, onSummarize,
       plain: article.data.plain,
       imageLabel: t("loadImage")
     }
-  ) : /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react3.default.createElement("h3", null, t("articleEmpty")), /* @__PURE__ */ import_react3.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null));
+  ) : /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("articleEmpty")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null));
 }
 function NavPane({ sources, items, total, unread, view, sourceId, t, onView, onSource }) {
   const groups = groupByCategory(sources, t("uncategorized"));
-  const unreadBySource = import_react3.default.useMemo(() => {
+  const unreadBySource = import_react4.default.useMemo(() => {
     const map = /* @__PURE__ */ new Map();
     for (const item of items) if (!item.read) map.set(item.sourceId, (map.get(item.sourceId) ?? 0) + 1);
     return map;
   }, [items]);
-  return /* @__PURE__ */ import_react3.default.createElement("aside", { className: "dsrl-col dsrl-nav" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-nav-group" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-nav-label" }, t("views")), VIEWS.map((entry) => /* @__PURE__ */ import_react3.default.createElement(
+  return /* @__PURE__ */ import_react4.default.createElement("aside", { className: "dsrl-col dsrl-nav" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-nav-group" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-nav-label" }, t("views")), VIEWS.map((entry) => /* @__PURE__ */ import_react4.default.createElement(
     "button",
     {
       key: entry.id,
@@ -4481,9 +4790,9 @@ function NavPane({ sources, items, total, unread, view, sourceId, t, onView, onS
       "data-active": view === entry.id && sourceId === "",
       onClick: () => onView(entry.id)
     },
-    /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-nav-name" }, t(entry.label)),
-    /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-nav-count" }, entry.id === "all" ? total : entry.id === "unread" ? unread : items.filter((item) => item.starred).length)
-  ))), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-nav-group" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-nav-label" }, t("categories")), /* @__PURE__ */ import_react3.default.createElement(
+    /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-nav-name" }, t(entry.label)),
+    /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-nav-count" }, entry.id === "all" ? total : entry.id === "unread" ? unread : items.filter((item) => item.starred).length)
+  ))), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-nav-group" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-nav-label" }, t("categories")), /* @__PURE__ */ import_react4.default.createElement(
     "button",
     {
       type: "button",
@@ -4491,9 +4800,9 @@ function NavPane({ sources, items, total, unread, view, sourceId, t, onView, onS
       "data-active": sourceId === "",
       onClick: () => onSource("")
     },
-    /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-dot", "data-off": "true" }),
-    /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-nav-name" }, t("allSources"))
-  ), groups.map((group) => /* @__PURE__ */ import_react3.default.createElement("div", { key: group.name }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-nav-label", style: { paddingTop: 8 } }, group.name), group.sources.map((source) => /* @__PURE__ */ import_react3.default.createElement(
+    /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-dot", "data-off": "true" }),
+    /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-nav-name" }, t("allSources"))
+  ), groups.map((group) => /* @__PURE__ */ import_react4.default.createElement("div", { key: group.name }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-nav-label", style: { paddingTop: 8 } }, group.name), group.sources.map((source) => /* @__PURE__ */ import_react4.default.createElement(
     "button",
     {
       key: source.id,
@@ -4503,13 +4812,13 @@ function NavPane({ sources, items, total, unread, view, sourceId, t, onView, onS
       onClick: () => onSource(source.id),
       title: source.url
     },
-    /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-dot", "data-off": !(unreadBySource.get(source.id) > 0) }),
-    /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-nav-name" }, source.name),
-    unreadBySource.get(source.id) ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-nav-count" }, unreadBySource.get(source.id)) : null
+    /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-dot", "data-off": !(unreadBySource.get(source.id) > 0) }),
+    /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-nav-name" }, source.name),
+    unreadBySource.get(source.id) ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-nav-count" }, unreadBySource.get(source.id)) : null
   ))))));
 }
 function ItemList({ items, selectedId, t, onSelect, showSource }) {
-  return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-col dsrl-list" }, items.map((item) => /* @__PURE__ */ import_react3.default.createElement(
+  return /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-col dsrl-list" }, items.map((item) => /* @__PURE__ */ import_react4.default.createElement(
     "button",
     {
       key: item.id,
@@ -4519,48 +4828,32 @@ function ItemList({ items, selectedId, t, onSelect, showSource }) {
       "data-read": item.read,
       onClick: () => onSelect(item)
     },
-    /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-item-title" }, item.read ? null : /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-item-dot", "aria-hidden": "true" }), item.title),
-    /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-item-meta" }, showSource ? /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("span", null, item.sourceName), /* @__PURE__ */ import_react3.default.createElement("span", null, "\xB7")) : null, /* @__PURE__ */ import_react3.default.createElement("span", null, formatTime(item.publishedAt, t)), item.starred ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-star" }, "\u2605") : null),
-    item.excerpt ? /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-item-excerpt" }, item.excerpt) : null
+    /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-item-title" }, item.read ? null : /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-item-dot", "aria-hidden": "true" }), item.title),
+    /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-item-meta" }, showSource ? /* @__PURE__ */ import_react4.default.createElement(import_react4.default.Fragment, null, /* @__PURE__ */ import_react4.default.createElement("span", null, item.sourceName), /* @__PURE__ */ import_react4.default.createElement("span", null, "\xB7")) : null, /* @__PURE__ */ import_react4.default.createElement("span", null, formatTime(item.publishedAt, t)), item.starred ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-star" }, "\u2605") : null),
+    item.excerpt ? /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-item-excerpt" }, item.excerpt) : null
   )));
-}
-function ManageList({ sources, t, busy, pendingDelete, onToggle, onRemove }) {
-  if (sources.length === 0) {
-    return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react3.default.createElement("h3", null, t("noSources")));
-  }
-  return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-col", style: { gridColumn: "2 / -1" } }, sources.map((source) => /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-manage-row", key: source.id }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-manage-name" }, /* @__PURE__ */ import_react3.default.createElement("strong", null, source.name, source.enabled ? "" : ` \xB7 ${t("disabled")}`), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-manage-meta" }, source.category ? `${source.category} \xB7 ` : "", source.url), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-manage-meta" }, t("lastSuccess"), "\uFF1A", source.lastSuccessAt ? formatTime(source.lastSuccessAt, t) : t("neverFetched"), source.lastError ? ` \xB7 ${t("lastFailed")}\uFF1A${source.lastError}` : "")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onToggle(source) }, source.enabled ? t("disable") : t("enable")), /* @__PURE__ */ import_react3.default.createElement(
-    "button",
-    {
-      type: "button",
-      className: "dsrl-btn",
-      disabled: busy,
-      onClick: () => onRemove(source),
-      title: t("deleteHint")
-    },
-    pendingDelete === source.id ? t("confirmDelete") : t("delete")
-  ))));
 }
 function Panel() {
   const t = useT();
-  const [snapshot, setSnapshot] = import_react3.default.useState(null);
-  const [loading, setLoading] = import_react3.default.useState(true);
-  const [error, setError] = import_react3.default.useState("");
-  const [busy, setBusy] = import_react3.default.useState("");
-  const [notice, setNotice] = import_react3.default.useState(null);
-  const [view, setView] = import_react3.default.useState("all");
-  const [sourceId, setSourceId] = import_react3.default.useState("");
-  const [selectedId, setSelectedId] = import_react3.default.useState("");
-  const [summaries, setSummaries] = import_react3.default.useState({});
-  const [summarizing, setSummarizing] = import_react3.default.useState("");
-  const [article, setArticle] = import_react3.default.useState({ status: "idle", data: null, error: "" });
-  const [addOpen, setAddOpen] = import_react3.default.useState(false);
-  const [manageOpen, setManageOpen] = import_react3.default.useState(false);
-  const [draft, setDraft] = import_react3.default.useState({ url: "", name: "", category: "" });
-  const [pendingDelete, setPendingDelete] = import_react3.default.useState("");
-  const alive = import_react3.default.useRef(true);
-  const articleCache = import_react3.default.useRef(/* @__PURE__ */ new Map());
-  const selectedRef = import_react3.default.useRef("");
-  import_react3.default.useEffect(() => {
+  const [snapshot, setSnapshot] = import_react4.default.useState(null);
+  const [loading, setLoading] = import_react4.default.useState(true);
+  const [error, setError] = import_react4.default.useState("");
+  const [busy, setBusy] = import_react4.default.useState("");
+  const [notice, setNotice] = import_react4.default.useState(null);
+  const [view, setView] = import_react4.default.useState("all");
+  const [sourceId, setSourceId] = import_react4.default.useState("");
+  const [selectedId, setSelectedId] = import_react4.default.useState("");
+  const [summaries, setSummaries] = import_react4.default.useState({});
+  const [summarizing, setSummarizing] = import_react4.default.useState("");
+  const [article, setArticle] = import_react4.default.useState({ status: "idle", data: null, error: "" });
+  const [addOpen, setAddOpen] = import_react4.default.useState(false);
+  const [manageOpen, setManageOpen] = import_react4.default.useState(false);
+  const [settingsOpen, setSettingsOpen] = import_react4.default.useState(false);
+  const [pendingDelete, setPendingDelete] = import_react4.default.useState("");
+  const alive = import_react4.default.useRef(true);
+  const articleCache = import_react4.default.useRef(/* @__PURE__ */ new Map());
+  const selectedRef = import_react4.default.useRef("");
+  import_react4.default.useEffect(() => {
     alive.current = true;
     return () => {
       alive.current = false;
@@ -4573,7 +4866,7 @@ function Panel() {
   const unread = counts.unread ?? 0;
   const visible = view === "starred" ? items.filter((item) => item.starred) : items;
   const selected = items.find((item) => item.id === selectedId) ?? null;
-  const load = import_react3.default.useCallback(async () => {
+  const load = import_react4.default.useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -4589,10 +4882,10 @@ function Panel() {
       if (alive.current) setLoading(false);
     }
   }, [view, sourceId]);
-  import_react3.default.useEffect(() => {
+  import_react4.default.useEffect(() => {
     void load();
   }, [load]);
-  const run = import_react3.default.useCallback(
+  const run = import_react4.default.useCallback(
     async (label, payload, done) => {
       setBusy(label);
       setNotice(null);
@@ -4613,7 +4906,7 @@ function Panel() {
     },
     [view, sourceId]
   );
-  const loadArticle = import_react3.default.useCallback(async (item) => {
+  const loadArticle = import_react4.default.useCallback(async (item) => {
     const cached = articleCache.current.get(item.id);
     if (cached) {
       setArticle({ status: "ready", data: cached, error: "" });
@@ -4631,7 +4924,7 @@ function Panel() {
       setArticle({ status: "error", data: null, error: cause instanceof Error ? cause.message : String(cause) });
     }
   }, [t]);
-  const openItem = import_react3.default.useCallback(
+  const openItem = import_react4.default.useCallback(
     (item) => {
       selectedRef.current = item.id;
       setSelectedId(item.id);
@@ -4644,7 +4937,7 @@ function Panel() {
     },
     [loadArticle, run]
   );
-  const onSummarize = import_react3.default.useCallback(
+  const onSummarize = import_react4.default.useCallback(
     async (item) => {
       setSummarizing(item.id);
       setNotice(null);
@@ -4669,15 +4962,15 @@ function Panel() {
     },
     [view, sourceId]
   );
-  const onStar = import_react3.default.useCallback(
+  const onStar = import_react4.default.useCallback(
     (item) => void run("star", { action: "star", id: item.id, starred: !item.starred }),
     [run]
   );
-  const onToggleRead = import_react3.default.useCallback(
+  const onToggleRead = import_react4.default.useCallback(
     (item) => void run("read", { action: "markRead", ids: [item.id], read: !item.read }),
     [run]
   );
-  const onRemoveSource = import_react3.default.useCallback(
+  const onRemoveSource = import_react4.default.useCallback(
     (source) => {
       if (pendingDelete !== source.id) {
         setPendingDelete(source.id);
@@ -4688,28 +4981,43 @@ function Panel() {
     },
     [pendingDelete, run]
   );
-  const submitAdd = import_react3.default.useCallback(
-    (event) => {
-      event.preventDefault();
-      if (draft.url.trim() === "") return;
-      void run("add", { action: "add", url: draft.url.trim(), name: draft.name.trim(), category: draft.category.trim() }, () => {
-        setDraft({ url: "", name: "", category: "" });
+  const onAdd = import_react4.default.useCallback(
+    (values) => {
+      void run("add", { action: "add", url: values.url, name: values.name, category: values.category }, () => {
         setAddOpen(false);
       });
     },
-    [draft, run]
+    [run]
   );
-  const body = manageOpen ? /* @__PURE__ */ import_react3.default.createElement(
-    ManageList,
+  const onSaveSource = import_react4.default.useCallback(
+    (id, patch) => {
+      void run("updateSource", { action: "updateSource", id, ...patch }, () => {
+        setNotice({ kind: "info", text: t("saved") });
+      });
+    },
+    [run, t]
+  );
+  const onSaveSettings = import_react4.default.useCallback(
+    (patch) => {
+      void run("saveSettings", { action: "saveSettings", ...patch }, () => {
+        setSettingsOpen(false);
+        setNotice({ kind: "info", text: t("saved") });
+      });
+    },
+    [run, t]
+  );
+  const body = manageOpen ? /* @__PURE__ */ import_react4.default.createElement(
+    ManagePanel,
     {
-      sources,
       t,
+      sources,
       busy: busy !== "",
       pendingDelete,
       onToggle: (source) => void run("toggle", { action: "toggle", id: source.id, enabled: !source.enabled }),
-      onRemove: onRemoveSource
+      onRemove: onRemoveSource,
+      onSave: onSaveSource
     }
-  ) : loading ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, t("loading")) : error ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react3.default.createElement("h3", null, t("failed")), /* @__PURE__ */ import_react3.default.createElement("p", null, error), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => void load() }, t("retry"))) : sources.length === 0 ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react3.default.createElement("h3", null, t("empty")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-primary", onClick: () => setAddOpen(true) }, t("add"))) : /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement(
+  ) : loading ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, t("loading")) : error ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("failed")), /* @__PURE__ */ import_react4.default.createElement("p", null, error), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => void load() }, t("retry"))) : sources.length === 0 ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("empty")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-primary", onClick: () => setAddOpen(true) }, t("add"))) : /* @__PURE__ */ import_react4.default.createElement(import_react4.default.Fragment, null, /* @__PURE__ */ import_react4.default.createElement(
     NavPane,
     {
       sources,
@@ -4725,7 +5033,7 @@ function Panel() {
       },
       onSource: (next) => setSourceId(next)
     }
-  ), visible.length === 0 ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-col dsrl-list" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, t("emptyFiltered"))) : /* @__PURE__ */ import_react3.default.createElement(
+  ), visible.length === 0 ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-col dsrl-list" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, t("emptyFiltered"))) : /* @__PURE__ */ import_react4.default.createElement(
     ItemList,
     {
       items: visible,
@@ -4734,7 +5042,7 @@ function Panel() {
       onSelect: openItem,
       showSource: sourceId === "" && sources.length > 1
     }
-  ), /* @__PURE__ */ import_react3.default.createElement("section", { className: "dsrl-col dsrl-detail" }, /* @__PURE__ */ import_react3.default.createElement(
+  ), /* @__PURE__ */ import_react4.default.createElement("section", { className: "dsrl-col dsrl-detail" }, /* @__PURE__ */ import_react4.default.createElement(
     DetailPane,
     {
       item: selected,
@@ -4752,44 +5060,21 @@ function Panel() {
       }
     }
   )));
-  return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-root" }, /* @__PURE__ */ import_react3.default.createElement("style", null, CSS), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-toolbar" }, /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-title" }, t("title")), unread > 0 ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-badge" }, unread) : null, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-spacer" }), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy !== "", onClick: () => void run("refresh", { action: "refresh", sourceId: sourceId || void 0 }) }, busy === "refresh" ? t("refreshing") : t("refresh")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy !== "" || unread === 0, onClick: () => void run("readAll", { action: "markRead", all: true }) }, t("markAllRead")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", "data-active": addOpen, onClick: () => {
-    setAddOpen((open) => !open);
-    setManageOpen(false);
-  } }, t("add")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", "data-active": manageOpen, onClick: () => {
-    setManageOpen((open) => !open);
-    setAddOpen(false);
-  } }, manageOpen ? t("done") : t("manage"))), notice ? /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-note", "data-kind": notice.kind }, notice.text) : null, addOpen ? /* @__PURE__ */ import_react3.default.createElement("form", { className: "dsrl-form", onSubmit: submitAdd }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-url" }, t("url")), /* @__PURE__ */ import_react3.default.createElement(
-    "input",
+  return /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-root" }, /* @__PURE__ */ import_react4.default.createElement("style", null, CSS), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-toolbar" }, /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-title" }, t("title")), unread > 0 ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-badge" }, unread) : null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-spacer" }), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy !== "", onClick: () => void run("refresh", { action: "refresh", sourceId: sourceId || void 0 }) }, busy === "refresh" ? t("refreshing") : t("refresh")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy !== "" || unread === 0, onClick: () => void run("readAll", { action: "markRead", all: true }) }, t("markAllRead")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => setAddOpen(true) }, t("add")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", "data-active": manageOpen, onClick: () => setManageOpen((open) => !open) }, manageOpen ? t("done") : t("manage")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => setSettingsOpen(true), title: t("settings") }, "\u2699")), notice ? /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-note", "data-kind": notice.kind }, notice.text) : null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-body", "data-detail": selectedId !== "", "data-manage": manageOpen }, body), addOpen ? /* @__PURE__ */ import_react4.default.createElement(AddDialog, { t, busy: busy !== "", onClose: () => setAddOpen(false), onSubmit: onAdd }) : null, settingsOpen ? /* @__PURE__ */ import_react4.default.createElement(
+    SettingsDialog,
     {
-      id: "dsrl-url",
-      className: "dsrl-input",
-      placeholder: t("addHint"),
-      value: draft.url,
-      onChange: (event) => setDraft({ ...draft, url: event.target.value })
+      t,
+      settings: snapshot?.settings ?? {},
+      busy: busy !== "",
+      onClose: () => setSettingsOpen(false),
+      onSave: onSaveSettings
     }
-  )), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-name" }, t("name")), /* @__PURE__ */ import_react3.default.createElement(
-    "input",
-    {
-      id: "dsrl-name",
-      className: "dsrl-input",
-      value: draft.name,
-      onChange: (event) => setDraft({ ...draft, name: event.target.value })
-    }
-  )), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-category" }, t("category")), /* @__PURE__ */ import_react3.default.createElement(
-    "input",
-    {
-      id: "dsrl-category",
-      className: "dsrl-input",
-      placeholder: t("categoryHint"),
-      value: draft.category,
-      onChange: (event) => setDraft({ ...draft, category: event.target.value })
-    }
-  )), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react3.default.createElement("button", { type: "submit", className: "dsrl-btn dsrl-btn-primary", disabled: busy !== "" || draft.url.trim() === "" }, t("add")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => setAddOpen(false) }, t("done")))) : null, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-body", "data-detail": selectedId !== "" }, body));
+  ) : null);
 }
 
 // src/client/index.jsx
 function RssIcon({ size = 16 }) {
-  return /* @__PURE__ */ import_react4.default.createElement("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react4.default.createElement("circle", { cx: "6", cy: "18", r: "2", fill: "currentColor" }), /* @__PURE__ */ import_react4.default.createElement("path", { d: "M4 11a9 9 0 0 1 9 9", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round" }), /* @__PURE__ */ import_react4.default.createElement("path", { d: "M4 5a15 15 0 0 1 15 15", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round" }));
+  return /* @__PURE__ */ import_react5.default.createElement("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react5.default.createElement("circle", { cx: "6", cy: "18", r: "2", fill: "currentColor" }), /* @__PURE__ */ import_react5.default.createElement("path", { d: "M4 11a9 9 0 0 1 9 9", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round" }), /* @__PURE__ */ import_react5.default.createElement("path", { d: "M4 5a15 15 0 0 1 15 15", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round" }));
 }
 var inject = ["slots", "locale"];
 function apply3(ctx) {
@@ -4814,7 +5099,7 @@ function apply3(ctx) {
         label: () => getTitle()
       },
       function RssPanelIcon({ size }) {
-        return /* @__PURE__ */ import_react4.default.createElement(RssIcon, { size });
+        return /* @__PURE__ */ import_react5.default.createElement(RssIcon, { size });
       }
     )
   );

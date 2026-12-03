@@ -36,6 +36,7 @@ function toSource(row) {
     lastErrorCode: row.last_error_code ?? '',
     lastErrorText: row.last_error_text ?? '',
     failures: Number(row.failures ?? 0),
+    summarizePrompt: row.summarize_prompt ?? '',
     createdAt: row.created_at,
   }
 }
@@ -170,7 +171,7 @@ export class Store {
     return { source: this.getSourceById(id), created: true }
   }
 
-  /** @param {string} id @param {{ enabled?: boolean, name?: string, category?: string, networkMode?: string }} patch */
+  /** @param {string} id @param {{ enabled?: boolean, name?: string, category?: string, networkMode?: string, summarizePrompt?: string }} patch */
   updateSource(id, patch) {
     const source = this.getSourceById(id)
     if (!source) return null
@@ -179,11 +180,44 @@ export class Store {
     }
     if (patch.name !== undefined) this.stmt('UPDATE sources SET name = ? WHERE id = ?').run(patch.name, id)
     if (patch.category !== undefined) this.stmt('UPDATE sources SET category = ? WHERE id = ?').run(patch.category, id)
+    if (patch.summarizePrompt !== undefined) {
+      this.stmt('UPDATE sources SET summarize_prompt = ? WHERE id = ?').run(patch.summarizePrompt, id)
+    }
     if (patch.networkMode !== undefined) {
       this.stmt('UPDATE sources SET network_mode = ? WHERE id = ?').run(patch.networkMode, id)
     }
     this.bumpRevision()
     return this.getSourceById(id)
+  }
+
+  // -------------------------------------------------------------- settings
+
+  /** @param {string} key */
+  getSetting(key) {
+    const row = this.stmt('SELECT value FROM settings WHERE key = ?').get(key)
+    return row?.value
+  }
+
+  /** @returns {Record<string, string>} */
+  allSettings() {
+    /** @type {Record<string, string>} */
+    const result = {}
+    for (const row of this.stmt('SELECT key, value FROM settings').all()) result[row.key] = row.value
+    return result
+  }
+
+  /** @param {string} key @param {string} value 传空串表示删除覆盖，回到配置文件的默认值 */
+  setSetting(key, value) {
+    const text = String(value ?? '').trim()
+    if (text === '') {
+      this.stmt('DELETE FROM settings WHERE key = ?').run(key)
+    } else {
+      this.stmt(
+        `INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+      ).run(key, text, nowIso())
+    }
+    this.bumpRevision()
   }
 
   /** @param {string} id */

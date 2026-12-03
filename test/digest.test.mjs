@@ -169,6 +169,27 @@ test('extractJson：从 ```json 包裹与前后解释里抠出对象', () => {
   assert.equal(extractJson('完全没有 JSON'), null)
 })
 
+test('extractJson：被截断的 JSON 要能救回来（视频字幕摘要实测会遇到）', () => {
+  // 截断在字符串中间
+  const cutMidString = '{"tldr":"介绍新工作室","points":["剪辑房","音频房","Wave'
+  const parsed = extractJson(cutMidString)
+  assert.equal(parsed.tldr, '介绍新工作室')
+  assert.equal(parsed.points.length, 3, '未闭合的那条要保留，而不是整条丢掉')
+  assert.equal(parsed.points[2], 'Wave')
+
+  // 截断在键值之间
+  const cutAfterKey = '{"tldr":"x","points":['
+  const second = extractJson(cutAfterKey)
+  assert.equal(second.tldr, 'x')
+  assert.deepEqual(second.points, [])
+
+  // 截断在数组中间且带完整元素
+  const cutMidArray = '{"tldr":"y","points":["a","b","c"],"quotes":[{"text":"q'
+  const third = extractJson(cutMidArray)
+  assert.equal(third.tldr, 'y')
+  assert.deepEqual(third.points, ['a', 'b', 'c'])
+})
+
 test('validateSummary：金句必须逐字，否则丢弃（且不当作需要用户处理的警告）', () => {
   const source = 'This is the original sentence. And another one here.'
   const { summary, warnings, droppedQuotes } = validateSummary(

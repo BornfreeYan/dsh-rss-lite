@@ -139,6 +139,20 @@ export const MIGRATIONS = [
       `DELETE FROM summaries WHERE COALESCE(degraded, '') <> ''`,
     ],
   },
+  {
+    to: 7,
+    statements: [
+      // 每源摘要提示词（P6b）：优先级高于全局提示词。
+      `ALTER TABLE sources ADD COLUMN summarize_prompt TEXT`,
+      // 面板里能改的运行期设置（模型 / 全局提示词等）。
+      // 放数据库而不是回写 cordis.patch.yml：改配置要重载插件，改这里立刻生效。
+      `CREATE TABLE IF NOT EXISTS settings (
+        key        TEXT PRIMARY KEY,
+        value      TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+    ],
+  },
 ]
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].to

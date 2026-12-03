@@ -12,6 +12,7 @@
 import React from 'react'
 import { ArticleBody } from './prose.jsx'
 import { CSS } from './styles.js'
+import { AddDialog, ManagePanel, SettingsDialog } from './dialogs.jsx'
 import { callApi, formatTime, postAction, useT } from './lib.js'
 
 const VIEWS = [
@@ -304,51 +305,6 @@ function ItemList({ items, selectedId, t, onSelect, showSource }) {
   )
 }
 
-// ------------------------------------------------------------------ 管理
-
-function ManageList({ sources, t, busy, pendingDelete, onToggle, onRemove }) {
-  if (sources.length === 0) {
-    return (
-      <div className="dsrl-center">
-        <h3>{t('noSources')}</h3>
-      </div>
-    )
-  }
-  return (
-    <div className="dsrl-col" style={{ gridColumn: '2 / -1' }}>
-      {sources.map((source) => (
-        <div className="dsrl-manage-row" key={source.id}>
-          <div className="dsrl-manage-name">
-            <strong>
-              {source.name}
-              {source.enabled ? '' : ` · ${t('disabled')}`}
-            </strong>
-            <div className="dsrl-manage-meta">
-              {source.category ? `${source.category} · ` : ''}
-              {source.url}
-            </div>
-            <div className="dsrl-manage-meta">
-              {t('lastSuccess')}：{source.lastSuccessAt ? formatTime(source.lastSuccessAt, t) : t('neverFetched')}
-              {source.lastError ? ` · ${t('lastFailed')}：${source.lastError}` : ''}
-            </div>
-          </div>
-          <button type="button" className="dsrl-btn" disabled={busy} onClick={() => onToggle(source)}>
-            {source.enabled ? t('disable') : t('enable')}
-          </button>
-          <button
-            type="button"
-            className="dsrl-btn"
-            disabled={busy}
-            onClick={() => onRemove(source)}
-            title={t('deleteHint')}
-          >
-            {pendingDelete === source.id ? t('confirmDelete') : t('delete')}
-          </button>
-        </div>
-      ))}
-    </div>
-  )
-}
 
 // ------------------------------------------------------------------ 主体
 
@@ -367,7 +323,7 @@ export function Panel() {
   const [article, setArticle] = React.useState({ status: 'idle', data: null, error: '' })
   const [addOpen, setAddOpen] = React.useState(false)
   const [manageOpen, setManageOpen] = React.useState(false)
-  const [draft, setDraft] = React.useState({ url: '', name: '', category: '' })
+  const [settingsOpen, setSettingsOpen] = React.useState(false)
   const [pendingDelete, setPendingDelete] = React.useState('')
 
   const alive = React.useRef(true)
@@ -520,29 +476,46 @@ export function Panel() {
     [pendingDelete, run],
   )
 
-  const submitAdd = React.useCallback(
-    (event) => {
-      event.preventDefault()
-      if (draft.url.trim() === '') return
-      void run('add', { action: 'add', url: draft.url.trim(), name: draft.name.trim(), category: draft.category.trim() }, () => {
-        setDraft({ url: '', name: '', category: '' })
+  const onAdd = React.useCallback(
+    (values) => {
+      void run('add', { action: 'add', url: values.url, name: values.name, category: values.category }, () => {
         setAddOpen(false)
       })
     },
-    [draft, run],
+    [run],
+  )
+
+  const onSaveSource = React.useCallback(
+    (id, patch) => {
+      void run('updateSource', { action: 'updateSource', id, ...patch }, () => {
+        setNotice({ kind: 'info', text: t('saved') })
+      })
+    },
+    [run, t],
+  )
+
+  const onSaveSettings = React.useCallback(
+    (patch) => {
+      void run('saveSettings', { action: 'saveSettings', ...patch }, () => {
+        setSettingsOpen(false)
+        setNotice({ kind: 'info', text: t('saved') })
+      })
+    },
+    [run, t],
   )
 
   // ------------------------------------------------------------ 渲染
 
   const body =
     manageOpen ? (
-      <ManageList
-        sources={sources}
+      <ManagePanel
         t={t}
+        sources={sources}
         busy={busy !== ''}
         pendingDelete={pendingDelete}
         onToggle={(source) => void run('toggle', { action: 'toggle', id: source.id, enabled: !source.enabled })}
         onRemove={onRemoveSource}
+        onSave={onSaveSource}
       />
     ) : loading ? (
       <div className="dsrl-center">{t('loading')}</div>
@@ -624,11 +597,14 @@ export function Panel() {
         <button type="button" className="dsrl-btn" disabled={busy !== '' || unread === 0} onClick={() => void run('readAll', { action: 'markRead', all: true })}>
           {t('markAllRead')}
         </button>
-        <button type="button" className="dsrl-btn" data-active={addOpen} onClick={() => { setAddOpen((open) => !open); setManageOpen(false) }}>
+        <button type="button" className="dsrl-btn" onClick={() => setAddOpen(true)}>
           {t('add')}
         </button>
-        <button type="button" className="dsrl-btn" data-active={manageOpen} onClick={() => { setManageOpen((open) => !open); setAddOpen(false) }}>
+        <button type="button" className="dsrl-btn" data-active={manageOpen} onClick={() => setManageOpen((open) => !open)}>
           {manageOpen ? t('done') : t('manage')}
+        </button>
+        <button type="button" className="dsrl-btn" onClick={() => setSettingsOpen(true)} title={t('settings')}>
+          ⚙
         </button>
       </div>
 
@@ -638,51 +614,20 @@ export function Panel() {
         </p>
       ) : null}
 
-      {addOpen ? (
-        <form className="dsrl-form" onSubmit={submitAdd}>
-          <div className="dsrl-field">
-            <label htmlFor="dsrl-url">{t('url')}</label>
-            <input
-              id="dsrl-url"
-              className="dsrl-input"
-              placeholder={t('addHint')}
-              value={draft.url}
-              onChange={(event) => setDraft({ ...draft, url: event.target.value })}
-            />
-          </div>
-          <div className="dsrl-field">
-            <label htmlFor="dsrl-name">{t('name')}</label>
-            <input
-              id="dsrl-name"
-              className="dsrl-input"
-              value={draft.name}
-              onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-            />
-          </div>
-          <div className="dsrl-field">
-            <label htmlFor="dsrl-category">{t('category')}</label>
-            <input
-              id="dsrl-category"
-              className="dsrl-input"
-              placeholder={t('categoryHint')}
-              value={draft.category}
-              onChange={(event) => setDraft({ ...draft, category: event.target.value })}
-            />
-          </div>
-          <div className="dsrl-form-actions">
-            <button type="submit" className="dsrl-btn dsrl-btn-primary" disabled={busy !== '' || draft.url.trim() === ''}>
-              {t('add')}
-            </button>
-            <button type="button" className="dsrl-btn" onClick={() => setAddOpen(false)}>
-              {t('done')}
-            </button>
-          </div>
-        </form>
-      ) : null}
-
-      <div className="dsrl-body" data-detail={selectedId !== ''}>
+      <div className="dsrl-body" data-detail={selectedId !== ''} data-manage={manageOpen}>
         {body}
       </div>
+
+      {addOpen ? <AddDialog t={t} busy={busy !== ''} onClose={() => setAddOpen(false)} onSubmit={onAdd} /> : null}
+      {settingsOpen ? (
+        <SettingsDialog
+          t={t}
+          settings={snapshot?.settings ?? {}}
+          busy={busy !== ''}
+          onClose={() => setSettingsOpen(false)}
+          onSave={onSaveSettings}
+        />
+      ) : null}
     </div>
   )
 }

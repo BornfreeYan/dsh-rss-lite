@@ -297,6 +297,62 @@ export const CSS = `
 .dsrl-manage-name strong { display: block; font-size: 13.5px; font-weight: 600; }
 .dsrl-manage-meta { font-size: 11.5px; color: var(--dsrl-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* ---------------------------------------------------------------- 弹窗 */
+
+.dsrl-overlay {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 8vh 16px 16px;
+  background: rgba(8, 10, 14, 0.5);
+  backdrop-filter: blur(2px);
+}
+.dsrl-dialog {
+  width: min(560px, 100%); max-height: 84vh;
+  display: flex; flex-direction: column;
+  background: var(--dsw-alias-bg-base, #fff);
+  color: var(--dsrl-text);
+  border: 1px solid var(--dsrl-border); border-radius: 14px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+  animation: dsrl-pop 160ms var(--dsrl-ease);
+}
+@keyframes dsrl-pop { from { opacity: 0; transform: translateY(-6px) scale(0.99); } }
+.dsrl-dialog-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 16px 10px; border-bottom: 1px solid var(--dsrl-border);
+}
+.dsrl-dialog-title { flex: 1 1 auto; font-size: 14.5px; font-weight: 640; }
+.dsrl-dialog-body { padding: 14px 16px; overflow-y: auto; }
+.dsrl-dialog-actions {
+  display: flex; justify-content: flex-end; gap: 8px;
+  padding: 10px 16px 14px; border-top: 1px solid var(--dsrl-border);
+}
+.dsrl-textarea { resize: vertical; min-height: 84px; line-height: 1.5; font-family: inherit; }
+.dsrl-hint { margin: 0 0 10px; font-size: 11.5px; line-height: 1.55; color: var(--dsrl-muted); }
+.dsrl-hint-inline { margin: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsrl-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ------------------------------------------------------------ 管理工作区 */
+
+.dsrl-manage { grid-column: 2 / -1; padding: 14px 18px 40px; }
+/* 管理是全宽工作区，不是三栏之一：不这样写左侧会空一大块 */
+.dsrl-body[data-manage="true"] { grid-template-columns: minmax(0, 1fr); }
+.dsrl-body[data-manage="true"] .dsrl-manage { grid-column: 1 / -1; }
+.dsrl-source {
+  border: 1px solid var(--dsrl-border); border-radius: 10px;
+  margin: 0 0 10px; background: var(--dsrl-surface);
+}
+.dsrl-source-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+.dsrl-source-name { flex: 1 1 auto; min-width: 0; }
+.dsrl-source-name strong { display: block; font-size: 13.5px; font-weight: 620; }
+.dsrl-source-meta {
+  display: block; font-size: 11.5px; color: var(--dsrl-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.dsrl-source-body {
+  padding: 10px 12px 12px; border-top: 1px solid var(--dsrl-border);
+  background: var(--dsw-alias-bg-base, #fff);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dsrl-root *, .dsrl-root *::before, .dsrl-root *::after {
     transition-duration: 0.01ms !important;

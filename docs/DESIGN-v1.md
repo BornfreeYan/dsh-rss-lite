@@ -745,6 +745,31 @@ try { version = migrate(db) } finally { db.exec('PRAGMA foreign_keys = ON') }
 
 实测：v1 库（2 订阅 / 28 条目）升到 v3 后数据无损、外键恢复。
 
+### 13.9 插件自己发模型请求必须带 `sessionId`
+
+`opencode` / `opencode-go` 这类 provider 要求每个请求带 `x-opencode-session` 路由头，否则上游直接 **400 `MissingSessionID`**：
+
+```json
+{"type":"MissingSessionID","message":"Request is missing x-opencode-session and cannot be routed efficiently."}
+```
+
+这个头**不是配置项**，而是 pi-ai SDK 从 `sessionId` 自动生成的：
+
+```js
+// @earendil-works/pi-ai/dist/providers/opencode-headers.js
+const OPENCODE_SESSION_HEADER = "x-opencode-session";
+// "Adds OpenCode's required per-conversation routing header before API dispatch."
+if (!options?.sessionId || hasHeader(...)) return options;
+return { ...options, headers: { ...options.headers, [HEADER]: options.sessionId } };
+```
+
+而 DSH 的 pi-ai 适配器只在 `GenerateOptions.sessionId !== undefined` 时才把它往下传。**agent loop 每次都会传；插件发起的调用必须自己补**：
+
+- 工具路径：`exec.agent.session.id`
+- 面板 / CLI 路径：没有真实会话，用一个稳定的插件级 id（本实现用 `rss-lite`）
+
+漏了它，报错看起来像「模型不可用」或「INVALID_REQUEST」，很容易被误判成凭据问题或采样参数问题。
+
 ---
 
 ## 14. 本设计明确不做

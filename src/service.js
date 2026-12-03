@@ -414,7 +414,7 @@ export class RssService {
    *
    * 只有被显式调用才跑，绝不随抓取自动执行。
    *
-   * @param {{ itemId?: string, url?: string, level?: 'auto'|'L1'|'L2', force?: boolean, modelSelection?: any, signal?: AbortSignal }} [input]
+   * @param {{ itemId?: string, url?: string, level?: 'auto'|'L1'|'L2', force?: boolean, modelSelection?: any, sessionId?: string, signal?: AbortSignal }} [input]
    */
   async summarize(input = {}) {
     const cfg = this.config.summarize
@@ -499,6 +499,9 @@ export class RssService {
         selection,
         system,
         prompt,
+        // 没有真实会话时用一个稳定的插件级 id：OpenCode 类 provider 靠这个头做路由，
+        // 缺失会被 400 拒掉（`MissingSessionID`）。
+        sessionId: input.sessionId || 'rss-lite',
         maxTokens: cfg.maxTokens,
         temperature: cfg.temperature,
         signal: input.signal,

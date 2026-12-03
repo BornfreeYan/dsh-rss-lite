@@ -371,6 +371,8 @@ export function buildTools({ store, service, runtime, config }) {
           level: typeof args.level === 'string' ? args.level.trim() : 'auto',
           force: args.force === true,
           modelSelection: exec?.modelSelection,
+          // 用真实会话 id：OpenCode 类 provider 依赖它生成 x-opencode-session 路由头
+          sessionId: exec?.agent?.session?.id ? String(exec.agent.session.id) : '',
           signal: exec?.signal,
         })
         return { ok: true, error: null, ...result }

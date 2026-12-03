@@ -25,6 +25,7 @@ import { RssError } from '../errors.js'
  *   selection: ModelSelection,
  *   system?: string,
  *   prompt: string,
+ *   sessionId?: string,
  *   maxTokens?: number,
  *   temperature?: number,
  *   signal?: AbortSignal,
@@ -55,6 +56,10 @@ export async function completeText(input) {
     ...(selection.reasoningEffort ? { reasoningEffort: selection.reasoningEffort } : {}),
     messages: [{ role: 'user', content: [{ type: 'text', text: prompt }] }],
     ...(system ? { system } : {}),
+    // 必须传 sessionId：pi-ai 会用它在 OpenCode 类 provider 上加
+    // `x-opencode-session` 路由头，缺失会被上游以 400 MissingSessionID 拒绝。
+    // agent loop 每次都会传，插件发起的调用必须自己补上。
+    ...(input.sessionId ? { sessionId: input.sessionId } : {}),
     ...(input.maxTokens ? { maxTokens: input.maxTokens } : {}),
     ...(typeof input.temperature === 'number' ? { temperature: input.temperature } : {}),
     ...(input.signal ? { signal: input.signal } : {}),

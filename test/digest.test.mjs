@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { chunkText, chunkTranscript } from '../src/digest/chunk.js'
 import { parseTimedText, pickTrack, videoIdFromUrl } from '../src/digest/transcript.js'
-import { extractJson } from '../src/digest/llm.js'
+import { extractJson, completeText } from '../src/digest/llm.js'
 import {
   buildSystemPrompt,
   contentHash,
@@ -94,7 +94,74 @@ test('videoIdFromUrl', () => {
   assert.equal(videoIdFromUrl('https://blog.example.com/post'), '')
 })
 
-// ------------------------------------------------------------ 摘要校验
+// ------------------------------------------------------------ LLM 适配
+
+/** 造一个假的 llm 服务，记录收到的请求。 */
+function fakeLlm(chunks = [{ type: 'text-delta', index: 0, text: 'ok' }, { type: 'finish', reason: { kind: 'stop' } }]) {
+  const seen = []
+  return {
+    seen,
+    llm: {
+      stream(request) {
+        seen.push(request)
+        return (async function* () {
+          for (const chunk of chunks) yield chunk
+        })()
+      },
+    },
+  }
+}
+
+test('completeText 必须把 sessionId 传下去（OpenCode 路由头依赖它）', async () => {
+  const { llm, seen } = fakeLlm()
+  const out = await completeText({
+    llm,
+    selection: { provider: 'opencode-go', model: 'deepseek-v4.1-flash' },
+    system: 'sys',
+    prompt: 'hi',
+    sessionId: 'sess-1',
+  })
+  assert.equal(out.text, 'ok')
+  assert.equal(seen[0].sessionId, 'sess-1', '缺这个头上游会 400 MissingSessionID')
+  assert.equal(seen[0].system, 'sys')
+  assert.deepEqual(seen[0].messages, [{ role: 'user', content: [{ type: 'text', text: 'hi' }] }])
+})
+
+test('completeText 默认不发送 temperature / maxTokens', async () => {
+  const { llm, seen } = fakeLlm()
+  await completeText({ llm, selection: { provider: 'p', model: 'm' }, prompt: 'x', sessionId: 's' })
+  assert.equal('temperature' in seen[0], false, 'agent loop 也不发，我们不该自作主张加')
+  assert.equal('maxTokens' in seen[0], false)
+})
+
+test('completeText 显式给了才发', async () => {
+  const { llm, seen } = fakeLlm()
+  await completeText({
+    llm,
+    selection: { provider: 'p', model: 'm' },
+    prompt: 'x',
+    sessionId: 's',
+    temperature: 0.3,
+    maxTokens: 800,
+  })
+  assert.equal(seen[0].temperature, 0.3)
+  assert.equal(seen[0].maxTokens, 800)
+})
+
+test('completeText：上游失败时把原始 message 带进错误', async () => {
+  const { llm } = fakeLlm([
+    { type: 'finish', reason: { kind: 'error', failure: { code: 'INVALID_REQUEST', message: '400: MissingSessionID' } } },
+  ])
+  await assert.rejects(
+    () => completeText({ llm, selection: { provider: 'p', model: 'm' }, prompt: 'x', sessionId: 's' }),
+    (error) => {
+      assert.match(error.message, /INVALID_REQUEST/)
+      assert.match(error.message, /MissingSessionID/, '上游原话必须出现在错误里，否则无法排障')
+      return true
+    },
+  )
+})
+
 
 test('extractJson：从 ```json 包裹与前后解释里抠出对象', () => {
   assert.deepEqual(extractJson('```json\n{"tldr":"x"}\n```'), { tldr: 'x' })

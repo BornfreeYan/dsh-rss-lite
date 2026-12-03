@@ -149,7 +149,8 @@ export async function handleApi(request, deps) {
       }
 
       case 'summarize': {
-        // 面板触发的摘要没有工具上下文，用 DSH 的默认模型
+        // 面板触发的摘要没有工具上下文，用 DSH 的默认模型；
+        // sessionId 交给 service 填稳定的插件级 id（OpenCode 类 provider 需要它做路由）。
         const result = await deps.service.summarize({
           itemId: typeof body.itemId === 'string' ? body.itemId : '',
           url: typeof body.url === 'string' ? body.url : '',

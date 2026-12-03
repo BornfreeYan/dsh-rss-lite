@@ -5,7 +5,7 @@
  */
 
 import { fetch as undiciFetch } from 'undici'
-import { classifyFetchError, RssError } from '../errors.js'
+import { classifyFetchError, enrichDnsFailure, RssError } from '../errors.js'
 
 /**
  * @typedef {object} FetchFeedOptions
@@ -95,7 +95,12 @@ export async function postJson(url, body, options = {}) {
       throw new RssError('parse', '返回的不是合法 JSON。', '接口可能改了，或返回了验证页。', { cause: error })
     }
   } catch (error) {
-    throw classifyFetchError(error, { proxyConfigured: Boolean(options.dispatcher), aborted: timedOut || signal.aborted })
+    // 先分类，直连时再补一次 DNS 诊断：把「连接超时」升级成「DNS 被污染」
+    throw await enrichDnsFailure(
+      classifyFetchError(error, { proxyConfigured: Boolean(options.dispatcher), aborted: timedOut || signal.aborted }),
+      url,
+      { proxyConfigured: Boolean(options.dispatcher) },
+    )
   } finally {
     clearTimeout(timer)
   }
@@ -239,7 +244,8 @@ export async function fetchFeed(url, options = {}) {
     }
   } catch (error) {
     const aborted = timedOut || signal.aborted
-    throw classifyFetchError(error, { proxyConfigured: Boolean(options.proxyConfigured), aborted })
+    const classified = classifyFetchError(error, { proxyConfigured: Boolean(options.proxyConfigured), aborted })
+    throw await enrichDnsFailure(classified, url, { proxyConfigured: Boolean(options.proxyConfigured) })
   } finally {
     clearTimeout(timer)
   }

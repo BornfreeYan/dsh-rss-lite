@@ -86,7 +86,7 @@ export function buildTools({ store, service, runtime, config }) {
       schema: TEXT_OUTPUT,
       render: (_args, value) => {
         if (!value.ok) return textBlock(`添加失败：${value.error.code} — ${value.error.message}${value.error.hint ? `\n${value.error.hint}` : ''}`)
-        const head = value.created ? '已添加' : '该地址已订阅，未重复添加'
+        const head = value.created ? '已添加' : value.note || '该地址已订阅，未重复添加'
         const tail = value.note ? `\n${value.note}` : ''
         return textBlock(`${head}：《${value.feed.name}》 ${value.feed.url}\n本次新增 ${value.itemCount} 条。${tail}`)
       },

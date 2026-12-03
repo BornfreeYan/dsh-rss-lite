@@ -240,7 +240,7 @@ export class RssService {
   async addXSubscription({ handle, url, name, category, networkMode }) {
     const existing = this.store.resolveSource({ url })
     if (existing) {
-      return { source: existing, created: false, itemCount: 0, note: '该 X 账号已订阅，未重复添加。' }
+      return { source: existing, created: false, itemCount: 0, note: `该 X 账号已订阅：「${existing.name}」，未重复添加。` }
     }
 
     let profile = { exists: false, name: '' }
@@ -323,7 +323,12 @@ export class RssService {
     const url = normalizeUrl(converted.url)
     const existing = this.store.resolveSource({ url })
     if (existing) {
-      return { source: existing, created: false, itemCount: 0, note: '该地址已订阅，未重复添加。' }
+      return {
+        source: existing,
+        created: false,
+        itemCount: 0,
+        note: `该地址已订阅：「${existing.name}」，未重复添加。`,
+      }
     }
 
     await this.runtime.beginCycle()

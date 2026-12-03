@@ -9,7 +9,7 @@
  * @module dsh-rss-lite/errors
  */
 
-/** @typedef {'proxy-refused'|'proxy-timeout'|'dns-timeout'|'dns-fail'|'fake-ip'|'dns-private'|'tls'|'socket'|'timeout'|'too-large'|'not-feed'|'auth'|'http-404'|'http-4xx'|'http-5xx'|'rate-limited'|'x-structure'|'parse'|'empty'|'extract-empty'|'transcript-missing'|'transcript-parse'|'llm-unavailable'|'llm-failed'|'internal'} ErrorCode */
+/** @typedef {'proxy-refused'|'proxy-timeout'|'dns-timeout'|'dns-fail'|'fake-ip'|'dns-private'|'tls'|'socket'|'timeout'|'too-large'|'not-feed'|'auth'|'http-404'|'http-4xx'|'http-5xx'|'rate-limited'|'x-structure'|'parse'|'extract-empty'|'transcript-missing'|'transcript-parse'|'llm-unavailable'|'llm-failed'|'internal'} ErrorCode */
 
 export class RssError extends Error {
   /**
@@ -163,4 +163,49 @@ export function describeError(error) {
     return { code: 'internal', message: error instanceof Error ? error.message : String(error), hint: '' }
   }
   return { code: error.code, message: error.message, hint: error.hint }
+}
+
+/** 默认解析器：只取第一条 A/AAAA 记录。 */
+async function defaultResolve(hostname) {
+  const { lookup } = await import('node:dns/promises')
+  const result = await lookup(hostname)
+  return result.address
+}
+
+/**
+ * 直连失败后补一次 DNS 诊断，把「连接超时」升级成能定位病因的话。
+ *
+ * 为什么值得做：DNS 污染与网络不通对用户是**两种完全不同的处置**——
+ * 前者该开代理，后者该查路由器。只报「连接超时」等于把两者混为一谈，
+ * 这正是当初批评 dsh-rss 的那个毛病（见 ADR-0002）。
+ *
+ * @param {RssError} error
+ * @param {string} url
+ * @param {{ proxyConfigured?: boolean, resolve?: (host: string) => Promise<string> }} [options]
+ * @returns {Promise<RssError>}
+ */
+export async function enrichDnsFailure(error, url, options = {}) {
+  // 走代理时本机解析结果无关紧要，不做无谓的查询
+  if (options.proxyConfigured) return error
+  if (!(error instanceof RssError)) return error
+  if (!['timeout', 'dns-fail', 'socket', 'proxy-timeout'].includes(error.code)) return error
+
+  let hostname
+  try {
+    hostname = new URL(url).hostname
+  } catch {
+    return error
+  }
+
+  const probe = await diagnoseResolve(hostname, options.resolve ?? defaultResolve)
+  if (probe.kind !== 'fake-ip' && probe.kind !== 'private') return error
+
+  const extra =
+    probe.kind === 'fake-ip'
+      ? `诊断：${hostname} 被解析到 ${probe.address}（Fake-IP 段），说明本机 DNS 被代理软件接管或已污染。开启系统代理，或把 network.mode 设为 system 后重试。`
+      : `诊断：${hostname} 被解析到内网地址 ${probe.address}，可能被 hosts 或路由器劫持。`
+
+  return new RssError(error.code, error.message, [error.hint, extra].filter(Boolean).join(' '), {
+    cause: error.cause,
+  })
 }

@@ -26,6 +26,7 @@ import { RssError } from '../errors.js'
  *   system?: string,
  *   prompt: string,
  *   sessionId?: string,
+ *   reasoningEffort?: string,
  *   maxTokens?: number,
  *   temperature?: number,
  *   signal?: AbortSignal,
@@ -54,6 +55,7 @@ export async function completeText(input) {
     provider: selection.provider,
     model: selection.model,
     ...(selection.reasoningEffort ? { reasoningEffort: selection.reasoningEffort } : {}),
+    ...(input.reasoningEffort ? { reasoningEffort: input.reasoningEffort } : {}),
     messages: [{ role: 'user', content: [{ type: 'text', text: prompt }] }],
     ...(system ? { system } : {}),
     // 必须传 sessionId：pi-ai 会用它在 OpenCode 类 provider 上加

@@ -103,9 +103,10 @@ function resolveSummarizeConfig(block) {
     enabled: optionalBoolean(block, 'enabled', true),
     provider,
     model,
-    // 默认**不指定**：DSH 会在发请求前用 reasoningEffort 校验模型能力，
-    // 转发一个模型没声明的档位会直接失败。摘要一般不需要高推理档。
-    reasoningEffort: optionalString(block, 'reasoningEffort'),
+    // 默认 low：不指定时推理模型会用默认高档，实测 334 字的文章烧掉 3021 个
+    // reasoning token、耗时近 1 分钟。摘要是压缩任务，不需要深度推理。
+    // 若上游不认这个档位，service 会自动退回「不指定」再试一次。
+    reasoningEffort: optionalString(block, 'reasoningEffort', 'low'),
     language,
     // 用户自主任意控制摘要方式的唯一入口（PRD D-10）：会被拼进系统提示的最后
     instructions: optionalString(block, 'instructions').slice(0, 2000),

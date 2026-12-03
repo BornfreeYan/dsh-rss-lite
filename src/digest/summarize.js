@@ -119,8 +119,11 @@ export function validateSummary(raw, context) {
     .slice(0, 10)
   if (points.length === 0) warnings.push('模型没有给出要点')
 
-  // 金句必须逐字：把空白差异抹平后做包含判断
+  // 金句必须逐字：把空白差异抹平后做包含判断。
+  // 丢弃不计入 warnings——那是模型的改写行为，不是用户需要处理的问题，
+  // 每丢一条就弹一行提示只会变成噪音。数量单独返回，供诊断用。
   const quotes = []
+  let droppedQuotes = 0
   for (const quote of Array.isArray(raw?.quotes) ? raw.quotes : []) {
     const text = String(quote?.text ?? quote ?? '').replace(/\s+/g, ' ').trim()
     if (text === '') continue
@@ -129,7 +132,7 @@ export function validateSummary(raw, context) {
       const at = String(quote?.at ?? '').trim()
       quotes.push(at ? { text, at } : { text })
     } else {
-      warnings.push(`丢弃一条非逐字金句：${text.slice(0, 40)}`)
+      droppedQuotes += 1
     }
   }
 
@@ -146,7 +149,7 @@ export function validateSummary(raw, context) {
     warnings.push(`输出里出现了素材中不存在的链接，已记录：${fabricated.slice(0, 3).join(', ')}`)
   }
 
-  return { summary: { tldr, points, quotes, tags }, warnings, fabricated }
+  return { summary: { tldr, points, quotes, tags }, warnings, fabricated, droppedQuotes }
 }
 
 /**

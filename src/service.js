@@ -35,7 +35,7 @@ import { describeError, RssError } from './errors.js'
 import { fetchFeed } from './net/fetch.js'
 import { feedUrlFor, guessSourceType, normalizeUrl } from './url.js'
 
-/** 简单并发池：抓 20 个源不要一次性开 20 条连接。 */
+/** 抓取封装用的并发池：抓 20 个源不要一次性开 20 条连接。 */
 async function mapLimit(items, limit, worker) {
   const results = new Array(items.length)
   let cursor = 0
@@ -49,6 +49,12 @@ async function mapLimit(items, limit, worker) {
   })
   await Promise.all(runners)
   return results
+}
+
+/** 上游拒绝某个推理档位时，值得去掉档位重试一次。 */
+function isEffortRejection(error) {
+  const text = `${error?.message ?? ''} ${error?.code ?? ''}`
+  return /REASONING|EFFORT|UNSUPPORTED|INVALID_REQUEST|not supported/i.test(text)
 }
 
 export class RssService {
@@ -492,8 +498,9 @@ export class RssService {
     let degraded = ''
     /** @type {string[]} */
     let warnings = []
+    let droppedQuotes = 0
 
-    const ask = async (prompt) => {
+    const runComplete = async (prompt, reasoningEffort) => {
       const output = await completeText({
         llm: this.llmRuntime(),
         selection,
@@ -502,6 +509,7 @@ export class RssService {
         // 没有真实会话时用一个稳定的插件级 id：OpenCode 类 provider 靠这个头做路由，
         // 缺失会被 400 拒掉（`MissingSessionID`）。
         sessionId: input.sessionId || 'rss-lite',
+        reasoningEffort,
         maxTokens: cfg.maxTokens,
         temperature: cfg.temperature,
         signal: input.signal,
@@ -517,6 +525,22 @@ export class RssService {
       return parsed
     }
 
+    /**
+     * 压推理档位。不指定时推理模型会用默认高档——实测一篇 334 字的文章
+     * 烧掉 3021 个 reasoning token、耗时近 1 分钟。摘要是压缩任务，不需要深度推理。
+     * 上游若不认这个档位，去掉档位重试一次（宁可慢，不能失败）。
+     */
+    const ask = async (prompt) => {
+      const effort = cfg.reasoningEffort
+      if (!effort) return runComplete(prompt, undefined)
+      try {
+        return await runComplete(prompt, effort)
+      } catch (error) {
+        if (!isEffortRejection(error)) throw error
+        return runComplete(prompt, undefined)
+      }
+    }
+
     try {
       if (limited.length === 1) {
         const parsed = await ask(
@@ -525,24 +549,28 @@ export class RssService {
         const checked = validateSummary(parsed, { sourceText, itemUrl: url })
         summary = checked.summary
         warnings = checked.warnings
+        droppedQuotes = checked.droppedQuotes ?? 0
       } else {
+        // 逐块摘要**并发**（3 路）：串行时一个 12 块的视频要等 12 次往返，
+        // 每次几十秒，用户体感就是「卡了一分钟」。顺序由下标保证，不依赖完成顺序。
         /** @type {string[]} */
-        const partials = []
-        for (const [index, chunk] of limited.entries()) {
+        const partials = new Array(limited.length).fill('')
+        await mapLimit(limited, 3, async (chunk, index) => {
           const parsed = await ask(
             buildChunkPrompt({ chunk: chunk.text, index, total: limited.length, meta, kind }),
           )
-          // 逐块只保留要点文字，合并时再收敛，避免把长 JSON 全塞回去
-          partials.push(
-            [parsed.tldr ?? '', ...(Array.isArray(parsed.points) ? parsed.points : [])]
-              .filter(Boolean)
-              .join('\n'),
-          )
-        }
+          partials[index] = [
+            parsed.tldr ?? '',
+            ...(Array.isArray(parsed.points) ? parsed.points : []),
+          ]
+            .filter(Boolean)
+            .join('\n')
+        })
         const merged = await ask(buildMergePrompt({ summaries: partials, meta }))
         const checked = validateSummary(merged, { sourceText, itemUrl: url })
         summary = checked.summary
         warnings = checked.warnings
+        droppedQuotes = checked.droppedQuotes ?? 0
       }
     } catch (error) {
       // 失败要「部分可用」：退回抽取式摘要并标明，不整条丢掉（PRD FR-4）。
@@ -567,6 +595,8 @@ export class RssService {
       truncatedChunks,
       chunkTotal,
       thin,
+      // 诊断用，不在面板上渲染：模型改写过的金句数量
+      notes: droppedQuotes > 0 ? [`丢弃 ${droppedQuotes} 条非逐字金句`] : [],
       generatedAt: new Date().toISOString(),
       fromCache: false,
     }

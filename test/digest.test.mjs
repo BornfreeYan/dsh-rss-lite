@@ -169,9 +169,9 @@ test('extractJson：从 ```json 包裹与前后解释里抠出对象', () => {
   assert.equal(extractJson('完全没有 JSON'), null)
 })
 
-test('validateSummary：金句必须逐字，否则丢弃', () => {
+test('validateSummary：金句必须逐字，否则丢弃（且不当作需要用户处理的警告）', () => {
   const source = 'This is the original sentence. And another one here.'
-  const { summary, warnings } = validateSummary(
+  const { summary, warnings, droppedQuotes } = validateSummary(
     {
       tldr: '一句话',
       points: ['要点一'],
@@ -184,7 +184,8 @@ test('validateSummary：金句必须逐字，否则丢弃', () => {
   )
   assert.equal(summary.quotes.length, 1)
   assert.equal(summary.quotes[0].text, 'This is the original sentence.')
-  assert.ok(warnings.some((warning) => warning.includes('非逐字')))
+  assert.equal(droppedQuotes, 1, '丢弃数量单独统计')
+  assert.equal(warnings.length, 0, '模型的改写行为不该弹成用户可见警告')
 })
 
 test('validateSummary：检测到编造链接会记录警告', () => {

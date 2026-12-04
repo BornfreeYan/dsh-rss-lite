@@ -363,7 +363,65 @@ function ItemList({ items, selectedId, t, onSelect, showSource }) {
 
 // ------------------------------------------------------------------ 主体
 
+/**
+ * 错误边界：面板里任何一处渲染抛错，都只让面板变成一条错误提示，
+ * 而不是把整个对话页打黑（用户实测过：黑屏后只能刷新网页）。
+ *
+ * React 没有函数式等价物，只能写类组件。
+ */
+class PanelBoundary extends React.Component {
+  constructor(props) {
+    super(props)
+    this.state = { error: null }
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error }
+  }
+
+  componentDidCatch(error) {
+    // 留在控制台，方便用户贴日志
+    console.error('[dsh-rss-lite] 面板渲染失败：', error)
+  }
+
+  render() {
+    const { t } = this.props
+    if (this.state.error) {
+      return (
+        <div className="dsrl-root">
+          <div className="dsrl-center">
+            <h3>{t('panelCrashed')}</h3>
+            <p className="dsrl-hint">{String(this.state.error?.message ?? this.state.error)}</p>
+            <div className="dsrl-form-actions">
+              <button
+                type="button"
+                className="dsrl-btn dsrl-btn-primary"
+                onClick={() => this.setState({ error: null })}
+              >
+                {t('retryRender')}
+              </button>
+              <button type="button" className="dsrl-btn" onClick={() => window.location.reload()}>
+                {t('reloadPage')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
+
 export function Panel() {
+  const t = useT()
+  return (
+    <PanelBoundary t={t}>
+      <PanelInner />
+    </PanelBoundary>
+  )
+}
+
+function PanelInner() {
   const t = useT()
   const [snapshot, setSnapshot] = React.useState(null)
   const [loading, setLoading] = React.useState(true)
@@ -622,10 +680,12 @@ export function Panel() {
       const checked = result?.result?.checked ?? 0
       const inserted = result?.result?.inserted ?? 0
       const viaRsshub = sources.some((source) => /\/twitter\/user\//.test(source.url ?? ''))
+      const newestAt = result?.result?.newestAt ?? ''
       setNotice({
         kind: 'info',
         text:
           t('refreshDone').replace('{checked}', String(checked)).replace('{inserted}', String(inserted)) +
+          (newestAt ? t('refreshNewest').replace('{time}', formatTime(newestAt, t)) : '') +
           (viaRsshub ? t('refreshSlowHint') : ''),
       })
     },

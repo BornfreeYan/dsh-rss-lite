@@ -24,7 +24,20 @@ const registrations = []
 const log = []
 
 // React 全部能力都在组件内部使用；这里不渲染，所以只给能跑通模块级代码的桩。
+// Component 必须有：错误边界是类组件，类定义在模块加载时就会执行。
+class ReactComponent {
+  constructor(props) {
+    this.props = props ?? {}
+    this.state = {}
+  }
+
+  setState(patch) {
+    this.state = { ...this.state, ...(typeof patch === 'function' ? patch(this.state) : patch) }
+  }
+}
+
 const reactStub = {
+  Component: ReactComponent,
   createElement: () => null,
   Fragment: Symbol('Fragment'),
   useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}],

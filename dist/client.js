@@ -4107,6 +4107,9 @@ var zh_default = {
     tweetQuoted: "\u5F15\u7528\u63A8\u6587",
     tweetVideo: "\u8FD9\u6761\u63A8\u6587\u542B\u89C6\u9891\uFF0C\u8BF7\u5230 X \u4E0A\u89C2\u770B\u3002",
     tweetUnavailable: "\u8FD9\u6761\u63A8\u6587\u7684\u5185\u5BB9\u53D6\u4E0D\u5230\uFF08\u53EF\u80FD\u88AB\u5220\u9664\u6216\u9700\u8981\u767B\u5F55\uFF09",
+    panelCrashed: "\u9762\u677F\u6E32\u67D3\u51FA\u9519\u4E86\uFF08\u4E0D\u662F\u6570\u636E\u7684\u95EE\u9898\uFF0C\u662F\u663E\u793A\u5C42\u7684 bug\uFF09",
+    retryRender: "\u91CD\u8BD5\u6E32\u67D3",
+    reloadPage: "\u91CD\u65B0\u52A0\u8F7D\u9875\u9762",
     openOriginal: "\u6253\u5F00\u539F\u6587",
     retryArticle: "\u91CD\u8BD5",
     videoTitle: "\u89C6\u9891\u6761\u76EE",
@@ -4118,6 +4121,7 @@ var zh_default = {
     imageHint: "\u56FE\u7247\u4E0D\u4F1A\u81EA\u52A8\u52A0\u8F7D\uFF1A\u907F\u514D\u6DF1\u8272\u4E3B\u9898\u523A\u773C\uFF0C\u4E5F\u907F\u514D\u5411\u7B2C\u4E09\u65B9\u66B4\u9732\u4F60\u7684 IP\u3002",
     display: "\u663E\u793A",
     refreshDone: "\u5DF2\u5237\u65B0 {checked} \u4E2A\u6E90\uFF0C\u65B0\u589E {inserted} \u6761",
+    refreshNewest: "\uFF1B\u4E0A\u6E38\u6700\u65B0\u4E00\u6761\uFF1A{time}",
     refreshSlowHint: "\uFF1B\u8BE5\u6E90\u7ECF RSSHub \u8F6C\uFF0C\u5B9E\u4F8B\u9ED8\u8BA4\u7F13\u5B58 5 \u5206\u949F\uFF0C\u521A\u53D1\u7684\u63A8\u6587\u53EF\u80FD\u8FD8\u8981\u7B49\u4E00\u4E0B",
     autoRefresh: "\u81EA\u52A8\u5237\u65B0",
     refreshOff: "\u5173\u95ED\uFF08\u53EA\u624B\u52A8\u5237\u65B0\uFF09",
@@ -4240,6 +4244,9 @@ var en_default = {
     tweetQuoted: "Quoted post",
     tweetVideo: "This post contains a video \u2014 watch it on X.",
     tweetUnavailable: "Could not load this post (deleted or requires sign-in)",
+    panelCrashed: "The panel failed to render (a display bug, not your data)",
+    retryRender: "Try again",
+    reloadPage: "Reload page",
     openOriginal: "Open original",
     retryArticle: "Retry",
     videoTitle: "Video item",
@@ -4251,6 +4258,7 @@ var en_default = {
     imageHint: "Images do not load automatically: easier on the eyes in dark mode, and no IP leak to third parties.",
     display: "Display",
     refreshDone: "Refreshed {checked} source(s), {inserted} new item(s)",
+    refreshNewest: "; newest item upstream: {time}",
     refreshSlowHint: "; this source is served through RSSHub, which caches for 5 minutes, so a just-posted tweet may take a moment",
     autoRefresh: "Auto refresh",
     refreshOff: "Off (manual only)",
@@ -4304,6 +4312,28 @@ var en_default = {
   }
 };
 
+// src/client/time.js
+var TIME_FALLBACK = {
+  timeUnknown: "\u65F6\u95F4\u672A\u77E5",
+  now: "\u521A\u521A",
+  minutesAgo: "{n} \u5206\u949F\u524D",
+  hoursAgo: "{n} \u5C0F\u65F6\u524D",
+  daysAgo: "{n} \u5929\u524D"
+};
+function formatTime(iso, t = (key) => TIME_FALLBACK[key] ?? "") {
+  if (!iso) return t("timeUnknown");
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return t("timeUnknown");
+  const diff = Date.now() - date.getTime();
+  const withCount = (key) => t(key).replace("{n}", String(Math.round(diff / 6e4)));
+  if (diff < 6e4) return t("now");
+  if (diff < 36e5) return withCount("minutesAgo");
+  if (diff < 864e5) return t("hoursAgo").replace("{n}", String(Math.floor(diff / 36e5)));
+  if (diff < 7 * 864e5) return t("daysAgo").replace("{n}", String(Math.floor(diff / 864e5)));
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 // src/client/lib.js
 var API_PATH = "/api/rss-lite/rss";
 var WORDS = { zh: zh_default.ui, en: en_default.ui };
@@ -4334,19 +4364,6 @@ function useT() {
     [language]
   );
 }
-function formatTime(iso, t) {
-  if (!iso) return t("timeUnknown");
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return t("timeUnknown");
-  const diff = Date.now() - date.getTime();
-  const withCount = (key) => t(key).replace("{n}", String(Math.round(diff / 6e4)));
-  if (diff < 6e4) return t("now");
-  if (diff < 36e5) return withCount("minutesAgo");
-  if (diff < 864e5) return t("hoursAgo").replace("{n}", String(Math.floor(diff / 36e5)));
-  if (diff < 7 * 864e5) return t("daysAgo").replace("{n}", String(Math.floor(diff / 864e5)));
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
 async function callApi(path) {
   const response = await fetch(`${API_PATH}${path}`, { credentials: "same-origin", cache: "no-store" });
   if (!response.ok && response.status !== 400) throw new Error(`\u63A5\u53E3\u8FD4\u56DE HTTP ${response.status}`);
@@ -4371,7 +4388,7 @@ function TweetCard({ tweet, url, t }) {
   }
   const quoted = tweet.quoted;
   const quotedUrl = quoted ? `https://x.com/${quoted.author}/status/${quoted.id}` : "";
-  return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-tweet" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-tweet-head" }, /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-tweet-name" }, tweet.name || tweet.author || "X"), tweet.author ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-tweet-handle" }, "@", tweet.author) : null, tweet.createdAt ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-tweet-time" }, formatTime(tweet.createdAt)) : null, /* @__PURE__ */ import_react3.default.createElement("a", { className: "dsrl-btn", href: url, target: "_blank", rel: "noopener noreferrer" }, t("tweetOnX"))), tweet.text ? /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-tweet-text" }, tweet.text) : null, tweet.photos.map((src) => /* @__PURE__ */ import_react3.default.createElement(
+  return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-tweet" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-tweet-head" }, /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-tweet-name" }, tweet.name || tweet.author || "X"), tweet.author ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-tweet-handle" }, "@", tweet.author) : null, tweet.createdAt ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-tweet-time" }, formatTime(tweet.createdAt, t)) : null, /* @__PURE__ */ import_react3.default.createElement("a", { className: "dsrl-btn", href: url, target: "_blank", rel: "noopener noreferrer" }, t("tweetOnX"))), tweet.text ? /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-tweet-text" }, tweet.text) : null, tweet.photos.map((src) => /* @__PURE__ */ import_react3.default.createElement(
     "img",
     {
       key: src,
@@ -5244,7 +5261,38 @@ function ItemList({ items, selectedId, t, onSelect, showSource }) {
     item.excerpt ? /* @__PURE__ */ import_react5.default.createElement("p", { className: "dsrl-item-excerpt" }, item.excerpt) : null
   )));
 }
+var PanelBoundary = class extends import_react5.default.Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+  componentDidCatch(error) {
+    console.error("[dsh-rss-lite] \u9762\u677F\u6E32\u67D3\u5931\u8D25\uFF1A", error);
+  }
+  render() {
+    const { t } = this.props;
+    if (this.state.error) {
+      return /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-root" }, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("panelCrashed")), /* @__PURE__ */ import_react5.default.createElement("p", { className: "dsrl-hint" }, String(this.state.error?.message ?? this.state.error)), /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react5.default.createElement(
+        "button",
+        {
+          type: "button",
+          className: "dsrl-btn dsrl-btn-primary",
+          onClick: () => this.setState({ error: null })
+        },
+        t("retryRender")
+      ), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => window.location.reload() }, t("reloadPage")))));
+    }
+    return this.props.children;
+  }
+};
 function Panel() {
+  const t = useT();
+  return /* @__PURE__ */ import_react5.default.createElement(PanelBoundary, { t }, /* @__PURE__ */ import_react5.default.createElement(PanelInner, null));
+}
+function PanelInner() {
   const t = useT();
   const [snapshot, setSnapshot] = import_react5.default.useState(null);
   const [loading, setLoading] = import_react5.default.useState(true);
@@ -5463,9 +5511,10 @@ function Panel() {
       const checked = result?.result?.checked ?? 0;
       const inserted = result?.result?.inserted ?? 0;
       const viaRsshub = sources.some((source) => /\/twitter\/user\//.test(source.url ?? ""));
+      const newestAt = result?.result?.newestAt ?? "";
       setNotice({
         kind: "info",
-        text: t("refreshDone").replace("{checked}", String(checked)).replace("{inserted}", String(inserted)) + (viaRsshub ? t("refreshSlowHint") : "")
+        text: t("refreshDone").replace("{checked}", String(checked)).replace("{inserted}", String(inserted)) + (newestAt ? t("refreshNewest").replace("{time}", formatTime(newestAt, t)) : "") + (viaRsshub ? t("refreshSlowHint") : "")
       });
     },
     [sources, t]

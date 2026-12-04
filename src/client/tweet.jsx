@@ -30,7 +30,7 @@ export function TweetCard({ tweet, url, t }) {
       <div className="dsrl-tweet-head">
         <span className="dsrl-tweet-name">{tweet.name || tweet.author || 'X'}</span>
         {tweet.author ? <span className="dsrl-tweet-handle">@{tweet.author}</span> : null}
-        {tweet.createdAt ? <span className="dsrl-tweet-time">{formatTime(tweet.createdAt)}</span> : null}
+        {tweet.createdAt ? <span className="dsrl-tweet-time">{formatTime(tweet.createdAt, t)}</span> : null}
         <a className="dsrl-btn" href={url} target="_blank" rel="noopener noreferrer">
           {t('tweetOnX')}
         </a>

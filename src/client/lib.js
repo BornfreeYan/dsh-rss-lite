@@ -50,19 +50,8 @@ export function useT() {
  * @param {string} iso
  * @param {(key: string) => string} t
  */
-export function formatTime(iso, t) {
-  if (!iso) return t('timeUnknown')
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return t('timeUnknown')
-  const diff = Date.now() - date.getTime()
-  const withCount = (key) => t(key).replace('{n}', String(Math.round(diff / 60_000)))
-  if (diff < 60_000) return t('now')
-  if (diff < 3_600_000) return withCount('minutesAgo')
-  if (diff < 86_400_000) return t('hoursAgo').replace('{n}', String(Math.floor(diff / 3_600_000)))
-  if (diff < 7 * 86_400_000) return t('daysAgo').replace('{n}', String(Math.floor(diff / 86_400_000)))
-  const pad = (n) => String(n).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-}
+// formatTime 拆到 ./time.js（纯函数，测试环境不需要 react）
+export { formatTime } from './time.js'
 
 /** @param {string} path */
 export async function callApi(path) {

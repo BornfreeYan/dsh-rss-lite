@@ -186,6 +186,12 @@ export class RssService {
         updated,
         skippedOld,
         feedTitle: feed.title,
+        // 上游这次给到的最新一条的时间。用来回答「是我没刷，还是上游还没有」，
+        // 面板会把这句话显示在刷新提示里。
+        newestAt: feed.items.reduce(
+          (latest, item) => (item.publishedAt && item.publishedAt > latest ? item.publishedAt : latest),
+          '',
+        ),
       }
     } catch (error) {
       const described = describeError(error)
@@ -225,6 +231,11 @@ export class RssService {
       checked: results.length,
       inserted,
       failed: failed.length,
+      // 所有源里最新的那条：面板据此告诉用户「上游最新到哪一刻」
+      newestAt: results.reduce(
+        (latest, result) => (result.newestAt && result.newestAt > latest ? result.newestAt : latest),
+        '',
+      ),
       results,
       revision: this.store.revision(),
     }

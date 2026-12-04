@@ -16,10 +16,15 @@ import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 import { stripFrontmatter, stripLeadingMetadataBlock } from './text.js'
 
-/** 直接剔掉：样式表、脚本、表单控件、以及能外链资源的标签。 */
+/**
+ * 直接剔掉：样式表、脚本、表单控件、以及能外链资源的标签。
+ *
+ * `source` 不在列表里：`<picture><source srcset>` 是响应式图片的正常写法，
+ * 剔掉它会让整张图失去地址（P7）。`video/audio` 仍然剔除——我们不播放媒体。
+ */
 const FORBID_TAGS = [
   'style', 'script', 'iframe', 'object', 'embed', 'form', 'input',
-  'button', 'textarea', 'select', 'link', 'meta', 'base', 'video', 'audio', 'source',
+  'button', 'textarea', 'select', 'link', 'meta', 'base', 'video', 'audio',
 ]
 
 /**
@@ -29,19 +34,40 @@ const FORBID_TAGS = [
  * @returns {string}
  */
 
-/** style 属性也剔掉：正文的排版由我们的 .dsrl-prose 决定，否则深色主题会被打乱。 */
-const FORBID_ATTR = ['style', 'srcset', 'sizes', 'onerror', 'onload', 'onclick']
+/**
+ * style 属性剔掉：正文的排版由我们的 .dsrl-prose 决定，否则深色主题会被打乱。
+ * `srcset`/`sizes` 放行：它们只是一组 URL，浏览器自己挑最合适的尺寸（P7）。
+ */
+const FORBID_ATTR = ['style', 'onerror', 'onload', 'onclick']
+
+/**
+ * 正文里是否有我们跑不了的东西（脚本 / 内联样式）。
+ *
+ * 这类内容一律不执行——阅读器不承担运行第三方代码的责任。检测出来只是为了
+ * 告诉用户「去原文看」，而不是静默地留一片空白（note-diagrams 小组件就是这样）。
+ *
+ * @param {string} html
+ * @returns {boolean}
+ */
+function hasInteractiveEmbed(html) {
+  return /<script[\s>]/i.test(html) || /<style[\s>]/i.test(html) || /<!--\s*embed\b/i.test(html)
+}
 
 /**
  * @param {{ html?: string, markdown?: string, plain?: boolean }} input
- * @param {string} imageLabel 占位条上的文案
- * @returns {{ html: string, headings: { id: string, level: number, text: string }[] }}
+ * @param {{ imageLabel: string, autoLoad?: boolean }} [options]
+ * @returns {{ html: string, headings: { id: string, level: number, text: string }[], interactive: boolean }}
  */
-export function prepareArticle(input, imageLabel) {
+export function prepareArticle(input, options = {}) {
+  const imageLabel = options.imageLabel ?? 'image'
+  const autoLoad = options.autoLoad !== false
   const source = input?.plain
     ? stripLeadingMetadataBlock(stripFrontmatter(input.markdown))
     : String(input?.html ?? '')
-  if (source === '') return { html: '', headings: [] }
+  if (source === '') return { html: '', headings: [], interactive: false }
+
+  // 必须在净化之前判断：DOMPurify 会把 script/style 整个删掉，之后就没证据了
+  const interactive = hasInteractiveEmbed(source)
 
   let raw = source
   if (input?.plain) {
@@ -62,11 +88,36 @@ export function prepareArticle(input, imageLabel) {
 
   const doc = new DOMParser().parseFromString(clean, 'text/html')
 
-  // 图片 → 占位按钮（保留 data-src，点了才真正加载）
+  // 图片：
+  //  - 默认自动加载（逐张点开太打断阅读），但要 lazy + 不传 referrer；
+  //  - autoLoadImages: false 时退回「点击加载」占位条。
   for (const img of doc.querySelectorAll('img')) {
-    const src = img.getAttribute('src') ?? ''
+    let src = (img.getAttribute('src') ?? '').trim()
+    // <picture><source srcset="a.jpg 1x, a@2x.jpg 2x"><img src=""> —— 地址只在 source 里
+    if (src === '') {
+      const picture = img.parentElement?.tagName === 'PICTURE' ? img.parentElement : null
+      const srcset = picture
+        ? Array.from(picture.querySelectorAll('source'))
+            .map((node) => node.getAttribute('srcset') ?? '')
+            .find((value) => value.trim() !== '') ?? ''
+        : ''
+      src = srcset.split(',')[0]?.trim().split(/\s+/)[0] ?? ''
+    }
     if (src === '') {
       img.remove()
+      continue
+    }
+    // 协议相对地址（//cdn.example/a.jpg）在 file:// 或本地页面里会失效
+    if (src.startsWith('//')) src = `https:${src}`
+    img.setAttribute('src', src)
+
+    if (autoLoad) {
+      img.setAttribute('loading', 'lazy')
+      img.setAttribute('decoding', 'async')
+      // 不把「你从哪个页面来」带给图床：少一个指纹、少一次热链校验被拒的机会
+      img.setAttribute('referrerpolicy', 'no-referrer')
+      img.removeAttribute('width')
+      img.removeAttribute('height')
       continue
     }
     const alt = (img.getAttribute('alt') ?? '').trim()
@@ -95,14 +146,16 @@ export function prepareArticle(input, imageLabel) {
     headings.push({ id, level: Number(node.tagName.slice(1)), text })
   }
 
-  return { html: doc.body.innerHTML, headings }
+  return { html: doc.body.innerHTML, headings, interactive }
 }
 
 /**
  * @param {{ html: string, imageLabel?: string }} props
  */
-export function ArticleBody({ html }) {
-  // 图片占位是原生 DOM 节点，点击用事件委托处理
+export function ArticleBody({ html, imageLabel = 'image' }) {
+  const ref = React.useRef(null)
+
+  // 占位条（autoLoadImages=false 时才有）点击后换成真图
   const onClick = React.useCallback((event) => {
     const holder = event.target?.closest?.('.dsrl-img-holder')
     if (!holder) return
@@ -111,10 +164,36 @@ export function ArticleBody({ html }) {
     const img = document.createElement('img')
     img.src = src
     img.loading = 'lazy'
+    img.referrerPolicy = 'no-referrer'
     img.alt = holder.textContent ?? ''
     holder.replaceWith(img)
   }, [])
 
+  // 自动加载时，坏图不该留一片空白：error 不冒泡，所以用捕获阶段监听
+  React.useEffect(() => {
+    const node = ref.current
+    if (!node) return
+    const onError = (event) => {
+      const img = event.target
+      if (!(img instanceof HTMLImageElement)) return
+      if (img.dataset.failed === '1') return
+      img.dataset.failed = '1'
+      const holder = document.createElement('span')
+      holder.className = 'dsrl-img-holder dsrl-img-broken'
+      holder.textContent = imageLabel
+      img.replaceWith(holder)
+    }
+    node.addEventListener('error', onError, true)
+    return () => node.removeEventListener('error', onError, true)
+  }, [imageLabel])
+
   // eslint-disable-next-line react/no-danger -- 已用 DOMPurify 净化
-  return <div className="dsrl-prose" onClick={onClick} dangerouslySetInnerHTML={{ __html: html }} />
+  return (
+    <div
+      ref={ref}
+      className="dsrl-prose"
+      onClick={onClick}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  )
 }

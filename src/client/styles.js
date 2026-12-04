@@ -261,7 +261,23 @@ export const CSS = `
   overflow-x: auto;
 }
 .dsrl-prose pre code { padding: 0; background: transparent; font-size: 12.5px; line-height: 1.6; }
-.dsrl-prose img, .dsrl-prose figure { max-width: 100%; border-radius: 8px; }
+/* 自动加载的图片：块级 + 限宽 + 圆角；透明 PNG 在深色下也给个底色垫着 */
+.dsrl-prose img {
+  display: block; margin: 0.9em 0; max-width: 100%; height: auto;
+  border-radius: 8px; background: var(--dsrl-surface);
+}
+.dsrl-prose figure { margin: 0.9em 0; }
+.dsrl-prose figcaption { margin-top: 4px; font-size: 12px; color: var(--dsrl-muted); }
+.dsrl-img-broken { cursor: default; border-style: solid; opacity: 0.8; }
+/* 含交互内容的提示条：不阻断阅读，但要说清"这里本来有东西，我们不跑它" */
+.dsrl-embed-warn {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 12px 0 16px; padding: 10px 12px;
+  border: 1px solid var(--dsrl-border); border-left: 3px solid #d19a3d;
+  border-radius: 8px; background: var(--dsrl-surface);
+  font-size: 13px; color: var(--dsrl-muted);
+}
+.dsrl-embed-warn .dsrl-btn { margin-left: auto; }
 .dsrl-prose table { width: 100%; border-collapse: collapse; margin: 0 0 1em; font-size: 13px; }
 .dsrl-prose th, .dsrl-prose td { padding: 6px 9px; border: 1px solid var(--dsrl-border); text-align: left; }
 .dsrl-prose th { background: var(--dsrl-surface); font-weight: 600; }

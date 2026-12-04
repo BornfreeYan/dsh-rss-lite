@@ -3893,13 +3893,18 @@ var FORBID_TAGS = [
   "meta",
   "base",
   "video",
-  "audio",
-  "source"
+  "audio"
 ];
-var FORBID_ATTR = ["style", "srcset", "sizes", "onerror", "onload", "onclick"];
-function prepareArticle(input, imageLabel) {
+var FORBID_ATTR = ["style", "onerror", "onload", "onclick"];
+function hasInteractiveEmbed(html2) {
+  return /<script[\s>]/i.test(html2) || /<style[\s>]/i.test(html2) || /<!--\s*embed\b/i.test(html2);
+}
+function prepareArticle(input, options = {}) {
+  const imageLabel = options.imageLabel ?? "image";
+  const autoLoad = options.autoLoad !== false;
   const source = input?.plain ? stripLeadingMetadataBlock(stripFrontmatter(input.markdown)) : String(input?.html ?? "");
-  if (source === "") return { html: "", headings: [] };
+  if (source === "") return { html: "", headings: [], interactive: false };
+  const interactive = hasInteractiveEmbed(source);
   let raw = source;
   if (input?.plain) {
     try {
@@ -3916,9 +3921,24 @@ function prepareArticle(input, imageLabel) {
   });
   const doc = new DOMParser().parseFromString(clean, "text/html");
   for (const img of doc.querySelectorAll("img")) {
-    const src = img.getAttribute("src") ?? "";
+    let src = (img.getAttribute("src") ?? "").trim();
+    if (src === "") {
+      const picture = img.parentElement?.tagName === "PICTURE" ? img.parentElement : null;
+      const srcset = picture ? Array.from(picture.querySelectorAll("source")).map((node) => node.getAttribute("srcset") ?? "").find((value) => value.trim() !== "") ?? "" : "";
+      src = srcset.split(",")[0]?.trim().split(/\s+/)[0] ?? "";
+    }
     if (src === "") {
       img.remove();
+      continue;
+    }
+    if (src.startsWith("//")) src = `https:${src}`;
+    img.setAttribute("src", src);
+    if (autoLoad) {
+      img.setAttribute("loading", "lazy");
+      img.setAttribute("decoding", "async");
+      img.setAttribute("referrerpolicy", "no-referrer");
+      img.removeAttribute("width");
+      img.removeAttribute("height");
       continue;
     }
     const alt = (img.getAttribute("alt") ?? "").trim();
@@ -3941,9 +3961,10 @@ function prepareArticle(input, imageLabel) {
     node.setAttribute("id", id);
     headings.push({ id, level: Number(node.tagName.slice(1)), text: text2 });
   }
-  return { html: doc.body.innerHTML, headings };
+  return { html: doc.body.innerHTML, headings, interactive };
 }
-function ArticleBody({ html: html2 }) {
+function ArticleBody({ html: html2, imageLabel = "image" }) {
+  const ref = import_react.default.useRef(null);
   const onClick = import_react.default.useCallback((event) => {
     const holder = event.target?.closest?.(".dsrl-img-holder");
     if (!holder) return;
@@ -3952,10 +3973,35 @@ function ArticleBody({ html: html2 }) {
     const img = document.createElement("img");
     img.src = src;
     img.loading = "lazy";
+    img.referrerPolicy = "no-referrer";
     img.alt = holder.textContent ?? "";
     holder.replaceWith(img);
   }, []);
-  return /* @__PURE__ */ import_react.default.createElement("div", { className: "dsrl-prose", onClick, dangerouslySetInnerHTML: { __html: html2 } });
+  import_react.default.useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const onError = (event) => {
+      const img = event.target;
+      if (!(img instanceof HTMLImageElement)) return;
+      if (img.dataset.failed === "1") return;
+      img.dataset.failed = "1";
+      const holder = document.createElement("span");
+      holder.className = "dsrl-img-holder dsrl-img-broken";
+      holder.textContent = imageLabel;
+      img.replaceWith(holder);
+    };
+    node.addEventListener("error", onError, true);
+    return () => node.removeEventListener("error", onError, true);
+  }, [imageLabel]);
+  return /* @__PURE__ */ import_react.default.createElement(
+    "div",
+    {
+      ref,
+      className: "dsrl-prose",
+      onClick,
+      dangerouslySetInnerHTML: { __html: html2 }
+    }
+  );
 }
 
 // src/client/styles.js
@@ -4209,7 +4255,23 @@ var CSS = `
   overflow-x: auto;
 }
 .dsrl-prose pre code { padding: 0; background: transparent; font-size: 12.5px; line-height: 1.6; }
-.dsrl-prose img, .dsrl-prose figure { max-width: 100%; border-radius: 8px; }
+/* \u81EA\u52A8\u52A0\u8F7D\u7684\u56FE\u7247\uFF1A\u5757\u7EA7 + \u9650\u5BBD + \u5706\u89D2\uFF1B\u900F\u660E PNG \u5728\u6DF1\u8272\u4E0B\u4E5F\u7ED9\u4E2A\u5E95\u8272\u57AB\u7740 */
+.dsrl-prose img {
+  display: block; margin: 0.9em 0; max-width: 100%; height: auto;
+  border-radius: 8px; background: var(--dsrl-surface);
+}
+.dsrl-prose figure { margin: 0.9em 0; }
+.dsrl-prose figcaption { margin-top: 4px; font-size: 12px; color: var(--dsrl-muted); }
+.dsrl-img-broken { cursor: default; border-style: solid; opacity: 0.8; }
+/* \u542B\u4EA4\u4E92\u5185\u5BB9\u7684\u63D0\u793A\u6761\uFF1A\u4E0D\u963B\u65AD\u9605\u8BFB\uFF0C\u4F46\u8981\u8BF4\u6E05"\u8FD9\u91CC\u672C\u6765\u6709\u4E1C\u897F\uFF0C\u6211\u4EEC\u4E0D\u8DD1\u5B83" */
+.dsrl-embed-warn {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 12px 0 16px; padding: 10px 12px;
+  border: 1px solid var(--dsrl-border); border-left: 3px solid #d19a3d;
+  border-radius: 8px; background: var(--dsrl-surface);
+  font-size: 13px; color: var(--dsrl-muted);
+}
+.dsrl-embed-warn .dsrl-btn { margin-left: auto; }
 .dsrl-prose table { width: 100%; border-collapse: collapse; margin: 0 0 1em; font-size: 13px; }
 .dsrl-prose th, .dsrl-prose td { padding: 6px 9px; border: 1px solid var(--dsrl-border); text-align: left; }
 .dsrl-prose th { background: var(--dsrl-surface); font-weight: 600; }
@@ -4441,6 +4503,8 @@ var zh_default = {
     videoTitle: "\u89C6\u9891\u6761\u76EE",
     videoHint: "\u89C6\u9891\u4E0D\u505A\u672C\u9875\u9605\u8BFB\u2014\u2014\u5B57\u5E55\u6CA1\u6709\u753B\u9762\u548C\u65F6\u95F4\u8F74\uFF0C\u8BFB\u8D77\u6765\u662F\u6298\u78E8\u3002\u70B9\u300C\u8DF3\u8F6C\u300D\u53BB\u89C6\u9891\u9875\u9762\u770B\u3002",
     loadImage: "\u70B9\u51FB\u52A0\u8F7D\u56FE\u7247",
+    embedBlocked: "\u8FD9\u7BC7\u542B\u4EA4\u4E92\u5185\u5BB9\uFF08\u811A\u672C\u6216\u5185\u8054\u6837\u5F0F\uFF09\uFF0C\u9605\u8BFB\u6A21\u5F0F\u4E0D\u4F1A\u8FD0\u884C\u5B83\u2014\u2014\u8BF7\u6253\u5F00\u539F\u6587\u67E5\u770B\u3002",
+    imgFailed: "\u56FE\u7247\u52A0\u8F7D\u5931\u8D25\uFF08\u53EF\u80FD\u9700\u8981\u4EE3\u7406\u6216\u8BE5\u56FE\u5E8A\u7981\u6B62\u5916\u94FE\uFF09",
     imageHint: "\u56FE\u7247\u4E0D\u4F1A\u81EA\u52A8\u52A0\u8F7D\uFF1A\u907F\u514D\u6DF1\u8272\u4E3B\u9898\u523A\u773C\uFF0C\u4E5F\u907F\u514D\u5411\u7B2C\u4E09\u65B9\u66B4\u9732\u4F60\u7684 IP\u3002",
     display: "\u663E\u793A",
     hideRead: "\u4E0D\u663E\u793A\u5DF2\u8BFB\u6587\u7AE0",
@@ -4558,6 +4622,8 @@ var en_default = {
     videoTitle: "Video item",
     videoHint: "Videos are not read in place \u2014 transcripts without picture or timeline are painful. Click Open to watch it.",
     loadImage: "Click to load image",
+    embedBlocked: "This post contains interactive content (scripts or inline styles) that the reading view does not run \u2014 open the original to view it.",
+    imgFailed: "Image failed to load (a proxy may be needed, or the host blocks hotlinking)",
     imageHint: "Images do not load automatically: easier on the eyes in dark mode, and no IP leak to third parties.",
     display: "Display",
     hideRead: "Hide read items",
@@ -4937,15 +5003,15 @@ function SummaryBlock({ summary, t }) {
   const tags = Array.isArray(data.tags) ? data.tags : [];
   return /* @__PURE__ */ import_react4.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-summary-tldr" }, data.tldr || t("summaryFailed")), points.length > 0 ? /* @__PURE__ */ import_react4.default.createElement("ul", { className: "dsrl-summary-points" }, points.map((point, index) => /* @__PURE__ */ import_react4.default.createElement("li", { key: index }, point))) : null, quotes.length > 0 ? /* @__PURE__ */ import_react4.default.createElement("ul", { className: "dsrl-quotes" }, quotes.map((quote, index) => /* @__PURE__ */ import_react4.default.createElement("li", { className: "dsrl-quote", key: index }, quote.at ? /* @__PURE__ */ import_react4.default.createElement("time", null, quote.at) : null, quote.text))) : null, tags.length > 0 ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-tags" }, tags.map((tag, index) => /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-tag", key: index }, tag))) : null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-summary-meta" }, summary.degraded === "local" ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, t("summaryLocal")) : null, summary.basis === "description" ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, t("basedOnDescription")) : null, summary.fromCache ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, t("summaryCached")) : null, summary.thin ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, t("summaryThin")) : null, summary.truncatedChunks > 0 ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, t("summaryTruncated"), " ", summary.chunkTotal - summary.truncatedChunks, "/", summary.chunkTotal) : null, summary.model ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, summary.model) : null), summary.warnings?.length ? /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-warn" }, summary.warnings.map((warning, index) => /* @__PURE__ */ import_react4.default.createElement("span", { key: index }, warning))) : null);
 }
-function DetailPane({ item, t, summary, summarizing, article, busy, onSummarize, onStar, onToggleRead, onRetryArticle }) {
+function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImages, onSummarize, onStar, onToggleRead, onRetryArticle }) {
   const video = isVideoUrl(item.url);
   const readingMinutes = article.data?.markdownChars ? Math.max(1, Math.round(article.data.markdownChars / 500)) : 0;
   const prepared = import_react4.default.useMemo(
     () => article.status === "ready" && !video ? prepareArticle(
       { html: article.data?.html, markdown: article.data?.markdown, plain: article.data?.plain },
-      t("loadImage")
-    ) : { html: "", headings: [] },
-    [article, video, t]
+      { imageLabel: t("loadImage"), autoLoad: autoLoadImages }
+    ) : { html: "", headings: [], interactive: false },
+    [article, video, t, autoLoadImages]
   );
   const [tocOpen, setTocOpen] = import_react4.default.useState(false);
   import_react4.default.useEffect(() => {
@@ -4965,7 +5031,7 @@ function DetailPane({ item, t, summary, summarizing, article, busy, onSummarize,
       onClick: () => jumpTo(heading.id)
     },
     heading.text
-  ))) : null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-detail-scroll" }, summary ? /* @__PURE__ */ import_react4.default.createElement(SummaryBlock, { summary, t }) : /* @__PURE__ */ import_react4.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-summary-empty" }, /* @__PURE__ */ import_react4.default.createElement("span", null, t("noSummary")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summaryCta")))), video ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("videoTitle")), /* @__PURE__ */ import_react4.default.createElement("p", null, t("videoHint")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn dsrl-btn-primary", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump"))) : article.status === "loading" ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-skeleton" }, t("articleLoading")) : article.status === "error" ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("articleFailed")), /* @__PURE__ */ import_react4.default.createElement("p", null, article.error), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => onRetryArticle(item) }, t("retryArticle")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal")))) : article.status === "ready" ? prepared.html ? /* @__PURE__ */ import_react4.default.createElement(ArticleBody, { html: prepared.html }) : /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("articleEmpty")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null));
+  ))) : null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-detail-scroll" }, summary ? /* @__PURE__ */ import_react4.default.createElement(SummaryBlock, { summary, t }) : /* @__PURE__ */ import_react4.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-summary-empty" }, /* @__PURE__ */ import_react4.default.createElement("span", null, t("noSummary")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summaryCta")))), video ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("videoTitle")), /* @__PURE__ */ import_react4.default.createElement("p", null, t("videoHint")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn dsrl-btn-primary", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump"))) : article.status === "loading" ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-skeleton" }, t("articleLoading")) : article.status === "error" ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("articleFailed")), /* @__PURE__ */ import_react4.default.createElement("p", null, article.error), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => onRetryArticle(item) }, t("retryArticle")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal")))) : article.status === "ready" ? prepared.html ? /* @__PURE__ */ import_react4.default.createElement(import_react4.default.Fragment, null, prepared.interactive ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-embed-warn" }, /* @__PURE__ */ import_react4.default.createElement("span", null, t("embedBlocked")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null, /* @__PURE__ */ import_react4.default.createElement(ArticleBody, { html: prepared.html, imageLabel: t("imgFailed") })) : /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("articleEmpty")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null));
 }
 function NavPane({ sources, items, total, unread, view, sourceId, t, onView, onSource }) {
   const groups = groupByCategory(sources, t("uncategorized"));
@@ -5294,6 +5360,7 @@ function Panel() {
       summarizing: summarizing !== "" && summarizing === selected.id,
       article,
       busy: busy !== "",
+      autoLoadImages: snapshot?.config?.autoLoadImages !== false,
       onSummarize,
       onStar,
       onToggleRead,

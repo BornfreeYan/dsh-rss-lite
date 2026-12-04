@@ -203,6 +203,12 @@ export function resolveConfig(raw) {
       }),
     },
     summarize: resolveSummarizeConfig(summarize),
+    // 阅读模式
+    reading: {
+      // 正文图片是否自动加载。默认 true：一篇二十张图的文章逐张点开太打断阅读
+      // （用户明确要求）。代价是浏览器会向图片所在主机暴露 IP 与"你在读这篇"。
+      autoLoadImages: optionalBoolean(section(root, 'reading'), 'autoLoadImages', true),
+    },
     // RSSHub 实例（B 站等需要镜像的源）。空 = 不猜，要求用户提供。
     rsshub: {
       baseUrl: optionalString(section(root, 'rsshub'), 'baseUrl'),

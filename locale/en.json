@@ -67,6 +67,8 @@
     "videoTitle": "Video item",
     "videoHint": "Videos are not read in place — transcripts without picture or timeline are painful. Click Open to watch it.",
     "loadImage": "Click to load image",
+    "embedBlocked": "This post contains interactive content (scripts or inline styles) that the reading view does not run — open the original to view it.",
+    "imgFailed": "Image failed to load (a proxy may be needed, or the host blocks hotlinking)",
     "imageHint": "Images do not load automatically: easier on the eyes in dark mode, and no IP leak to third parties.",
     "display": "Display",
     "hideRead": "Hide read items",

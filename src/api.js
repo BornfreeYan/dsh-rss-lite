@@ -51,6 +51,8 @@ function snapshot(deps, query = {}) {
       retentionDays: config.items.retentionDays,
       pageSize: config.items.pageSize,
       networkMode: config.network.mode,
+      // 正文图片是否自动加载（客户端渲染正文时用）
+      autoLoadImages: config.reading?.autoLoadImages !== false,
     },
     // 面板里可改的运行期设置（模型 / 语言 / 全局提示词）
     settings: typeof deps.service.settings === 'function' ? deps.service.settings() : {},

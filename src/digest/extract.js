@@ -48,7 +48,10 @@ export async function extractArticle(input) {
 
   let result
   try {
-    result = await Defuddle(html, url, { markdown: true })
+    // 注意：**不要**传 markdown: true。实测（defuddle 0.x，OpenAI 那篇对比表格）：
+    // markdown 模式会把 <table> 和 <figure> 从 content 里删掉，阅读视图就只剩段落。
+    // 不传时同一次抽取能拿到 table/figure，markdown 字段仍由 content 兜底。
+    result = await Defuddle(html, url, {})
   } catch (error) {
     throw new RssError('extract-empty', '正文抽取失败。', `defuddle 解析异常：${error?.message ?? error}`, { cause: error })
   }

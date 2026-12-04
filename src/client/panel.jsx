@@ -106,7 +106,7 @@ function SummaryBlock({ summary, t }) {
 
 // ------------------------------------------------------------------ 详情
 
-function DetailPane({ item, t, summary, summarizing, article, busy, onSummarize, onStar, onToggleRead, onRetryArticle }) {
+function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImages, onSummarize, onStar, onToggleRead, onRetryArticle }) {
   const video = isVideoUrl(item.url)
   const readingMinutes = article.data?.markdownChars ? Math.max(1, Math.round(article.data.markdownChars / 500)) : 0
 
@@ -116,10 +116,10 @@ function DetailPane({ item, t, summary, summarizing, article, busy, onSummarize,
       article.status === 'ready' && !video
         ? prepareArticle(
             { html: article.data?.html, markdown: article.data?.markdown, plain: article.data?.plain },
-            t('loadImage'),
+            { imageLabel: t('loadImage'), autoLoad: autoLoadImages },
           )
-        : { html: '', headings: [] },
-    [article, video, t],
+        : { html: '', headings: [], interactive: false },
+    [article, video, t, autoLoadImages],
   )
   const [tocOpen, setTocOpen] = React.useState(false)
   React.useEffect(() => {
@@ -222,7 +222,17 @@ function DetailPane({ item, t, summary, summarizing, article, busy, onSummarize,
           </div>
         ) : article.status === 'ready' ? (
           prepared.html ? (
-            <ArticleBody html={prepared.html} />
+            <>
+              {prepared.interactive ? (
+                <div className="dsrl-embed-warn">
+                  <span>{t('embedBlocked')}</span>
+                  <a className="dsrl-btn" href={item.url} target="_blank" rel="noopener noreferrer">
+                    {t('openOriginal')}
+                  </a>
+                </div>
+              ) : null}
+              <ArticleBody html={prepared.html} imageLabel={t('imgFailed')} />
+            </>
           ) : (
             <div className="dsrl-center">
               <h3>{t('articleEmpty')}</h3>
@@ -681,6 +691,7 @@ export function Panel() {
               summarizing={summarizing !== '' && summarizing === selected.id}
               article={article}
               busy={busy !== ''}
+              autoLoadImages={snapshot?.config?.autoLoadImages !== false}
               onSummarize={onSummarize}
               onStar={onStar}
               onToggleRead={onToggleRead}

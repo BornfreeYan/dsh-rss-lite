@@ -53,7 +53,7 @@ apply(ctx, {
 
 const names = Object.keys(tools)
 console.log(`已注册工具（${names.length}）：${names.join(', ')}`)
-if (names.length !== 9) throw new Error(`期望 9 个工具，实际 ${names.length}`)
+if (names.length !== 10) throw new Error(`期望 10 个工具，实际 ${names.length}`)
 for (const toolName of names) {
   if (!toolName.startsWith('rsslite_')) throw new Error(`工具名必须带 rsslite_ 前缀：${toolName}`)
 }

@@ -382,5 +382,114 @@ export function buildTools({ store, service, runtime, config }) {
     },
   })
 
+  tools.push({
+    name: 'rsslite_inbox',
+    description:
+      '列出本地库里**已抓取的条目**（默认只看未读，跨源）。回答「有多少未读」「未读都讲了什么」用它：读的是库里已有的数据，**不联网、不调模型**。每条带订阅源自带的 L0 摘要；若某条 hasExcerpt=false，说明该源没提供摘要，要内容得对这个 id 调 rsslite_summarize。',
+    parameters: {
+      type: 'object',
+      properties: {
+        limit: { type: 'number', description: '最多返回几条，默认 20，上限 100' },
+        sourceId: { type: 'string', description: '只看某个订阅（id 来自 rsslite_list）' },
+        category: { type: 'string', description: '只看某个分类' },
+        unreadOnly: { type: 'boolean', description: '默认 true；设 false 则已读也一起列' },
+      },
+      additionalProperties: false,
+    },
+    output: {
+      schema: TEXT_OUTPUT,
+      render: (_args, value) => textBlock(renderInbox(value)),
+    },
+    async execute(args) {
+      try {
+        const unreadOnly = args.unreadOnly !== false
+        const want = Math.min(Math.max(Number(args.limit) || 20, 1), 100)
+        const sourceId = typeof args.sourceId === 'string' && args.sourceId !== '' ? args.sourceId : ''
+        const category = typeof args.category === 'string' ? args.category.trim() : ''
+
+        const sources = store.listSources()
+        /** @type {Map<string, any>} */
+        const byId = new Map(sources.map((source) => [source.id, source]))
+
+        // 按分类过滤时先多取再筛，否则 LIMIT 会先切掉本该保留的行
+        let rows = store.listItems({
+          unreadOnly,
+          sourceId: sourceId || undefined,
+          limit: category === '' ? want : 500,
+        })
+        if (category !== '') {
+          rows = rows.filter((row) => (byId.get(row.sourceId)?.category ?? '') === category).slice(0, want)
+        }
+
+        const counts = store.counts()
+        const items = rows.map((row) => ({
+          id: row.id,
+          title: row.title,
+          url: row.url,
+          source: row.sourceName,
+          category: byId.get(row.sourceId)?.category ?? '',
+          publishedAt: row.publishedAt,
+          excerpt: row.excerpt,
+          // 关键字段：agent 靠它决定「直接汇总」还是「必须逐条抓正文」
+          hasExcerpt: row.excerpt !== '',
+          read: row.read,
+        }))
+
+        return {
+          ok: true,
+          error: null,
+          scope: unreadOnly ? 'unread' : 'all',
+          totalUnread: counts.unread ?? 0,
+          totalItems: counts.items ?? counts.total ?? 0,
+          returned: items.length,
+          missingExcerpt: items.filter((item) => !item.hasExcerpt).length,
+          items,
+        }
+      } catch (error) {
+        return { ok: false, items: [], returned: 0, error: describeError(error) }
+      }
+    },
+  })
+
   return tools
+}
+
+/**
+ * @param {any} value
+ * @returns {string}
+ */
+function renderInbox(value) {
+  if (value.error) return `读取条目失败：${value.error.message}`
+  if (value.returned === 0) {
+    return value.scope === 'all'
+      ? '库里还没有条目。先刷新订阅源（面板上的 🔄，或让 agent 调 rsslite_fetch）。'
+      : `当前没有未读条目（库里共 ${value.totalItems} 条）。`
+  }
+
+  const lines = [
+    value.scope === 'all'
+      ? `库里共 ${value.totalItems} 条，本次返回 ${value.returned} 条：`
+      : `未读 ${value.totalUnread} 条，本次返回 ${value.returned} 条：`,
+  ]
+
+  value.items.forEach((item, index) => {
+    lines.push('')
+    lines.push(`${index + 1}. ${item.title}`)
+    lines.push(
+      `   ${item.source}${item.category ? ` · ${item.category}` : ''} · ${formatTime(item.publishedAt)}${
+        item.read ? ' · 已读' : ''
+      }`,
+    )
+    lines.push(`   ${item.hasExcerpt ? item.excerpt : '（该源没有自带摘要，只有标题）'}`)
+    lines.push(`   id: ${item.id}`)
+  })
+
+  if (value.missingExcerpt > 0) {
+    lines.push('')
+    lines.push(
+      `其中 ${value.missingExcerpt} 条没有自带摘要。要讲内容得对这些 id 调 rsslite_summarize（会联网抓正文并调模型）。`,
+    )
+  }
+
+  return lines.join('\n')
 }

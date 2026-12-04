@@ -44,6 +44,38 @@ export const CSS = `
 .dsrl-splitter:hover::after,
 .dsrl-splitter:active::after { background: var(--dsrl-accent); width: 2px; }
 
+/* ---------------------------------------------------------------- 推文卡片 */
+.dsrl-tweet { max-width: 640px; margin: 8px 0 24px; }
+.dsrl-tweet-head {
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  padding-bottom: 10px; border-bottom: 1px solid var(--dsrl-border); margin-bottom: 12px;
+}
+.dsrl-tweet-name { font-weight: 600; color: var(--dsrl-text); }
+.dsrl-tweet-handle { color: var(--dsrl-muted); font-size: 13px; }
+.dsrl-tweet-time { color: var(--dsrl-muted); font-size: 12px; }
+.dsrl-tweet-head .dsrl-btn { margin-left: auto; }
+.dsrl-tweet-text {
+  white-space: pre-wrap; font-size: 15px; line-height: 1.7; color: var(--dsrl-text);
+  margin: 0 0 12px;
+}
+.dsrl-tweet-photo {
+  display: block; max-width: 100%; height: auto; margin: 10px 0;
+  border-radius: 10px; background: var(--dsrl-surface);
+}
+/* 引用推文：整块可点，视觉上是张缩小卡片 */
+.dsrl-quote {
+  display: block; margin-top: 12px; padding: 12px;
+  border: 1px solid var(--dsrl-border); border-radius: 10px;
+  background: var(--dsrl-surface); text-decoration: none; color: inherit;
+  transition: border-color 140ms var(--dsrl-ease);
+}
+.dsrl-quote:hover { border-color: var(--dsrl-accent); }
+.dsrl-quote-head { font-size: 13px; color: var(--dsrl-muted); margin-bottom: 6px; }
+.dsrl-quote-text {
+  white-space: pre-wrap; font-size: 14px; line-height: 1.6; color: var(--dsrl-text); margin: 0;
+}
+.dsrl-quote-photo { display: block; max-width: 100%; height: auto; margin-top: 8px; border-radius: 8px; }
+
 /* ---------------------------------------------------------------- 工具条 */
 
 .dsrl-toolbar {

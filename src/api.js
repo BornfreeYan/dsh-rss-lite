@@ -7,6 +7,7 @@
  */
 
 import { describeError, RssError } from './errors.js'
+import { tweetIdFromUrl } from './collect/x.js'
 
 export const API_PATH = '/api/rss-lite/rss'
 
@@ -175,6 +176,22 @@ export async function handleApi(request, deps) {
         // 与「总结」共用同一条抽取路径，但**不调模型**——这一步不花钱。
         const item = store.getItemById(String(body.itemId ?? ''))
         if (!item) throw new RssError('internal', '找不到这个条目。', '它可能已被滚动窗口清理，刷新一下列表。')
+
+        // 推文：x.com 的页面是 JS 渲染的，正文抽取必然拿不到东西。
+        // 改走 X 的公开 tweet-result 端点，拿到全文/图片/引用推文画卡片（P9）。
+        const tweetId = tweetIdFromUrl(item.url)
+        if (tweetId !== '') {
+          const tweet = await service.fetchTweet(item.url)
+          return respond({
+            result: {
+              kind: 'tweet',
+              url: item.url,
+              title: item.title,
+              tweet,
+            },
+          })
+        }
+
         const article = await service.fetchArticle(item.url)
         return respond({
           result: {

@@ -80,6 +80,76 @@ export function xRsshubUrl(instance, handle) {
 }
 
 /**
+ * 从推文地址里取出 id。`/status/123` 之外还有 `/status/123/photo/1` 这类变体。
+ * @param {string} url
+ * @returns {string}
+ */
+export function tweetIdFromUrl(url) {
+  const match = /\/status(?:es)?\/(\d{6,})/i.exec(String(url ?? ''))
+  return match ? match[1] : ''
+}
+
+/**
+ * 推文详情端点（X 自己给嵌入卡片用的公开接口，不需要登录）。
+ *
+ * 为什么不解析 x.com 页面：那个页面是 JS 渲染的，抽取器拿不到内容。
+ * 这个端点直接给 JSON：全文、图片、引用推文，正好够画一张卡片（P9）。
+ *
+ * @param {string} id
+ * @returns {string}
+ */
+export function tweetResultUrl(id) {
+  return `https://cdn.syndication.twimg.com/tweet-result?id=${encodeURIComponent(id)}&lang=zh&token=a`
+}
+
+/**
+ * 把 tweet-result 的 JSON 归一成卡片需要的形状。
+ *
+ * @param {any} json
+ * @returns {{ id: string, author: string, name: string, text: string, photos: string[], video: boolean, createdAt: string, quoted: { id: string, author: string, name: string, text: string, photos: string[] } | null } | null}
+ */
+export function parseTweetResult(json) {
+  if (!json || typeof json !== 'object') return null
+  const id = String(json.id_str ?? json.id ?? '')
+  const text = String(json.text ?? '').trim()
+  if (id === '' || text === '') return null
+
+  /** @param {any} node */
+  const photosOf = (node) => {
+    const details = Array.isArray(node?.mediaDetails) ? node.mediaDetails : []
+    const fromDetails = details
+      .filter((media) => media?.type === 'photo' && typeof media.media_url_https === 'string')
+      .map((media) => String(media.media_url_https))
+    if (fromDetails.length > 0) return fromDetails
+    const photos = Array.isArray(node?.photos) ? node.photos : []
+    return photos.map((photo) => String(photo?.url ?? '')).filter((url) => url !== '')
+  }
+
+  const quotedRaw = json.quoted_tweet ?? null
+  const quoted =
+    quotedRaw && typeof quotedRaw === 'object'
+      ? {
+          id: String(quotedRaw.id_str ?? quotedRaw.id ?? ''),
+          author: String(quotedRaw.user?.screen_name ?? ''),
+          name: String(quotedRaw.user?.name ?? ''),
+          text: String(quotedRaw.text ?? '').trim(),
+          photos: photosOf(quotedRaw),
+        }
+      : null
+
+  return {
+    id,
+    author: String(json.user?.screen_name ?? ''),
+    name: String(json.user?.name ?? ''),
+    text,
+    photos: photosOf(json),
+    video: Boolean(json.video) || (Array.isArray(json.mediaDetails) && json.mediaDetails.some((m) => m?.type === 'video')),
+    createdAt: String(json.created_at ?? ''),
+    quoted: quoted && quoted.id !== '' ? quoted : null,
+  }
+}
+
+/**
  * fxtwitter 只用来做两件事：确认账号存在、拿显示名。
  * 它**没有时间线接口**（实测 `/handle` 只返回用户资料），所以不能代替 syndication。
  */

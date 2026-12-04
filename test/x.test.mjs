@@ -8,6 +8,9 @@ import {
   tweetUrl,
   tweetsToItems,
   xHandleFromInput,
+  tweetIdFromUrl,
+  tweetResultUrl,
+  parseTweetResult,
   xRsshubUrl,
 } from '../src/collect/x.js'
 
@@ -119,4 +122,37 @@ test('xRsshubUrl：拼出实例上的 twitter 路由，容忍尾部斜杠', () =
     xRsshubUrl('https://rsshub.example', 'a_b'),
     'https://rsshub.example/twitter/user/a_b',
   )
+})
+test('tweetIdFromUrl：各种推文地址形态', () => {
+  assert.equal(tweetIdFromUrl('https://x.com/a/status/2128718626572390496'), '2128718626572390496')
+  assert.equal(tweetIdFromUrl('https://twitter.com/a/status/2128718626572390496/photo/1'), '2128718626572390496')
+  assert.equal(tweetIdFromUrl('https://x.com/a'), '')
+  assert.equal(tweetIdFromUrl(''), '')
+})
+
+test('parseTweetResult：图片、引用推文都归一出来', () => {
+  const tweet = parseTweetResult({
+    id_str: '111',
+    text: '主推文',
+    user: { screen_name: 'a', name: 'A' },
+    mediaDetails: [{ type: 'photo', media_url_https: 'https://pbs.twimg.com/media/x.jpg' }],
+    quoted_tweet: {
+      id_str: '222',
+      text: '被引用的推文',
+      user: { screen_name: 'b', name: 'B' },
+      photos: [{ url: 'https://pbs.twimg.com/media/y.jpg' }],
+    },
+  })
+  assert.equal(tweet.id, '111')
+  assert.equal(tweet.author, 'a')
+  assert.deepEqual(tweet.photos, ['https://pbs.twimg.com/media/x.jpg'])
+  assert.equal(tweet.quoted.id, '222')
+  assert.equal(tweet.quoted.author, 'b')
+  assert.deepEqual(tweet.quoted.photos, ['https://pbs.twimg.com/media/y.jpg'])
+})
+
+test('parseTweetResult：缺字段/坏数据返回 null，不抛错', () => {
+  assert.equal(parseTweetResult(null), null)
+  assert.equal(parseTweetResult({}), null)
+  assert.equal(parseTweetResult({ id_str: '1' }), null, '没有正文不算一条推文')
 })

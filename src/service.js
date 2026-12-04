@@ -10,7 +10,7 @@
 
 import { parseFeed } from './collect/parse.js'
 import { bilibiliFeedUrl, bilibiliUidFromInput, parseRsshubInstances } from './collect/bilibili.js'
-import { xRsshubUrl } from './collect/x.js'
+import { parseTweetResult, tweetIdFromUrl, tweetResultUrl, xRsshubUrl } from './collect/x.js'
 import { BROWSER_UA, resolveYouTube } from './collect/youtube.js'
 import { chunkText, chunkTranscript } from './digest/chunk.js'
 import { extractArticle } from './digest/extract.js'
@@ -91,6 +91,43 @@ export class RssService {
     // 惰性读取：宿主可能在 apply 之后才把 llm 服务准备好，
     // 按值捕获会让 service 永远拿着 null。
     this.getLlm = getLlm
+    // 推文卡片缓存（P9）：同一条推文重复点开不必重复请求，5 分钟足够
+    /** @type {Map<string, { at: number, value: any }>} */
+    this.tweetCache = new Map()
+  }
+
+  /**
+   * 抓单条推文的富信息（全文 / 图片 / 引用推文）。
+   *
+   * 走 X 给嵌入卡片用的公开端点，返回 JSON，不需要登录。
+   * 拿不到就返回 null——调用方据此显示「打开原文」，而不是当作错误。
+   *
+   * @param {string} url 推文地址（含 /status/<id>）
+   * @returns {Promise<any | null>}
+   */
+  async fetchTweet(url) {
+    const id = tweetIdFromUrl(url)
+    if (id === '') return null
+
+    const cached = this.tweetCache.get(id)
+    if (cached && Date.now() - cached.at < 5 * 60_000) return cached.value
+
+    await this.runtime.beginCycle()
+    const policy = this.runtime.resolvePolicy('inherit')
+    try {
+      const response = await fetchFeed(tweetResultUrl(id), {
+        dispatcher: this.runtime.dispatcherFor('inherit'),
+        timeoutMs: Math.min(this.config.network.timeoutMs, 15000),
+        maxBodyBytes: 512 * 1024,
+        userAgent: BROWSER_UA,
+        proxyConfigured: policy.kind === 'proxy',
+      })
+      const value = parseTweetResult(JSON.parse(response.body))
+      this.tweetCache.set(id, { at: Date.now(), value })
+      return value
+    } catch {
+      return null
+    }
   }
 
   /** 每次调用时现取，避免构造顺序把 llm 钉成 null。 */
@@ -732,17 +769,40 @@ export class RssService {
       meta = { title: item?.title ?? '', url }
       chunks = chunkTranscript(transcript.segments, { size: cfg.chunkChars, overlap: cfg.chunkOverlap })
     } else {
-      const article = await this.fetchArticle(url)
-      kind = 'article'
-      sourceText = article.markdown
-      meta = {
-        title: article.title || item?.title || '',
-        site: article.site,
-        author: article.author,
-        published: article.published,
-        url,
+      // 推文：x.com 页面是 JS 渲染的，正文抽取必然失败。直接用推文正文
+      // （含引用推文的内容）作为摘要素材（P9）。
+      const tweetId = tweetIdFromUrl(url)
+      if (tweetId !== '') {
+        const tweet = await this.fetchTweet(url)
+        if (tweet) {
+          sourceText = [
+            tweet.text,
+            tweet.quoted ? `引用 @${tweet.quoted.author}：${tweet.quoted.text}` : '',
+          ]
+            .filter((part) => part !== '')
+            .join('\n\n')
+          kind = 'tweet'
+          meta = { title: item?.title ?? tweet.text.slice(0, 60), url, site: 'X' }
+          chunks = chunkText(sourceText, { size: cfg.chunkChars, overlap: cfg.chunkOverlap })
+        }
       }
-      chunks = chunkText(sourceText, { size: cfg.chunkChars, overlap: cfg.chunkOverlap }).map((text) => ({ text, start: 0 }))
+
+      if (sourceText === '') {
+        const article = await this.fetchArticle(url)
+        kind = 'article'
+        sourceText = article.markdown
+        meta = {
+          title: article.title || item?.title || '',
+          site: article.site,
+          author: article.author,
+          published: article.published,
+          url,
+        }
+        chunks = chunkText(sourceText, { size: cfg.chunkChars, overlap: cfg.chunkOverlap }).map((text) => ({
+          text,
+          start: 0,
+        }))
+      }
     }
 
     if (chunks.length === 0) {

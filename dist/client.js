@@ -40,10 +40,10 @@ __export(index_exports, {
   inject: () => inject
 });
 module.exports = __toCommonJS(index_exports);
-var import_react5 = __toESM(require("react"), 1);
+var import_react6 = __toESM(require("react"), 1);
 
 // src/client/panel.jsx
-var import_react4 = __toESM(require("react"), 1);
+var import_react5 = __toESM(require("react"), 1);
 
 // src/client/prose.jsx
 var import_react = __toESM(require("react"), 1);
@@ -4032,6 +4032,369 @@ function ArticleBody({ html: html2, imageLabel = "image" }) {
   );
 }
 
+// src/client/tweet.jsx
+var import_react3 = __toESM(require("react"), 1);
+
+// src/client/lib.js
+var import_react2 = __toESM(require("react"), 1);
+
+// locale/zh.json
+var zh_default = {
+  meta: {
+    title: "\u8F7B\u91CF RSS",
+    description: "\u8BA2\u9605 RSS/Atom/JSON Feed \u4E0E YouTube \u66F4\u65B0\uFF1AL0 \u6458\u8981\u4E00\u773C\u53EF\u8BFB\uFF0C\u6587\u7AE0\u53EF\u5728\u672C\u9875\u9605\u8BFB\uFF0C\u89C6\u9891\u4E00\u952E\u8DF3\u8F6C\u3002",
+    detail: "docs/DETAIL.md"
+  },
+  ui: {
+    title: "\u66F4\u65B0",
+    refresh: "\u{1F504}",
+    refreshing: "\u23F3",
+    markAllRead: "\u2713 \u5168\u90E8\u5DF2\u8BFB",
+    jump: "\u539F\u6587 \u2197",
+    empty: "\u8FD8\u6CA1\u6709\u8BA2\u9605\u3002\u8BA9 agent \u7528 rsslite_add \u6DFB\u52A0\u7B2C\u4E00\u4E2A\u6E90\uFF0C\u6216\u5728\u6B64\u70B9\u300C\u6DFB\u52A0\u300D\u3002",
+    emptyFiltered: "\u8FD9\u91CC\u8FD8\u6CA1\u6709\u5185\u5BB9\u3002",
+    truncated: "\u5DF2\u622A\u65AD",
+    fromFeed: "\u6765\u81EA\u8BA2\u9605\u6458\u8981",
+    timeUnknown: "\u65F6\u95F4\u672A\u77E5",
+    noExcerpt: "\uFF08\u8BA2\u9605\u6E90\u672A\u63D0\u4F9B\u6458\u8981\uFF09",
+    add: "\uFF0B \u6DFB\u52A0",
+    addHint: "\u7C98\u8D34 RSS / Atom / JSON Feed \u5730\u5740\uFF0C\u6216 YouTube \u9891\u9053\u5730\u5740",
+    url: "\u8BA2\u9605\u5730\u5740",
+    name: "\u663E\u793A\u540D\uFF08\u53EF\u9009\uFF09",
+    category: "\u5206\u7C7B\uFF08\u53EF\u9009\uFF09",
+    categoryHint: "\u4F8B\u5982\uFF1A\u79D1\u6280\u3001\u4EBA\u6587",
+    remove: "\u5220\u9664",
+    loading: "\u52A0\u8F7D\u4E2D\u2026",
+    failed: "\u52A0\u8F7D\u5931\u8D25",
+    retry: "\u91CD\u8BD5",
+    unreadOnly: "\u53EA\u770B\u672A\u8BFB",
+    showAll: "\u770B\u5168\u90E8",
+    newCount: "\u6761\u65B0\u5185\u5BB9",
+    source: "\u6765\u6E90",
+    manage: "\u2699 \u7BA1\u7406",
+    done: "\u5B8C\u6210",
+    enable: "\u542F\u7528",
+    disable: "\u505C\u7528",
+    delete: "\u5220\u9664",
+    confirmDelete: "\u786E\u8BA4\u5220\u9664",
+    deleteHint: "\u518D\u70B9\u4E00\u6B21\u300C\u786E\u8BA4\u5220\u9664\u300D\uFF0C\u4F1A\u4E00\u5E76\u5220\u6389\u5B83\u7684\u6761\u76EE",
+    lastChecked: "\u4E0A\u6B21\u68C0\u67E5",
+    lastSuccess: "\u4E0A\u6B21\u6210\u529F",
+    neverFetched: "\u8FD8\u6CA1\u6293\u53D6\u8FC7",
+    disabled: "\u5DF2\u505C\u7528",
+    lastFailed: "\u4E0A\u6B21\u5931\u8D25",
+    noSources: "\u8FD8\u6CA1\u6709\u8BA2\u9605\u3002",
+    summarize: "\u2727 \u603B\u7ED3",
+    summarizing: "\u603B\u7ED3\u4E2D\u2026",
+    summaryFailed: "\u603B\u7ED3\u5931\u8D25",
+    summaryCached: "\u7F13\u5B58",
+    summaryLocal: "\u672C\u5730\u6458\u8981",
+    summaryTruncated: "\u5185\u5BB9\u8FC7\u957F\uFF0C\u53EA\u5904\u7406\u4E86\u524D\u51E0\u6BB5",
+    summaryThin: "\u539F\u6587\u5F88\u77ED",
+    views: "\u89C6\u56FE",
+    viewAll: "\u5168\u90E8",
+    viewUnread: "\u672A\u8BFB",
+    viewStarred: "\u6536\u85CF",
+    categories: "\u5206\u7C7B",
+    uncategorized: "\u672A\u5206\u7C7B",
+    allSources: "\u6240\u6709\u6765\u6E90",
+    selectHint: "\u4ECE\u5DE6\u8FB9\u9009\u4E00\u6761\uFF0C\u6458\u8981\u548C\u6B63\u6587\u4F1A\u663E\u793A\u5728\u8FD9\u91CC\u3002",
+    reading: "\u6B63\u6587",
+    articleLoading: "\u6B63\u5728\u6293\u6B63\u6587\u2026",
+    articleFailed: "\u6B63\u6587\u6CA1\u6293\u5230",
+    articleEmpty: "\u8FD9\u4E2A\u9875\u9762\u6CA1\u62BD\u51FA\u6B63\u6587\uFF08\u53EF\u80FD\u662F\u4ED8\u8D39\u5899\u6216\u7EAF JS \u6E32\u67D3\uFF09\u3002",
+    tweetOnX: "\u5728 X \u4E0A\u67E5\u770B",
+    tweetQuoted: "\u5F15\u7528\u63A8\u6587",
+    tweetVideo: "\u8FD9\u6761\u63A8\u6587\u542B\u89C6\u9891\uFF0C\u8BF7\u5230 X \u4E0A\u89C2\u770B\u3002",
+    tweetUnavailable: "\u8FD9\u6761\u63A8\u6587\u7684\u5185\u5BB9\u53D6\u4E0D\u5230\uFF08\u53EF\u80FD\u88AB\u5220\u9664\u6216\u9700\u8981\u767B\u5F55\uFF09",
+    openOriginal: "\u6253\u5F00\u539F\u6587",
+    retryArticle: "\u91CD\u8BD5",
+    videoTitle: "\u89C6\u9891\u6761\u76EE",
+    videoHint: "\u89C6\u9891\u4E0D\u505A\u672C\u9875\u9605\u8BFB\u2014\u2014\u5B57\u5E55\u6CA1\u6709\u753B\u9762\u548C\u65F6\u95F4\u8F74\uFF0C\u8BFB\u8D77\u6765\u662F\u6298\u78E8\u3002\u70B9\u300C\u8DF3\u8F6C\u300D\u53BB\u89C6\u9891\u9875\u9762\u770B\u3002",
+    loadImage: "\u70B9\u51FB\u52A0\u8F7D\u56FE\u7247",
+    figureMissing: "\u8FD9\u7BC7\u7684\u56FE\u8868\u7531\u7F51\u9875\u811A\u672C\u7ED8\u5236\uFF0C\u9605\u8BFB\u6A21\u5F0F\u65E0\u6CD5\u5448\u73B0",
+    embedBlocked: "\u8FD9\u7BC7\u542B\u4EA4\u4E92\u5185\u5BB9\uFF08\u811A\u672C\u6216\u5185\u8054\u6837\u5F0F\uFF09\uFF0C\u9605\u8BFB\u6A21\u5F0F\u4E0D\u4F1A\u8FD0\u884C\u5B83\u2014\u2014\u8BF7\u6253\u5F00\u539F\u6587\u67E5\u770B\u3002",
+    imgFailed: "\u56FE\u7247\u52A0\u8F7D\u5931\u8D25\uFF08\u53EF\u80FD\u9700\u8981\u4EE3\u7406\u6216\u8BE5\u56FE\u5E8A\u7981\u6B62\u5916\u94FE\uFF09",
+    imageHint: "\u56FE\u7247\u4E0D\u4F1A\u81EA\u52A8\u52A0\u8F7D\uFF1A\u907F\u514D\u6DF1\u8272\u4E3B\u9898\u523A\u773C\uFF0C\u4E5F\u907F\u514D\u5411\u7B2C\u4E09\u65B9\u66B4\u9732\u4F60\u7684 IP\u3002",
+    display: "\u663E\u793A",
+    refreshDone: "\u5DF2\u5237\u65B0 {checked} \u4E2A\u6E90\uFF0C\u65B0\u589E {inserted} \u6761",
+    refreshSlowHint: "\uFF1B\u8BE5\u6E90\u7ECF RSSHub \u8F6C\uFF0C\u5B9E\u4F8B\u9ED8\u8BA4\u7F13\u5B58 5 \u5206\u949F\uFF0C\u521A\u53D1\u7684\u63A8\u6587\u53EF\u80FD\u8FD8\u8981\u7B49\u4E00\u4E0B",
+    autoRefresh: "\u81EA\u52A8\u5237\u65B0",
+    refreshOff: "\u5173\u95ED\uFF08\u53EA\u624B\u52A8\u5237\u65B0\uFF09",
+    refreshHour: "\u6BCF 1 \u5C0F\u65F6",
+    refresh6h: "\u6BCF 6 \u5C0F\u65F6",
+    refresh12h: "\u6BCF 12 \u5C0F\u65F6",
+    refreshDay: "\u6BCF 1 \u5929",
+    autoRefreshHint: "\u5F00\u542F\u540E\u6309\u95F4\u9694\u5728\u540E\u53F0\u6293\u53D6\uFF08DSH \u8FD0\u884C\u65F6\u624D\u8DD1\uFF09\u3002\u5173\u6389\u4E5F\u53EF\u4EE5\u968F\u65F6\u70B9\u9876\u90E8\u7684\u5237\u65B0\u6309\u94AE\u3002",
+    hideRead: "\u4E0D\u663E\u793A\u5DF2\u8BFB\u6587\u7AE0",
+    hideReadHint: "\u6253\u5F00\u540E\u5217\u8868\u53EA\u7559\u672A\u8BFB\uFF1B\u5173\u6389\u5219\u5DF2\u8BFB\u4E5F\u7559\u5728\u5217\u8868\u91CC\uFF08\u53D8\u7070\uFF09\u3002",
+    viewRead: "\u5DF2\u8BFB",
+    basedOnDescription: "\u57FA\u4E8E\u89C6\u9891\u7B80\u4ECB",
+    rsshub: "RSSHub",
+    rsshubBase: "\u6211\u7684 RSSHub \u5B9E\u4F8B",
+    rsshubDocs: "\u5B98\u65B9\u5B9E\u4F8B\u5217\u8868 \u2197",
+    rsshubHint: "\u53EF\u586B\u591A\u4E2A\uFF0C\u7528\u82F1\u6587\u9017\u53F7\u9694\u5F00\uFF08\u4E00\u4E2A\u4E0D\u884C\u81EA\u52A8\u6362\u4E0B\u4E00\u4E2A\uFF09\u3002\u586B\u4E86\u5B83\uFF0C\u8D34 space.bilibili.com/<uid> \u5C31\u80FD\u81EA\u52A8\u8F6C\u6362\u6210\u8BA2\u9605\u5730\u5740\u3002\u7559\u7A7A\u5219\u4E0D\u731C\u5B9E\u4F8B\u2014\u2014\u8BA2\u9605 B \u7AD9\u65F6\u9700\u8981\u4F60\u76F4\u63A5\u8D34\u5B8C\u6574\u7684 RSSHub \u5730\u5740\u3002\u6CE8\u610F\u516C\u5171\u5B9E\u4F8B\u5E38\u7981\u7528 B \u7AD9\u8DEF\u7531\u3002",
+    summaryCta: "\u751F\u6210\u6458\u8981",
+    noSummary: "\u8FD8\u6CA1\u6709\u6458\u8981\u3002",
+    star: "\u6536\u85CF",
+    unstar: "\u53D6\u6D88\u6536\u85CF",
+    markRead: "\u6807\u8BB0\u5DF2\u8BFB",
+    markUnread: "\u6807\u8BB0\u672A\u8BFB",
+    now: "\u521A\u521A",
+    minutesAgo: "{n} \u5206\u949F\u524D",
+    hoursAgo: "{n} \u5C0F\u65F6\u524D",
+    daysAgo: "{n} \u5929\u524D",
+    readingTime: "\u7EA6 {n} \u5206\u949F\u8BFB\u5B8C",
+    toc: "\u76EE\u5F55",
+    cancel: "\u53D6\u6D88",
+    save: "\u4FDD\u5B58",
+    saved: "\u5DF2\u4FDD\u5B58\u3002",
+    settings: "\u8BBE\u7F6E",
+    sectionDisplay: "\u663E\u793A",
+    sectionSummary: "\u6458\u8981",
+    settingsModelHint: "\u7559\u7A7A\u8868\u793A\u8DDF\u968F\u4F60\u5728 DSH \u91CC\u9009\u62E9\u7684\u6A21\u578B\u3002\u6539\u5B8C\u7ACB\u523B\u751F\u6548\uFF0C\u4E0D\u9700\u8981\u91CD\u8F7D\u63D2\u4EF6\u3002",
+    provider: "Provider",
+    providerPlaceholder: "\u7559\u7A7A = \u8DDF\u968F DSH",
+    model: "\u6A21\u578B",
+    modelPlaceholder: "\u7559\u7A7A = \u8DDF\u968F DSH",
+    language: "\u6458\u8981\u8BED\u8A00",
+    reasoningEffort: "\u601D\u8003\u5F3A\u5EA6",
+    instructions: "\u5168\u5C40\u63D0\u793A\u8BCD",
+    instructionsPlaceholder: "\u4F8B\u5982\uFF1A\u53EA\u8F93\u51FA\u4E2D\u6587\uFF0C\u6BCF\u6761\u8981\u70B9\u4E0D\u8D85\u8FC7 50 \u5B57\uFF0C\u91D1\u53E5\u6700\u591A 2 \u6761\u3002",
+    instructionsHint: "\u62FC\u5728\u7CFB\u7EDF\u63D0\u793A\u672B\u5C3E\uFF0C\u4F18\u5148\u7EA7\u6700\u9AD8\u3002\u6BCF\u4E2A\u8BA2\u9605\u6E90\u8FD8\u53EF\u4EE5\u8FFD\u52A0\u81EA\u5DF1\u7684\u63D0\u793A\u8BCD\uFF08\u5728\u300C\u7BA1\u7406\u300D\u91CC\uFF09\u3002",
+    edit: "\u7F16\u8F91",
+    collapse: "\u6536\u8D77",
+    sourcePrompt: "\u8FD9\u4E2A\u6E90\u7684\u8FFD\u52A0\u63D0\u793A\u8BCD",
+    sourcePromptPlaceholder: "\u4F8B\u5982\uFF1A\u6280\u672F\u672F\u8BED\u4FDD\u7559\u82F1\u6587\u539F\u6587\uFF1B\u53EA\u8981 3 \u6761\u8981\u70B9\u3002",
+    sourcePromptHint: "\u4F18\u5148\u7EA7\u9AD8\u4E8E\u5168\u5C40\u63D0\u793A\u8BCD\uFF1A\u5168\u5C40\u6253\u5E95\uFF0C\u8FD9\u91CC\u7684\u8FFD\u52A0\u5728\u6700\u540E\u3002",
+    manageHint: "\u8BA2\u9605\u6E90\u7BA1\u7406\uFF1A\u6539\u540D\u5B57/\u5206\u7C7B\u3001\u4E3A\u6BCF\u4E2A\u6E90\u5355\u72EC\u5199\u6458\u8981\u63D0\u793A\u8BCD\u3001\u542F\u505C\u6216\u5220\u9664\u3002"
+  }
+};
+
+// locale/en.json
+var en_default = {
+  meta: {
+    title: "RSS Lite",
+    description: "Subscribe to RSS/Atom/JSON feeds and YouTube: one-line L0 summaries, read articles in place, open videos in one click.",
+    detail: "docs/DETAIL.md"
+  },
+  ui: {
+    title: "Updates",
+    refresh: "\u{1F504}",
+    refreshing: "\u23F3",
+    markAllRead: "\u2713 Mark all read",
+    jump: "Original \u2197",
+    empty: "No subscriptions yet. Ask the agent to run rsslite_add, or click Add here.",
+    emptyFiltered: "Nothing here yet.",
+    truncated: "truncated",
+    fromFeed: "from the feed",
+    timeUnknown: "time unknown",
+    noExcerpt: "(feed provided no summary)",
+    add: "\uFF0B Add",
+    addHint: "Paste an RSS / Atom / JSON Feed URL, or a YouTube channel URL",
+    url: "Feed URL",
+    name: "Display name (optional)",
+    category: "Category (optional)",
+    categoryHint: "e.g. Tech, Culture",
+    remove: "Remove",
+    loading: "Loading\u2026",
+    failed: "Failed to load",
+    retry: "Retry",
+    unreadOnly: "Unread only",
+    showAll: "Show all",
+    newCount: "new items",
+    source: "Source",
+    manage: "\u2699 Manage",
+    done: "Done",
+    enable: "Enable",
+    disable: "Disable",
+    delete: "Delete",
+    confirmDelete: "Confirm delete",
+    deleteHint: "Click Confirm delete again; its items are removed too",
+    lastChecked: "Last checked",
+    lastSuccess: "Last success",
+    neverFetched: "never fetched",
+    disabled: "disabled",
+    lastFailed: "Last failure",
+    noSources: "No subscriptions yet.",
+    summarize: "\u2727 Summarize",
+    summarizing: "Summarizing\u2026",
+    summaryFailed: "Summarize failed",
+    summaryCached: "cached",
+    summaryLocal: "local summary",
+    summaryTruncated: "Long content: only the first chunks were processed",
+    summaryThin: "Very short source",
+    views: "Views",
+    viewAll: "All",
+    viewUnread: "Unread",
+    viewStarred: "Starred",
+    categories: "Categories",
+    uncategorized: "Uncategorized",
+    allSources: "All sources",
+    selectHint: "Pick an item on the left; its summary and text show up here.",
+    reading: "Article",
+    articleLoading: "Fetching the article\u2026",
+    articleFailed: "Could not extract the article",
+    articleEmpty: "No body text was extracted (paywall or JS-rendered page).",
+    tweetOnX: "View on X",
+    tweetQuoted: "Quoted post",
+    tweetVideo: "This post contains a video \u2014 watch it on X.",
+    tweetUnavailable: "Could not load this post (deleted or requires sign-in)",
+    openOriginal: "Open original",
+    retryArticle: "Retry",
+    videoTitle: "Video item",
+    videoHint: "Videos are not read in place \u2014 transcripts without picture or timeline are painful. Click Open to watch it.",
+    loadImage: "Click to load image",
+    figureMissing: "This figure is drawn by page scripts and cannot be shown in the reading view",
+    embedBlocked: "This post contains interactive content (scripts or inline styles) that the reading view does not run \u2014 open the original to view it.",
+    imgFailed: "Image failed to load (a proxy may be needed, or the host blocks hotlinking)",
+    imageHint: "Images do not load automatically: easier on the eyes in dark mode, and no IP leak to third parties.",
+    display: "Display",
+    refreshDone: "Refreshed {checked} source(s), {inserted} new item(s)",
+    refreshSlowHint: "; this source is served through RSSHub, which caches for 5 minutes, so a just-posted tweet may take a moment",
+    autoRefresh: "Auto refresh",
+    refreshOff: "Off (manual only)",
+    refreshHour: "Every hour",
+    refresh6h: "Every 6 hours",
+    refresh12h: "Every 12 hours",
+    refreshDay: "Every day",
+    autoRefreshHint: "Fetches in the background at this interval while DSH is running. You can always use the refresh button.",
+    hideRead: "Hide read items",
+    hideReadHint: "When on, the list only shows unread items. Off keeps read items in the list (greyed out).",
+    viewRead: "Read",
+    basedOnDescription: "Based on the video description",
+    rsshub: "RSSHub",
+    rsshubBase: "My RSSHub instance",
+    rsshubDocs: "Official instance list \u2197",
+    rsshubHint: "Multiple instances allowed, separated by commas \u2014 the next one is tried automatically. When set, pasting space.bilibili.com/<uid> is converted into a feed URL. When empty, no instance is guessed \u2014 paste the full RSSHub URL instead. Public instances often disable the Bilibili routes.",
+    summaryCta: "Summarize",
+    noSummary: "No summary yet.",
+    star: "Star",
+    unstar: "Unstar",
+    markRead: "Mark read",
+    markUnread: "Mark unread",
+    now: "just now",
+    minutesAgo: "{n} min ago",
+    hoursAgo: "{n} h ago",
+    daysAgo: "{n} d ago",
+    readingTime: "~{n} min read",
+    toc: "Contents",
+    cancel: "Cancel",
+    save: "Save",
+    saved: "Saved.",
+    settings: "Settings",
+    sectionDisplay: "Display",
+    sectionSummary: "Summary",
+    settingsModelHint: "Leave both blank to follow the model selected in DSH. Changes apply immediately, no plugin reload.",
+    provider: "Provider",
+    providerPlaceholder: "blank = follow DSH",
+    model: "Model",
+    modelPlaceholder: "blank = follow DSH",
+    language: "Summary language",
+    reasoningEffort: "Reasoning effort",
+    instructions: "Global prompt",
+    instructionsPlaceholder: "e.g. Chinese only, at most 50 characters per point, max 2 quotes.",
+    instructionsHint: "Appended to the end of the system prompt with the highest priority. Each source can add its own prompt under Manage.",
+    edit: "Edit",
+    collapse: "Collapse",
+    sourcePrompt: "Extra prompt for this source",
+    sourcePromptPlaceholder: "e.g. keep technical terms in English; only 3 points.",
+    sourcePromptHint: "Takes priority over the global prompt: the global one comes first, this one is appended last.",
+    manageHint: "Source management: rename, set category, give a source its own summary prompt, disable or delete."
+  }
+};
+
+// src/client/lib.js
+var API_PATH = "/api/rss-lite/rss";
+var WORDS = { zh: zh_default.ui, en: en_default.ui };
+var currentLanguage = "zh";
+var languageListeners = /* @__PURE__ */ new Set();
+function setLanguage(next) {
+  if (next === currentLanguage) return;
+  currentLanguage = next;
+  for (const listener of languageListeners) listener();
+}
+function getTitle() {
+  return (WORDS[currentLanguage] ?? WORDS.zh).title;
+}
+function useLanguage() {
+  const [, force] = import_react2.default.useState(0);
+  import_react2.default.useEffect(() => {
+    const listener = () => force((value) => value + 1);
+    languageListeners.add(listener);
+    return () => languageListeners.delete(listener);
+  }, []);
+  return currentLanguage;
+}
+function useT() {
+  const language = useLanguage();
+  return import_react2.default.useCallback(
+    /** @param {string} key */
+    (key) => WORDS[language]?.[key] ?? WORDS.zh[key] ?? key,
+    [language]
+  );
+}
+function formatTime(iso, t) {
+  if (!iso) return t("timeUnknown");
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return t("timeUnknown");
+  const diff = Date.now() - date.getTime();
+  const withCount = (key) => t(key).replace("{n}", String(Math.round(diff / 6e4)));
+  if (diff < 6e4) return t("now");
+  if (diff < 36e5) return withCount("minutesAgo");
+  if (diff < 864e5) return t("hoursAgo").replace("{n}", String(Math.floor(diff / 36e5)));
+  if (diff < 7 * 864e5) return t("daysAgo").replace("{n}", String(Math.floor(diff / 864e5)));
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+async function callApi(path) {
+  const response = await fetch(`${API_PATH}${path}`, { credentials: "same-origin", cache: "no-store" });
+  if (!response.ok && response.status !== 400) throw new Error(`\u63A5\u53E3\u8FD4\u56DE HTTP ${response.status}`);
+  return response.json();
+}
+async function postAction(payload) {
+  const response = await fetch(API_PATH, {
+    method: "POST",
+    credentials: "same-origin",
+    cache: "no-store",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  if (!response.ok && response.status !== 400) throw new Error(`\u63A5\u53E3\u8FD4\u56DE HTTP ${response.status}`);
+  return response.json();
+}
+
+// src/client/tweet.jsx
+function TweetCard({ tweet, url, t }) {
+  if (!tweet) {
+    return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react3.default.createElement("h3", null, t("tweetUnavailable")), /* @__PURE__ */ import_react3.default.createElement("a", { className: "dsrl-btn", href: url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal")));
+  }
+  const quoted = tweet.quoted;
+  const quotedUrl = quoted ? `https://x.com/${quoted.author}/status/${quoted.id}` : "";
+  return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-tweet" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-tweet-head" }, /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-tweet-name" }, tweet.name || tweet.author || "X"), tweet.author ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-tweet-handle" }, "@", tweet.author) : null, tweet.createdAt ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-tweet-time" }, formatTime(tweet.createdAt)) : null, /* @__PURE__ */ import_react3.default.createElement("a", { className: "dsrl-btn", href: url, target: "_blank", rel: "noopener noreferrer" }, t("tweetOnX"))), tweet.text ? /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-tweet-text" }, tweet.text) : null, tweet.photos.map((src) => /* @__PURE__ */ import_react3.default.createElement(
+    "img",
+    {
+      key: src,
+      className: "dsrl-tweet-photo",
+      src,
+      alt: "",
+      loading: "lazy",
+      decoding: "async",
+      referrerPolicy: "no-referrer"
+    }
+  )), tweet.video ? /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("tweetVideo")) : null, quoted ? /* @__PURE__ */ import_react3.default.createElement("a", { className: "dsrl-quote", href: quotedUrl, target: "_blank", rel: "noopener noreferrer" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-quote-head" }, quoted.name || quoted.author ? `${quoted.name}${quoted.name && quoted.author ? " \xB7 " : ""}${quoted.author ? `@${quoted.author}` : ""}` : t("tweetQuoted")), quoted.text ? /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-quote-text" }, quoted.text) : null, quoted.photos.length > 0 ? /* @__PURE__ */ import_react3.default.createElement(
+    "img",
+    {
+      className: "dsrl-quote-photo",
+      src: quoted.photos[0],
+      alt: "",
+      loading: "lazy",
+      decoding: "async",
+      referrerPolicy: "no-referrer"
+    }
+  ) : null) : null);
+}
+
 // src/client/styles.js
 var ACCENT = "#3b6fe0";
 var ACCENT_SOFT = "rgba(59, 111, 224, 0.14)";
@@ -4065,6 +4428,38 @@ var CSS = `
 }
 .dsrl-splitter:hover::after,
 .dsrl-splitter:active::after { background: var(--dsrl-accent); width: 2px; }
+
+/* ---------------------------------------------------------------- \u63A8\u6587\u5361\u7247 */
+.dsrl-tweet { max-width: 640px; margin: 8px 0 24px; }
+.dsrl-tweet-head {
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  padding-bottom: 10px; border-bottom: 1px solid var(--dsrl-border); margin-bottom: 12px;
+}
+.dsrl-tweet-name { font-weight: 600; color: var(--dsrl-text); }
+.dsrl-tweet-handle { color: var(--dsrl-muted); font-size: 13px; }
+.dsrl-tweet-time { color: var(--dsrl-muted); font-size: 12px; }
+.dsrl-tweet-head .dsrl-btn { margin-left: auto; }
+.dsrl-tweet-text {
+  white-space: pre-wrap; font-size: 15px; line-height: 1.7; color: var(--dsrl-text);
+  margin: 0 0 12px;
+}
+.dsrl-tweet-photo {
+  display: block; max-width: 100%; height: auto; margin: 10px 0;
+  border-radius: 10px; background: var(--dsrl-surface);
+}
+/* \u5F15\u7528\u63A8\u6587\uFF1A\u6574\u5757\u53EF\u70B9\uFF0C\u89C6\u89C9\u4E0A\u662F\u5F20\u7F29\u5C0F\u5361\u7247 */
+.dsrl-quote {
+  display: block; margin-top: 12px; padding: 12px;
+  border: 1px solid var(--dsrl-border); border-radius: 10px;
+  background: var(--dsrl-surface); text-decoration: none; color: inherit;
+  transition: border-color 140ms var(--dsrl-ease);
+}
+.dsrl-quote:hover { border-color: var(--dsrl-accent); }
+.dsrl-quote-head { font-size: 13px; color: var(--dsrl-muted); margin-bottom: 6px; }
+.dsrl-quote-text {
+  white-space: pre-wrap; font-size: 14px; line-height: 1.6; color: var(--dsrl-text); margin: 0;
+}
+.dsrl-quote-photo { display: block; max-width: 100%; height: auto; margin-top: 8px; border-radius: 8px; }
 
 /* ---------------------------------------------------------------- \u5DE5\u5177\u6761 */
 
@@ -4468,328 +4863,9 @@ var CSS = `
 `;
 
 // src/client/dialogs.jsx
-var import_react3 = __toESM(require("react"), 1);
-
-// src/client/lib.js
-var import_react2 = __toESM(require("react"), 1);
-
-// locale/zh.json
-var zh_default = {
-  meta: {
-    title: "\u8F7B\u91CF RSS",
-    description: "\u8BA2\u9605 RSS/Atom/JSON Feed \u4E0E YouTube \u66F4\u65B0\uFF1AL0 \u6458\u8981\u4E00\u773C\u53EF\u8BFB\uFF0C\u6587\u7AE0\u53EF\u5728\u672C\u9875\u9605\u8BFB\uFF0C\u89C6\u9891\u4E00\u952E\u8DF3\u8F6C\u3002",
-    detail: "docs/DETAIL.md"
-  },
-  ui: {
-    title: "\u66F4\u65B0",
-    refresh: "\u{1F504}",
-    refreshing: "\u23F3",
-    markAllRead: "\u2713 \u5168\u90E8\u5DF2\u8BFB",
-    jump: "\u539F\u6587 \u2197",
-    empty: "\u8FD8\u6CA1\u6709\u8BA2\u9605\u3002\u8BA9 agent \u7528 rsslite_add \u6DFB\u52A0\u7B2C\u4E00\u4E2A\u6E90\uFF0C\u6216\u5728\u6B64\u70B9\u300C\u6DFB\u52A0\u300D\u3002",
-    emptyFiltered: "\u8FD9\u91CC\u8FD8\u6CA1\u6709\u5185\u5BB9\u3002",
-    truncated: "\u5DF2\u622A\u65AD",
-    fromFeed: "\u6765\u81EA\u8BA2\u9605\u6458\u8981",
-    timeUnknown: "\u65F6\u95F4\u672A\u77E5",
-    noExcerpt: "\uFF08\u8BA2\u9605\u6E90\u672A\u63D0\u4F9B\u6458\u8981\uFF09",
-    add: "\uFF0B \u6DFB\u52A0",
-    addHint: "\u7C98\u8D34 RSS / Atom / JSON Feed \u5730\u5740\uFF0C\u6216 YouTube \u9891\u9053\u5730\u5740",
-    url: "\u8BA2\u9605\u5730\u5740",
-    name: "\u663E\u793A\u540D\uFF08\u53EF\u9009\uFF09",
-    category: "\u5206\u7C7B\uFF08\u53EF\u9009\uFF09",
-    categoryHint: "\u4F8B\u5982\uFF1A\u79D1\u6280\u3001\u4EBA\u6587",
-    remove: "\u5220\u9664",
-    loading: "\u52A0\u8F7D\u4E2D\u2026",
-    failed: "\u52A0\u8F7D\u5931\u8D25",
-    retry: "\u91CD\u8BD5",
-    unreadOnly: "\u53EA\u770B\u672A\u8BFB",
-    showAll: "\u770B\u5168\u90E8",
-    newCount: "\u6761\u65B0\u5185\u5BB9",
-    source: "\u6765\u6E90",
-    manage: "\u2699 \u7BA1\u7406",
-    done: "\u5B8C\u6210",
-    enable: "\u542F\u7528",
-    disable: "\u505C\u7528",
-    delete: "\u5220\u9664",
-    confirmDelete: "\u786E\u8BA4\u5220\u9664",
-    deleteHint: "\u518D\u70B9\u4E00\u6B21\u300C\u786E\u8BA4\u5220\u9664\u300D\uFF0C\u4F1A\u4E00\u5E76\u5220\u6389\u5B83\u7684\u6761\u76EE",
-    lastChecked: "\u4E0A\u6B21\u68C0\u67E5",
-    lastSuccess: "\u4E0A\u6B21\u6210\u529F",
-    neverFetched: "\u8FD8\u6CA1\u6293\u53D6\u8FC7",
-    disabled: "\u5DF2\u505C\u7528",
-    lastFailed: "\u4E0A\u6B21\u5931\u8D25",
-    noSources: "\u8FD8\u6CA1\u6709\u8BA2\u9605\u3002",
-    summarize: "\u2727 \u603B\u7ED3",
-    summarizing: "\u603B\u7ED3\u4E2D\u2026",
-    summaryFailed: "\u603B\u7ED3\u5931\u8D25",
-    summaryCached: "\u7F13\u5B58",
-    summaryLocal: "\u672C\u5730\u6458\u8981",
-    summaryTruncated: "\u5185\u5BB9\u8FC7\u957F\uFF0C\u53EA\u5904\u7406\u4E86\u524D\u51E0\u6BB5",
-    summaryThin: "\u539F\u6587\u5F88\u77ED",
-    views: "\u89C6\u56FE",
-    viewAll: "\u5168\u90E8",
-    viewUnread: "\u672A\u8BFB",
-    viewStarred: "\u6536\u85CF",
-    categories: "\u5206\u7C7B",
-    uncategorized: "\u672A\u5206\u7C7B",
-    allSources: "\u6240\u6709\u6765\u6E90",
-    selectHint: "\u4ECE\u5DE6\u8FB9\u9009\u4E00\u6761\uFF0C\u6458\u8981\u548C\u6B63\u6587\u4F1A\u663E\u793A\u5728\u8FD9\u91CC\u3002",
-    reading: "\u6B63\u6587",
-    articleLoading: "\u6B63\u5728\u6293\u6B63\u6587\u2026",
-    articleFailed: "\u6B63\u6587\u6CA1\u6293\u5230",
-    articleEmpty: "\u8FD9\u4E2A\u9875\u9762\u6CA1\u62BD\u51FA\u6B63\u6587\uFF08\u53EF\u80FD\u662F\u4ED8\u8D39\u5899\u6216\u7EAF JS \u6E32\u67D3\uFF09\u3002",
-    openOriginal: "\u6253\u5F00\u539F\u6587",
-    retryArticle: "\u91CD\u8BD5",
-    videoTitle: "\u89C6\u9891\u6761\u76EE",
-    videoHint: "\u89C6\u9891\u4E0D\u505A\u672C\u9875\u9605\u8BFB\u2014\u2014\u5B57\u5E55\u6CA1\u6709\u753B\u9762\u548C\u65F6\u95F4\u8F74\uFF0C\u8BFB\u8D77\u6765\u662F\u6298\u78E8\u3002\u70B9\u300C\u8DF3\u8F6C\u300D\u53BB\u89C6\u9891\u9875\u9762\u770B\u3002",
-    loadImage: "\u70B9\u51FB\u52A0\u8F7D\u56FE\u7247",
-    figureMissing: "\u8FD9\u7BC7\u7684\u56FE\u8868\u7531\u7F51\u9875\u811A\u672C\u7ED8\u5236\uFF0C\u9605\u8BFB\u6A21\u5F0F\u65E0\u6CD5\u5448\u73B0",
-    embedBlocked: "\u8FD9\u7BC7\u542B\u4EA4\u4E92\u5185\u5BB9\uFF08\u811A\u672C\u6216\u5185\u8054\u6837\u5F0F\uFF09\uFF0C\u9605\u8BFB\u6A21\u5F0F\u4E0D\u4F1A\u8FD0\u884C\u5B83\u2014\u2014\u8BF7\u6253\u5F00\u539F\u6587\u67E5\u770B\u3002",
-    imgFailed: "\u56FE\u7247\u52A0\u8F7D\u5931\u8D25\uFF08\u53EF\u80FD\u9700\u8981\u4EE3\u7406\u6216\u8BE5\u56FE\u5E8A\u7981\u6B62\u5916\u94FE\uFF09",
-    imageHint: "\u56FE\u7247\u4E0D\u4F1A\u81EA\u52A8\u52A0\u8F7D\uFF1A\u907F\u514D\u6DF1\u8272\u4E3B\u9898\u523A\u773C\uFF0C\u4E5F\u907F\u514D\u5411\u7B2C\u4E09\u65B9\u66B4\u9732\u4F60\u7684 IP\u3002",
-    display: "\u663E\u793A",
-    autoRefresh: "\u81EA\u52A8\u5237\u65B0",
-    refreshOff: "\u5173\u95ED\uFF08\u53EA\u624B\u52A8\u5237\u65B0\uFF09",
-    refreshHour: "\u6BCF 1 \u5C0F\u65F6",
-    refresh6h: "\u6BCF 6 \u5C0F\u65F6",
-    refresh12h: "\u6BCF 12 \u5C0F\u65F6",
-    refreshDay: "\u6BCF 1 \u5929",
-    autoRefreshHint: "\u5F00\u542F\u540E\u6309\u95F4\u9694\u5728\u540E\u53F0\u6293\u53D6\uFF08DSH \u8FD0\u884C\u65F6\u624D\u8DD1\uFF09\u3002\u5173\u6389\u4E5F\u53EF\u4EE5\u968F\u65F6\u70B9\u9876\u90E8\u7684\u5237\u65B0\u6309\u94AE\u3002",
-    hideRead: "\u4E0D\u663E\u793A\u5DF2\u8BFB\u6587\u7AE0",
-    hideReadHint: "\u6253\u5F00\u540E\u5217\u8868\u53EA\u7559\u672A\u8BFB\uFF1B\u5173\u6389\u5219\u5DF2\u8BFB\u4E5F\u7559\u5728\u5217\u8868\u91CC\uFF08\u53D8\u7070\uFF09\u3002",
-    viewRead: "\u5DF2\u8BFB",
-    basedOnDescription: "\u57FA\u4E8E\u89C6\u9891\u7B80\u4ECB",
-    rsshub: "RSSHub",
-    rsshubBase: "\u6211\u7684 RSSHub \u5B9E\u4F8B",
-    rsshubDocs: "\u5B98\u65B9\u5B9E\u4F8B\u5217\u8868 \u2197",
-    rsshubHint: "\u53EF\u586B\u591A\u4E2A\uFF0C\u7528\u82F1\u6587\u9017\u53F7\u9694\u5F00\uFF08\u4E00\u4E2A\u4E0D\u884C\u81EA\u52A8\u6362\u4E0B\u4E00\u4E2A\uFF09\u3002\u586B\u4E86\u5B83\uFF0C\u8D34 space.bilibili.com/<uid> \u5C31\u80FD\u81EA\u52A8\u8F6C\u6362\u6210\u8BA2\u9605\u5730\u5740\u3002\u7559\u7A7A\u5219\u4E0D\u731C\u5B9E\u4F8B\u2014\u2014\u8BA2\u9605 B \u7AD9\u65F6\u9700\u8981\u4F60\u76F4\u63A5\u8D34\u5B8C\u6574\u7684 RSSHub \u5730\u5740\u3002\u6CE8\u610F\u516C\u5171\u5B9E\u4F8B\u5E38\u7981\u7528 B \u7AD9\u8DEF\u7531\u3002",
-    summaryCta: "\u751F\u6210\u6458\u8981",
-    noSummary: "\u8FD8\u6CA1\u6709\u6458\u8981\u3002",
-    star: "\u6536\u85CF",
-    unstar: "\u53D6\u6D88\u6536\u85CF",
-    markRead: "\u6807\u8BB0\u5DF2\u8BFB",
-    markUnread: "\u6807\u8BB0\u672A\u8BFB",
-    now: "\u521A\u521A",
-    minutesAgo: "{n} \u5206\u949F\u524D",
-    hoursAgo: "{n} \u5C0F\u65F6\u524D",
-    daysAgo: "{n} \u5929\u524D",
-    readingTime: "\u7EA6 {n} \u5206\u949F\u8BFB\u5B8C",
-    toc: "\u76EE\u5F55",
-    cancel: "\u53D6\u6D88",
-    save: "\u4FDD\u5B58",
-    saved: "\u5DF2\u4FDD\u5B58\u3002",
-    settings: "\u8BBE\u7F6E",
-    sectionDisplay: "\u663E\u793A",
-    sectionSummary: "\u6458\u8981",
-    settingsModelHint: "\u7559\u7A7A\u8868\u793A\u8DDF\u968F\u4F60\u5728 DSH \u91CC\u9009\u62E9\u7684\u6A21\u578B\u3002\u6539\u5B8C\u7ACB\u523B\u751F\u6548\uFF0C\u4E0D\u9700\u8981\u91CD\u8F7D\u63D2\u4EF6\u3002",
-    provider: "Provider",
-    providerPlaceholder: "\u7559\u7A7A = \u8DDF\u968F DSH",
-    model: "\u6A21\u578B",
-    modelPlaceholder: "\u7559\u7A7A = \u8DDF\u968F DSH",
-    language: "\u6458\u8981\u8BED\u8A00",
-    reasoningEffort: "\u601D\u8003\u5F3A\u5EA6",
-    instructions: "\u5168\u5C40\u63D0\u793A\u8BCD",
-    instructionsPlaceholder: "\u4F8B\u5982\uFF1A\u53EA\u8F93\u51FA\u4E2D\u6587\uFF0C\u6BCF\u6761\u8981\u70B9\u4E0D\u8D85\u8FC7 50 \u5B57\uFF0C\u91D1\u53E5\u6700\u591A 2 \u6761\u3002",
-    instructionsHint: "\u62FC\u5728\u7CFB\u7EDF\u63D0\u793A\u672B\u5C3E\uFF0C\u4F18\u5148\u7EA7\u6700\u9AD8\u3002\u6BCF\u4E2A\u8BA2\u9605\u6E90\u8FD8\u53EF\u4EE5\u8FFD\u52A0\u81EA\u5DF1\u7684\u63D0\u793A\u8BCD\uFF08\u5728\u300C\u7BA1\u7406\u300D\u91CC\uFF09\u3002",
-    edit: "\u7F16\u8F91",
-    collapse: "\u6536\u8D77",
-    sourcePrompt: "\u8FD9\u4E2A\u6E90\u7684\u8FFD\u52A0\u63D0\u793A\u8BCD",
-    sourcePromptPlaceholder: "\u4F8B\u5982\uFF1A\u6280\u672F\u672F\u8BED\u4FDD\u7559\u82F1\u6587\u539F\u6587\uFF1B\u53EA\u8981 3 \u6761\u8981\u70B9\u3002",
-    sourcePromptHint: "\u4F18\u5148\u7EA7\u9AD8\u4E8E\u5168\u5C40\u63D0\u793A\u8BCD\uFF1A\u5168\u5C40\u6253\u5E95\uFF0C\u8FD9\u91CC\u7684\u8FFD\u52A0\u5728\u6700\u540E\u3002",
-    manageHint: "\u8BA2\u9605\u6E90\u7BA1\u7406\uFF1A\u6539\u540D\u5B57/\u5206\u7C7B\u3001\u4E3A\u6BCF\u4E2A\u6E90\u5355\u72EC\u5199\u6458\u8981\u63D0\u793A\u8BCD\u3001\u542F\u505C\u6216\u5220\u9664\u3002"
-  }
-};
-
-// locale/en.json
-var en_default = {
-  meta: {
-    title: "RSS Lite",
-    description: "Subscribe to RSS/Atom/JSON feeds and YouTube: one-line L0 summaries, read articles in place, open videos in one click.",
-    detail: "docs/DETAIL.md"
-  },
-  ui: {
-    title: "Updates",
-    refresh: "\u{1F504}",
-    refreshing: "\u23F3",
-    markAllRead: "\u2713 Mark all read",
-    jump: "Original \u2197",
-    empty: "No subscriptions yet. Ask the agent to run rsslite_add, or click Add here.",
-    emptyFiltered: "Nothing here yet.",
-    truncated: "truncated",
-    fromFeed: "from the feed",
-    timeUnknown: "time unknown",
-    noExcerpt: "(feed provided no summary)",
-    add: "\uFF0B Add",
-    addHint: "Paste an RSS / Atom / JSON Feed URL, or a YouTube channel URL",
-    url: "Feed URL",
-    name: "Display name (optional)",
-    category: "Category (optional)",
-    categoryHint: "e.g. Tech, Culture",
-    remove: "Remove",
-    loading: "Loading\u2026",
-    failed: "Failed to load",
-    retry: "Retry",
-    unreadOnly: "Unread only",
-    showAll: "Show all",
-    newCount: "new items",
-    source: "Source",
-    manage: "\u2699 Manage",
-    done: "Done",
-    enable: "Enable",
-    disable: "Disable",
-    delete: "Delete",
-    confirmDelete: "Confirm delete",
-    deleteHint: "Click Confirm delete again; its items are removed too",
-    lastChecked: "Last checked",
-    lastSuccess: "Last success",
-    neverFetched: "never fetched",
-    disabled: "disabled",
-    lastFailed: "Last failure",
-    noSources: "No subscriptions yet.",
-    summarize: "\u2727 Summarize",
-    summarizing: "Summarizing\u2026",
-    summaryFailed: "Summarize failed",
-    summaryCached: "cached",
-    summaryLocal: "local summary",
-    summaryTruncated: "Long content: only the first chunks were processed",
-    summaryThin: "Very short source",
-    views: "Views",
-    viewAll: "All",
-    viewUnread: "Unread",
-    viewStarred: "Starred",
-    categories: "Categories",
-    uncategorized: "Uncategorized",
-    allSources: "All sources",
-    selectHint: "Pick an item on the left; its summary and text show up here.",
-    reading: "Article",
-    articleLoading: "Fetching the article\u2026",
-    articleFailed: "Could not extract the article",
-    articleEmpty: "No body text was extracted (paywall or JS-rendered page).",
-    openOriginal: "Open original",
-    retryArticle: "Retry",
-    videoTitle: "Video item",
-    videoHint: "Videos are not read in place \u2014 transcripts without picture or timeline are painful. Click Open to watch it.",
-    loadImage: "Click to load image",
-    figureMissing: "This figure is drawn by page scripts and cannot be shown in the reading view",
-    embedBlocked: "This post contains interactive content (scripts or inline styles) that the reading view does not run \u2014 open the original to view it.",
-    imgFailed: "Image failed to load (a proxy may be needed, or the host blocks hotlinking)",
-    imageHint: "Images do not load automatically: easier on the eyes in dark mode, and no IP leak to third parties.",
-    display: "Display",
-    autoRefresh: "Auto refresh",
-    refreshOff: "Off (manual only)",
-    refreshHour: "Every hour",
-    refresh6h: "Every 6 hours",
-    refresh12h: "Every 12 hours",
-    refreshDay: "Every day",
-    autoRefreshHint: "Fetches in the background at this interval while DSH is running. You can always use the refresh button.",
-    hideRead: "Hide read items",
-    hideReadHint: "When on, the list only shows unread items. Off keeps read items in the list (greyed out).",
-    viewRead: "Read",
-    basedOnDescription: "Based on the video description",
-    rsshub: "RSSHub",
-    rsshubBase: "My RSSHub instance",
-    rsshubDocs: "Official instance list \u2197",
-    rsshubHint: "Multiple instances allowed, separated by commas \u2014 the next one is tried automatically. When set, pasting space.bilibili.com/<uid> is converted into a feed URL. When empty, no instance is guessed \u2014 paste the full RSSHub URL instead. Public instances often disable the Bilibili routes.",
-    summaryCta: "Summarize",
-    noSummary: "No summary yet.",
-    star: "Star",
-    unstar: "Unstar",
-    markRead: "Mark read",
-    markUnread: "Mark unread",
-    now: "just now",
-    minutesAgo: "{n} min ago",
-    hoursAgo: "{n} h ago",
-    daysAgo: "{n} d ago",
-    readingTime: "~{n} min read",
-    toc: "Contents",
-    cancel: "Cancel",
-    save: "Save",
-    saved: "Saved.",
-    settings: "Settings",
-    sectionDisplay: "Display",
-    sectionSummary: "Summary",
-    settingsModelHint: "Leave both blank to follow the model selected in DSH. Changes apply immediately, no plugin reload.",
-    provider: "Provider",
-    providerPlaceholder: "blank = follow DSH",
-    model: "Model",
-    modelPlaceholder: "blank = follow DSH",
-    language: "Summary language",
-    reasoningEffort: "Reasoning effort",
-    instructions: "Global prompt",
-    instructionsPlaceholder: "e.g. Chinese only, at most 50 characters per point, max 2 quotes.",
-    instructionsHint: "Appended to the end of the system prompt with the highest priority. Each source can add its own prompt under Manage.",
-    edit: "Edit",
-    collapse: "Collapse",
-    sourcePrompt: "Extra prompt for this source",
-    sourcePromptPlaceholder: "e.g. keep technical terms in English; only 3 points.",
-    sourcePromptHint: "Takes priority over the global prompt: the global one comes first, this one is appended last.",
-    manageHint: "Source management: rename, set category, give a source its own summary prompt, disable or delete."
-  }
-};
-
-// src/client/lib.js
-var API_PATH = "/api/rss-lite/rss";
-var WORDS = { zh: zh_default.ui, en: en_default.ui };
-var currentLanguage = "zh";
-var languageListeners = /* @__PURE__ */ new Set();
-function setLanguage(next) {
-  if (next === currentLanguage) return;
-  currentLanguage = next;
-  for (const listener of languageListeners) listener();
-}
-function getTitle() {
-  return (WORDS[currentLanguage] ?? WORDS.zh).title;
-}
-function useLanguage() {
-  const [, force] = import_react2.default.useState(0);
-  import_react2.default.useEffect(() => {
-    const listener = () => force((value) => value + 1);
-    languageListeners.add(listener);
-    return () => languageListeners.delete(listener);
-  }, []);
-  return currentLanguage;
-}
-function useT() {
-  const language = useLanguage();
-  return import_react2.default.useCallback(
-    /** @param {string} key */
-    (key) => WORDS[language]?.[key] ?? WORDS.zh[key] ?? key,
-    [language]
-  );
-}
-function formatTime(iso, t) {
-  if (!iso) return t("timeUnknown");
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return t("timeUnknown");
-  const diff = Date.now() - date.getTime();
-  const withCount = (key) => t(key).replace("{n}", String(Math.round(diff / 6e4)));
-  if (diff < 6e4) return t("now");
-  if (diff < 36e5) return withCount("minutesAgo");
-  if (diff < 864e5) return t("hoursAgo").replace("{n}", String(Math.floor(diff / 36e5)));
-  if (diff < 7 * 864e5) return t("daysAgo").replace("{n}", String(Math.floor(diff / 864e5)));
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-async function callApi(path) {
-  const response = await fetch(`${API_PATH}${path}`, { credentials: "same-origin", cache: "no-store" });
-  if (!response.ok && response.status !== 400) throw new Error(`\u63A5\u53E3\u8FD4\u56DE HTTP ${response.status}`);
-  return response.json();
-}
-async function postAction(payload) {
-  const response = await fetch(API_PATH, {
-    method: "POST",
-    credentials: "same-origin",
-    cache: "no-store",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-  if (!response.ok && response.status !== 400) throw new Error(`\u63A5\u53E3\u8FD4\u56DE HTTP ${response.status}`);
-  return response.json();
-}
-
-// src/client/dialogs.jsx
+var import_react4 = __toESM(require("react"), 1);
 function Overlay({ children, onClose }) {
-  return /* @__PURE__ */ import_react3.default.createElement(
+  return /* @__PURE__ */ import_react4.default.createElement(
     "div",
     {
       className: "dsrl-overlay",
@@ -4802,28 +4878,28 @@ function Overlay({ children, onClose }) {
   );
 }
 function Dialog({ title, children, actions, onClose }) {
-  import_react3.default.useEffect(() => {
+  import_react4.default.useEffect(() => {
     const onKey = (event) => {
       if (event.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
-  return /* @__PURE__ */ import_react3.default.createElement(Overlay, { onClose }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-dialog", role: "dialog", "aria-modal": "true", "aria-label": title }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-dialog-head" }, /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-dialog-title" }, title), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", onClick: onClose, "aria-label": "close" }, "\u2715")), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-dialog-body" }, children), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-dialog-actions" }, actions)));
+  return /* @__PURE__ */ import_react4.default.createElement(Overlay, { onClose }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-dialog", role: "dialog", "aria-modal": "true", "aria-label": title }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-dialog-head" }, /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-dialog-title" }, title), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", onClick: onClose, "aria-label": "close" }, "\u2715")), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-dialog-body" }, children), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-dialog-actions" }, actions)));
 }
 function AddDialog({ t, busy, onClose, onSubmit }) {
-  const [draft, setDraft] = import_react3.default.useState({ url: "", name: "", category: "" });
+  const [draft, setDraft] = import_react4.default.useState({ url: "", name: "", category: "" });
   const submit = (event) => {
     event.preventDefault();
     if (draft.url.trim() === "") return;
     onSubmit({ url: draft.url.trim(), name: draft.name.trim(), category: draft.category.trim() });
   };
-  return /* @__PURE__ */ import_react3.default.createElement(
+  return /* @__PURE__ */ import_react4.default.createElement(
     Dialog,
     {
       title: t("add"),
       onClose,
-      actions: /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: onClose }, t("cancel")), /* @__PURE__ */ import_react3.default.createElement(
+      actions: /* @__PURE__ */ import_react4.default.createElement(import_react4.default.Fragment, null, /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: onClose }, t("cancel")), /* @__PURE__ */ import_react4.default.createElement(
         "button",
         {
           type: "submit",
@@ -4834,7 +4910,7 @@ function AddDialog({ t, busy, onClose, onSubmit }) {
         t("add")
       ))
     },
-    /* @__PURE__ */ import_react3.default.createElement("form", { id: "dsrl-add-form", onSubmit: submit }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-url" }, t("url")), /* @__PURE__ */ import_react3.default.createElement(
+    /* @__PURE__ */ import_react4.default.createElement("form", { id: "dsrl-add-form", onSubmit: submit }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", { htmlFor: "dsrl-url" }, t("url")), /* @__PURE__ */ import_react4.default.createElement(
       "input",
       {
         id: "dsrl-url",
@@ -4844,7 +4920,7 @@ function AddDialog({ t, busy, onClose, onSubmit }) {
         value: draft.url,
         onChange: (event) => setDraft({ ...draft, url: event.target.value })
       }
-    )), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-name" }, t("name")), /* @__PURE__ */ import_react3.default.createElement(
+    )), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", { htmlFor: "dsrl-name" }, t("name")), /* @__PURE__ */ import_react4.default.createElement(
       "input",
       {
         id: "dsrl-name",
@@ -4852,7 +4928,7 @@ function AddDialog({ t, busy, onClose, onSubmit }) {
         value: draft.name,
         onChange: (event) => setDraft({ ...draft, name: event.target.value })
       }
-    )), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-category" }, t("category")), /* @__PURE__ */ import_react3.default.createElement(
+    )), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", { htmlFor: "dsrl-category" }, t("category")), /* @__PURE__ */ import_react4.default.createElement(
       "input",
       {
         id: "dsrl-category",
@@ -4870,7 +4946,7 @@ var LANGUAGES = [
   { id: "both", label: "\u4E2D\u82F1\u5404\u4E00\u53E5" }
 ];
 function SettingsDialog({ t, settings, busy, onClose, onSave }) {
-  const [draft, setDraft] = import_react3.default.useState({
+  const [draft, setDraft] = import_react4.default.useState({
     provider: settings?.provider ?? "",
     model: settings?.model ?? "",
     language: settings?.language ?? "zh",
@@ -4881,15 +4957,15 @@ function SettingsDialog({ t, settings, busy, onClose, onSave }) {
     autoRefresh: settings?.autoRefresh === true,
     refreshIntervalMinutes: Number(settings?.refreshIntervalMinutes) || 1440
   });
-  return /* @__PURE__ */ import_react3.default.createElement(
+  return /* @__PURE__ */ import_react4.default.createElement(
     Dialog,
     {
       title: t("settings"),
       onClose,
-      actions: /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: onClose }, t("cancel")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-primary", disabled: busy, onClick: () => onSave(draft) }, t("save")))
+      actions: /* @__PURE__ */ import_react4.default.createElement(import_react4.default.Fragment, null, /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: onClose }, t("cancel")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-primary", disabled: busy, onClick: () => onSave(draft) }, t("save")))
     },
-    /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-section" }, t("sectionDisplay")),
-    /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field dsrl-check" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-hideread" }, /* @__PURE__ */ import_react3.default.createElement(
+    /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-section" }, t("sectionDisplay")),
+    /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field dsrl-check" }, /* @__PURE__ */ import_react4.default.createElement("label", { htmlFor: "dsrl-hideread" }, /* @__PURE__ */ import_react4.default.createElement(
       "input",
       {
         id: "dsrl-hideread",
@@ -4897,8 +4973,8 @@ function SettingsDialog({ t, settings, busy, onClose, onSave }) {
         checked: draft.hideRead,
         onChange: (event) => setDraft({ ...draft, hideRead: event.target.checked })
       }
-    ), /* @__PURE__ */ import_react3.default.createElement("span", null, t("hideRead"))), /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("hideReadHint"))),
-    /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-refresh" }, t("autoRefresh")), /* @__PURE__ */ import_react3.default.createElement(
+    ), /* @__PURE__ */ import_react4.default.createElement("span", null, t("hideRead"))), /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-hint" }, t("hideReadHint"))),
+    /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", { htmlFor: "dsrl-refresh" }, t("autoRefresh")), /* @__PURE__ */ import_react4.default.createElement(
       "select",
       {
         id: "dsrl-refresh",
@@ -4910,15 +4986,15 @@ function SettingsDialog({ t, settings, busy, onClose, onSave }) {
           else setDraft({ ...draft, autoRefresh: true, refreshIntervalMinutes: Number(value) });
         }
       },
-      /* @__PURE__ */ import_react3.default.createElement("option", { value: "off" }, t("refreshOff")),
-      /* @__PURE__ */ import_react3.default.createElement("option", { value: "60" }, t("refreshHour")),
-      /* @__PURE__ */ import_react3.default.createElement("option", { value: "360" }, t("refresh6h")),
-      /* @__PURE__ */ import_react3.default.createElement("option", { value: "720" }, t("refresh12h")),
-      /* @__PURE__ */ import_react3.default.createElement("option", { value: "1440" }, t("refreshDay"))
-    ), /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("autoRefreshHint"))),
-    /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-section" }, t("sectionSummary")),
-    /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("settingsModelHint")),
-    /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-grid-2" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-provider" }, t("provider")), /* @__PURE__ */ import_react3.default.createElement(
+      /* @__PURE__ */ import_react4.default.createElement("option", { value: "off" }, t("refreshOff")),
+      /* @__PURE__ */ import_react4.default.createElement("option", { value: "60" }, t("refreshHour")),
+      /* @__PURE__ */ import_react4.default.createElement("option", { value: "360" }, t("refresh6h")),
+      /* @__PURE__ */ import_react4.default.createElement("option", { value: "720" }, t("refresh12h")),
+      /* @__PURE__ */ import_react4.default.createElement("option", { value: "1440" }, t("refreshDay"))
+    ), /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-hint" }, t("autoRefreshHint"))),
+    /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-section" }, t("sectionSummary")),
+    /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-hint" }, t("settingsModelHint")),
+    /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-grid-2" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", { htmlFor: "dsrl-provider" }, t("provider")), /* @__PURE__ */ import_react4.default.createElement(
       "input",
       {
         id: "dsrl-provider",
@@ -4927,7 +5003,7 @@ function SettingsDialog({ t, settings, busy, onClose, onSave }) {
         value: draft.provider,
         onChange: (event) => setDraft({ ...draft, provider: event.target.value })
       }
-    )), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-model" }, t("model")), /* @__PURE__ */ import_react3.default.createElement(
+    )), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", { htmlFor: "dsrl-model" }, t("model")), /* @__PURE__ */ import_react4.default.createElement(
       "input",
       {
         id: "dsrl-model",
@@ -4937,7 +5013,7 @@ function SettingsDialog({ t, settings, busy, onClose, onSave }) {
         onChange: (event) => setDraft({ ...draft, model: event.target.value })
       }
     ))),
-    /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-grid-2" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-language" }, t("language")), /* @__PURE__ */ import_react3.default.createElement(
+    /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-grid-2" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", { htmlFor: "dsrl-language" }, t("language")), /* @__PURE__ */ import_react4.default.createElement(
       "select",
       {
         id: "dsrl-language",
@@ -4945,8 +5021,8 @@ function SettingsDialog({ t, settings, busy, onClose, onSave }) {
         value: draft.language,
         onChange: (event) => setDraft({ ...draft, language: event.target.value })
       },
-      LANGUAGES.map((entry) => /* @__PURE__ */ import_react3.default.createElement("option", { key: entry.id, value: entry.id }, entry.label))
-    )), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-effort" }, t("reasoningEffort")), /* @__PURE__ */ import_react3.default.createElement(
+      LANGUAGES.map((entry) => /* @__PURE__ */ import_react4.default.createElement("option", { key: entry.id, value: entry.id }, entry.label))
+    )), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", { htmlFor: "dsrl-effort" }, t("reasoningEffort")), /* @__PURE__ */ import_react4.default.createElement(
       "select",
       {
         id: "dsrl-effort",
@@ -4954,9 +5030,9 @@ function SettingsDialog({ t, settings, busy, onClose, onSave }) {
         value: draft.reasoningEffort,
         onChange: (event) => setDraft({ ...draft, reasoningEffort: event.target.value })
       },
-      ["off", "low", "medium", "high"].map((id) => /* @__PURE__ */ import_react3.default.createElement("option", { key: id, value: id }, id))
+      ["off", "low", "medium", "high"].map((id) => /* @__PURE__ */ import_react4.default.createElement("option", { key: id, value: id }, id))
     ))),
-    /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-instructions" }, t("instructions")), /* @__PURE__ */ import_react3.default.createElement(
+    /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", { htmlFor: "dsrl-instructions" }, t("instructions")), /* @__PURE__ */ import_react4.default.createElement(
       "textarea",
       {
         id: "dsrl-instructions",
@@ -4966,9 +5042,9 @@ function SettingsDialog({ t, settings, busy, onClose, onSave }) {
         value: draft.instructions,
         onChange: (event) => setDraft({ ...draft, instructions: event.target.value })
       }
-    ), /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("instructionsHint"))),
-    /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-section" }, t("rsshub")),
-    /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-rsshub" }, t("rsshubBase")), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-inline" }, /* @__PURE__ */ import_react3.default.createElement(
+    ), /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-hint" }, t("instructionsHint"))),
+    /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-section" }, t("rsshub")),
+    /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", { htmlFor: "dsrl-rsshub" }, t("rsshubBase")), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-inline" }, /* @__PURE__ */ import_react4.default.createElement(
       "input",
       {
         id: "dsrl-rsshub",
@@ -4977,7 +5053,7 @@ function SettingsDialog({ t, settings, busy, onClose, onSave }) {
         value: draft.rsshubBase,
         onChange: (event) => setDraft({ ...draft, rsshubBase: event.target.value })
       }
-    ), /* @__PURE__ */ import_react3.default.createElement(
+    ), /* @__PURE__ */ import_react4.default.createElement(
       "a",
       {
         className: "dsrl-btn",
@@ -4986,32 +5062,32 @@ function SettingsDialog({ t, settings, busy, onClose, onSave }) {
         rel: "noopener noreferrer"
       },
       t("rsshubDocs")
-    )), /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("rsshubHint")))
+    )), /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-hint" }, t("rsshubHint")))
   );
 }
 function SourceCard({ source, t, busy, pendingDelete, onToggle, onRemove, onSave }) {
-  const [draft, setDraft] = import_react3.default.useState({
+  const [draft, setDraft] = import_react4.default.useState({
     name: source.name,
     category: source.category ?? "",
     summarizePrompt: source.summarizePrompt ?? ""
   });
-  const [open, setOpen] = import_react3.default.useState(false);
+  const [open, setOpen] = import_react4.default.useState(false);
   const dirty = draft.name !== source.name || draft.category !== (source.category ?? "") || draft.summarizePrompt !== (source.summarizePrompt ?? "");
-  return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-source" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-source-head" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-source-name" }, /* @__PURE__ */ import_react3.default.createElement("strong", null, source.name), /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-source-meta" }, source.category ? `${source.category} \xB7 ` : "", source.enabled ? "" : `${t("disabled")} \xB7 `, t("lastSuccess"), "\uFF1A", source.lastSuccessAt ? formatTime(source.lastSuccessAt, t) : t("neverFetched"))), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", onClick: () => setOpen((value) => !value) }, open ? t("collapse") : t("edit")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onToggle(source) }, source.enabled ? t("disable") : t("enable")), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onRemove(source) }, pendingDelete === source.id ? t("confirmDelete") : t("delete"))), open ? /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-source-body" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-grid-2" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", null, t("name")), /* @__PURE__ */ import_react3.default.createElement(
+  return /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-source" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-source-head" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-source-name" }, /* @__PURE__ */ import_react4.default.createElement("strong", null, source.name), /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-source-meta" }, source.category ? `${source.category} \xB7 ` : "", source.enabled ? "" : `${t("disabled")} \xB7 `, t("lastSuccess"), "\uFF1A", source.lastSuccessAt ? formatTime(source.lastSuccessAt, t) : t("neverFetched"))), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", onClick: () => setOpen((value) => !value) }, open ? t("collapse") : t("edit")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onToggle(source) }, source.enabled ? t("disable") : t("enable")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onRemove(source) }, pendingDelete === source.id ? t("confirmDelete") : t("delete"))), open ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-source-body" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-grid-2" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", null, t("name")), /* @__PURE__ */ import_react4.default.createElement(
     "input",
     {
       className: "dsrl-input",
       value: draft.name,
       onChange: (event) => setDraft({ ...draft, name: event.target.value })
     }
-  )), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", null, t("category")), /* @__PURE__ */ import_react3.default.createElement(
+  )), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", null, t("category")), /* @__PURE__ */ import_react4.default.createElement(
     "input",
     {
       className: "dsrl-input",
       value: draft.category,
       onChange: (event) => setDraft({ ...draft, category: event.target.value })
     }
-  ))), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", null, t("sourcePrompt")), /* @__PURE__ */ import_react3.default.createElement(
+  ))), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", null, t("sourcePrompt")), /* @__PURE__ */ import_react4.default.createElement(
     "textarea",
     {
       className: "dsrl-input dsrl-textarea",
@@ -5020,7 +5096,7 @@ function SourceCard({ source, t, busy, pendingDelete, onToggle, onRemove, onSave
       value: draft.summarizePrompt,
       onChange: (event) => setDraft({ ...draft, summarizePrompt: event.target.value })
     }
-  ), /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("sourcePromptHint"))), /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react3.default.createElement(
+  ), /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-hint" }, t("sourcePromptHint"))), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react4.default.createElement(
     "button",
     {
       type: "button",
@@ -5029,13 +5105,13 @@ function SourceCard({ source, t, busy, pendingDelete, onToggle, onRemove, onSave
       onClick: () => onSave(source.id, draft)
     },
     t("save")
-  ), /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-hint dsrl-hint-inline" }, source.url))) : null);
+  ), /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-hint dsrl-hint-inline" }, source.url))) : null);
 }
 function ManagePanel({ t, sources, busy, pendingDelete, onToggle, onRemove, onSave }) {
   if (sources.length === 0) {
-    return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react3.default.createElement("h3", null, t("noSources")));
+    return /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("noSources")));
   }
-  return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-col dsrl-manage" }, /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("manageHint")), sources.map((source) => /* @__PURE__ */ import_react3.default.createElement(
+  return /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-col dsrl-manage" }, /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-hint" }, t("manageHint")), sources.map((source) => /* @__PURE__ */ import_react4.default.createElement(
     SourceCard,
     {
       key: source.id,
@@ -5077,27 +5153,27 @@ function SummaryBlock({ summary, t }) {
   const points = Array.isArray(data.points) ? data.points : [];
   const quotes = Array.isArray(data.quotes) ? data.quotes : [];
   const tags = Array.isArray(data.tags) ? data.tags : [];
-  return /* @__PURE__ */ import_react4.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-summary-tldr" }, data.tldr || t("summaryFailed")), points.length > 0 ? /* @__PURE__ */ import_react4.default.createElement("ul", { className: "dsrl-summary-points" }, points.map((point, index) => /* @__PURE__ */ import_react4.default.createElement("li", { key: index }, point))) : null, quotes.length > 0 ? /* @__PURE__ */ import_react4.default.createElement("ul", { className: "dsrl-quotes" }, quotes.map((quote, index) => /* @__PURE__ */ import_react4.default.createElement("li", { className: "dsrl-quote", key: index }, quote.at ? /* @__PURE__ */ import_react4.default.createElement("time", null, quote.at) : null, quote.text))) : null, tags.length > 0 ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-tags" }, tags.map((tag, index) => /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-tag", key: index }, tag))) : null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-summary-meta" }, summary.degraded === "local" ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, t("summaryLocal")) : null, summary.basis === "description" ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, t("basedOnDescription")) : null, summary.fromCache ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, t("summaryCached")) : null, summary.thin ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, t("summaryThin")) : null, summary.truncatedChunks > 0 ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, t("summaryTruncated"), " ", summary.chunkTotal - summary.truncatedChunks, "/", summary.chunkTotal) : null, summary.model ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-chip" }, summary.model) : null), summary.warnings?.length ? /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-warn" }, summary.warnings.map((warning, index) => /* @__PURE__ */ import_react4.default.createElement("span", { key: index }, warning))) : null);
+  return /* @__PURE__ */ import_react5.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react5.default.createElement("p", { className: "dsrl-summary-tldr" }, data.tldr || t("summaryFailed")), points.length > 0 ? /* @__PURE__ */ import_react5.default.createElement("ul", { className: "dsrl-summary-points" }, points.map((point, index) => /* @__PURE__ */ import_react5.default.createElement("li", { key: index }, point))) : null, quotes.length > 0 ? /* @__PURE__ */ import_react5.default.createElement("ul", { className: "dsrl-quotes" }, quotes.map((quote, index) => /* @__PURE__ */ import_react5.default.createElement("li", { className: "dsrl-quote", key: index }, quote.at ? /* @__PURE__ */ import_react5.default.createElement("time", null, quote.at) : null, quote.text))) : null, tags.length > 0 ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-tags" }, tags.map((tag, index) => /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-tag", key: index }, tag))) : null, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-summary-meta" }, summary.degraded === "local" ? /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-chip" }, t("summaryLocal")) : null, summary.basis === "description" ? /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-chip" }, t("basedOnDescription")) : null, summary.fromCache ? /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-chip" }, t("summaryCached")) : null, summary.thin ? /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-chip" }, t("summaryThin")) : null, summary.truncatedChunks > 0 ? /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-chip" }, t("summaryTruncated"), " ", summary.chunkTotal - summary.truncatedChunks, "/", summary.chunkTotal) : null, summary.model ? /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-chip" }, summary.model) : null), summary.warnings?.length ? /* @__PURE__ */ import_react5.default.createElement("p", { className: "dsrl-warn" }, summary.warnings.map((warning, index) => /* @__PURE__ */ import_react5.default.createElement("span", { key: index }, warning))) : null);
 }
 function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImages, onSummarize, onStar, onToggleRead, onRetryArticle }) {
   const video = isVideoUrl(item.url);
   const readingMinutes = article.data?.markdownChars ? Math.max(1, Math.round(article.data.markdownChars / 500)) : 0;
-  const prepared = import_react4.default.useMemo(
+  const prepared = import_react5.default.useMemo(
     () => article.status === "ready" && !video ? prepareArticle(
       { html: article.data?.html, markdown: article.data?.markdown, plain: article.data?.plain },
       { imageLabel: t("loadImage"), autoLoad: autoLoadImages, sourceUrl: item.url, figureLabel: t("figureMissing"), openLabel: t("openOriginal") }
     ) : { html: "", headings: [], interactive: false },
     [article, video, t, autoLoadImages]
   );
-  const [tocOpen, setTocOpen] = import_react4.default.useState(false);
-  import_react4.default.useEffect(() => {
+  const [tocOpen, setTocOpen] = import_react5.default.useState(false);
+  import_react5.default.useEffect(() => {
     setTocOpen(false);
   }, [item.id]);
   const jumpTo = (id) => {
     setTocOpen(false);
     document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "smooth" });
   };
-  return /* @__PURE__ */ import_react4.default.createElement(import_react4.default.Fragment, null, /* @__PURE__ */ import_react4.default.createElement("header", { className: "dsrl-detail-head" }, /* @__PURE__ */ import_react4.default.createElement("h1", { className: "dsrl-detail-title" }, item.title), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-detail-meta" }, /* @__PURE__ */ import_react4.default.createElement("span", null, item.sourceName || t("source")), /* @__PURE__ */ import_react4.default.createElement("span", null, "\xB7"), /* @__PURE__ */ import_react4.default.createElement("span", null, formatTime(item.publishedAt, t)), readingMinutes > 0 ? /* @__PURE__ */ import_react4.default.createElement(import_react4.default.Fragment, null, /* @__PURE__ */ import_react4.default.createElement("span", null, "\xB7"), /* @__PURE__ */ import_react4.default.createElement("span", null, t("readingTime").replace("{n}", String(readingMinutes)))) : null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-detail-actions" }, prepared.headings.length >= 2 ? /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", "data-active": tocOpen, onClick: () => setTocOpen((open) => !open) }, t("toc")) : null, /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summarize")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onStar(item) }, item.starred ? t("unstar") : t("star")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", disabled: busy, onClick: () => onToggleRead(item) }, item.read ? t("markUnread") : t("markRead"))))), tocOpen && prepared.headings.length > 0 ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-toc", role: "menu" }, prepared.headings.map((heading) => /* @__PURE__ */ import_react4.default.createElement(
+  return /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, /* @__PURE__ */ import_react5.default.createElement("header", { className: "dsrl-detail-head" }, /* @__PURE__ */ import_react5.default.createElement("h1", { className: "dsrl-detail-title" }, item.title), /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-detail-meta" }, /* @__PURE__ */ import_react5.default.createElement("span", null, item.sourceName || t("source")), /* @__PURE__ */ import_react5.default.createElement("span", null, "\xB7"), /* @__PURE__ */ import_react5.default.createElement("span", null, formatTime(item.publishedAt, t)), readingMinutes > 0 ? /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, /* @__PURE__ */ import_react5.default.createElement("span", null, "\xB7"), /* @__PURE__ */ import_react5.default.createElement("span", null, t("readingTime").replace("{n}", String(readingMinutes)))) : null, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-detail-actions" }, prepared.headings.length >= 2 ? /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", "data-active": tocOpen, onClick: () => setTocOpen((open) => !open) }, t("toc")) : null, /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summarize")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onStar(item) }, item.starred ? t("unstar") : t("star")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", disabled: busy, onClick: () => onToggleRead(item) }, item.read ? t("markUnread") : t("markRead"))))), tocOpen && prepared.headings.length > 0 ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-toc", role: "menu" }, prepared.headings.map((heading) => /* @__PURE__ */ import_react5.default.createElement(
     "button",
     {
       key: heading.id,
@@ -5107,16 +5183,16 @@ function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImag
       onClick: () => jumpTo(heading.id)
     },
     heading.text
-  ))) : null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-detail-scroll" }, summary ? /* @__PURE__ */ import_react4.default.createElement(SummaryBlock, { summary, t }) : /* @__PURE__ */ import_react4.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-summary-empty" }, /* @__PURE__ */ import_react4.default.createElement("span", null, t("noSummary")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summaryCta")))), video ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("videoTitle")), /* @__PURE__ */ import_react4.default.createElement("p", null, t("videoHint")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn dsrl-btn-primary", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump"))) : article.status === "loading" ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-skeleton" }, t("articleLoading")) : article.status === "error" ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("articleFailed")), /* @__PURE__ */ import_react4.default.createElement("p", null, article.error), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => onRetryArticle(item) }, t("retryArticle")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal")))) : article.status === "ready" ? prepared.html ? /* @__PURE__ */ import_react4.default.createElement(import_react4.default.Fragment, null, prepared.interactive ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-embed-warn" }, /* @__PURE__ */ import_react4.default.createElement("span", null, t("embedBlocked")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null, /* @__PURE__ */ import_react4.default.createElement(ArticleBody, { html: prepared.html, imageLabel: t("imgFailed") })) : /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("articleEmpty")), /* @__PURE__ */ import_react4.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null));
+  ))) : null, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-detail-scroll" }, summary ? /* @__PURE__ */ import_react5.default.createElement(SummaryBlock, { summary, t }) : /* @__PURE__ */ import_react5.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-summary-empty" }, /* @__PURE__ */ import_react5.default.createElement("span", null, t("noSummary")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summaryCta")))), video ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("videoTitle")), /* @__PURE__ */ import_react5.default.createElement("p", null, t("videoHint")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn dsrl-btn-primary", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump"))) : article.status === "ready" && article.data?.kind === "tweet" ? /* @__PURE__ */ import_react5.default.createElement(TweetCard, { tweet: article.data.tweet, url: item.url, t }) : article.status === "loading" ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-skeleton" }, t("articleLoading")) : article.status === "error" ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("articleFailed")), /* @__PURE__ */ import_react5.default.createElement("p", null, article.error), /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => onRetryArticle(item) }, t("retryArticle")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal")))) : article.status === "ready" ? prepared.html ? /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, prepared.interactive ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-embed-warn" }, /* @__PURE__ */ import_react5.default.createElement("span", null, t("embedBlocked")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null, /* @__PURE__ */ import_react5.default.createElement(ArticleBody, { html: prepared.html, imageLabel: t("imgFailed") })) : /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("articleEmpty")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null));
 }
 function NavPane({ sources, items, total, unread, view, sourceId, t, onView, onSource }) {
   const groups = groupByCategory(sources, t("uncategorized"));
-  const unreadBySource = import_react4.default.useMemo(() => {
+  const unreadBySource = import_react5.default.useMemo(() => {
     const map = /* @__PURE__ */ new Map();
     for (const item of items) if (!item.read) map.set(item.sourceId, (map.get(item.sourceId) ?? 0) + 1);
     return map;
   }, [items]);
-  return /* @__PURE__ */ import_react4.default.createElement("aside", { className: "dsrl-col dsrl-nav" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-nav-group" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-nav-label" }, t("views")), VIEWS.map((entry) => /* @__PURE__ */ import_react4.default.createElement(
+  return /* @__PURE__ */ import_react5.default.createElement("aside", { className: "dsrl-col dsrl-nav" }, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-nav-group" }, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-nav-label" }, t("views")), VIEWS.map((entry) => /* @__PURE__ */ import_react5.default.createElement(
     "button",
     {
       key: entry.id,
@@ -5125,9 +5201,9 @@ function NavPane({ sources, items, total, unread, view, sourceId, t, onView, onS
       "data-active": view === entry.id && sourceId === "",
       onClick: () => onView(entry.id)
     },
-    /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-nav-name" }, t(entry.label)),
-    /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-nav-count" }, entry.id === "all" ? total : entry.id === "unread" ? unread : entry.id === "read" ? Math.max(0, total - unread) : items.filter((item) => item.starred).length)
-  ))), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-nav-group" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-nav-label" }, t("categories")), /* @__PURE__ */ import_react4.default.createElement(
+    /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-nav-name" }, t(entry.label)),
+    /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-nav-count" }, entry.id === "all" ? total : entry.id === "unread" ? unread : entry.id === "read" ? Math.max(0, total - unread) : items.filter((item) => item.starred).length)
+  ))), /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-nav-group" }, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-nav-label" }, t("categories")), /* @__PURE__ */ import_react5.default.createElement(
     "button",
     {
       type: "button",
@@ -5135,9 +5211,9 @@ function NavPane({ sources, items, total, unread, view, sourceId, t, onView, onS
       "data-active": sourceId === "",
       onClick: () => onSource("")
     },
-    /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-dot", "data-off": "true" }),
-    /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-nav-name" }, t("allSources"))
-  ), groups.map((group) => /* @__PURE__ */ import_react4.default.createElement("div", { key: group.name }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-nav-label", style: { paddingTop: 8 } }, group.name), group.sources.map((source) => /* @__PURE__ */ import_react4.default.createElement(
+    /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-dot", "data-off": "true" }),
+    /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-nav-name" }, t("allSources"))
+  ), groups.map((group) => /* @__PURE__ */ import_react5.default.createElement("div", { key: group.name }, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-nav-label", style: { paddingTop: 8 } }, group.name), group.sources.map((source) => /* @__PURE__ */ import_react5.default.createElement(
     "button",
     {
       key: source.id,
@@ -5147,13 +5223,13 @@ function NavPane({ sources, items, total, unread, view, sourceId, t, onView, onS
       onClick: () => onSource(source.id),
       title: source.url
     },
-    /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-dot", "data-off": !(unreadBySource.get(source.id) > 0) }),
-    /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-nav-name" }, source.name),
-    unreadBySource.get(source.id) ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-nav-count" }, unreadBySource.get(source.id)) : null
+    /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-dot", "data-off": !(unreadBySource.get(source.id) > 0) }),
+    /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-nav-name" }, source.name),
+    unreadBySource.get(source.id) ? /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-nav-count" }, unreadBySource.get(source.id)) : null
   ))))));
 }
 function ItemList({ items, selectedId, t, onSelect, showSource }) {
-  return /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-col dsrl-list" }, items.map((item) => /* @__PURE__ */ import_react4.default.createElement(
+  return /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-col dsrl-list" }, items.map((item) => /* @__PURE__ */ import_react5.default.createElement(
     "button",
     {
       key: item.id,
@@ -5163,34 +5239,34 @@ function ItemList({ items, selectedId, t, onSelect, showSource }) {
       "data-read": item.read,
       onClick: () => onSelect(item)
     },
-    /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-item-title" }, item.read ? null : /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-item-dot", "aria-hidden": "true" }), item.title),
-    /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-item-meta" }, showSource ? /* @__PURE__ */ import_react4.default.createElement(import_react4.default.Fragment, null, /* @__PURE__ */ import_react4.default.createElement("span", null, item.sourceName), /* @__PURE__ */ import_react4.default.createElement("span", null, "\xB7")) : null, /* @__PURE__ */ import_react4.default.createElement("span", null, formatTime(item.publishedAt, t)), item.starred ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-star" }, "\u2605") : null),
-    item.excerpt ? /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-item-excerpt" }, item.excerpt) : null
+    /* @__PURE__ */ import_react5.default.createElement("p", { className: "dsrl-item-title" }, item.read ? null : /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-item-dot", "aria-hidden": "true" }), item.title),
+    /* @__PURE__ */ import_react5.default.createElement("p", { className: "dsrl-item-meta" }, showSource ? /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, /* @__PURE__ */ import_react5.default.createElement("span", null, item.sourceName), /* @__PURE__ */ import_react5.default.createElement("span", null, "\xB7")) : null, /* @__PURE__ */ import_react5.default.createElement("span", null, formatTime(item.publishedAt, t)), item.starred ? /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-star" }, "\u2605") : null),
+    item.excerpt ? /* @__PURE__ */ import_react5.default.createElement("p", { className: "dsrl-item-excerpt" }, item.excerpt) : null
   )));
 }
 function Panel() {
   const t = useT();
-  const [snapshot, setSnapshot] = import_react4.default.useState(null);
-  const [loading, setLoading] = import_react4.default.useState(true);
-  const [error, setError] = import_react4.default.useState("");
-  const [busy, setBusy] = import_react4.default.useState("");
-  const [notice, setNotice] = import_react4.default.useState(null);
-  const [view, setView] = import_react4.default.useState("all");
-  const [sourceId, setSourceId] = import_react4.default.useState("");
-  const [selectedId, setSelectedId] = import_react4.default.useState("");
-  const [summaries, setSummaries] = import_react4.default.useState({});
-  const [summarizing, setSummarizing] = import_react4.default.useState("");
-  const [article, setArticle] = import_react4.default.useState({ status: "idle", data: null, error: "" });
-  const [addOpen, setAddOpen] = import_react4.default.useState(false);
-  const [manageOpen, setManageOpen] = import_react4.default.useState(false);
-  const [settingsOpen, setSettingsOpen] = import_react4.default.useState(false);
-  const [pendingDelete, setPendingDelete] = import_react4.default.useState("");
-  const [listWidth, setListWidth] = import_react4.default.useState(LIST_WIDTH_DEFAULT);
-  const dragRef = import_react4.default.useRef(null);
-  const alive = import_react4.default.useRef(true);
-  const articleCache = import_react4.default.useRef(/* @__PURE__ */ new Map());
-  const selectedRef = import_react4.default.useRef("");
-  import_react4.default.useEffect(() => {
+  const [snapshot, setSnapshot] = import_react5.default.useState(null);
+  const [loading, setLoading] = import_react5.default.useState(true);
+  const [error, setError] = import_react5.default.useState("");
+  const [busy, setBusy] = import_react5.default.useState("");
+  const [notice, setNotice] = import_react5.default.useState(null);
+  const [view, setView] = import_react5.default.useState("all");
+  const [sourceId, setSourceId] = import_react5.default.useState("");
+  const [selectedId, setSelectedId] = import_react5.default.useState("");
+  const [summaries, setSummaries] = import_react5.default.useState({});
+  const [summarizing, setSummarizing] = import_react5.default.useState("");
+  const [article, setArticle] = import_react5.default.useState({ status: "idle", data: null, error: "" });
+  const [addOpen, setAddOpen] = import_react5.default.useState(false);
+  const [manageOpen, setManageOpen] = import_react5.default.useState(false);
+  const [settingsOpen, setSettingsOpen] = import_react5.default.useState(false);
+  const [pendingDelete, setPendingDelete] = import_react5.default.useState("");
+  const [listWidth, setListWidth] = import_react5.default.useState(LIST_WIDTH_DEFAULT);
+  const dragRef = import_react5.default.useRef(null);
+  const alive = import_react5.default.useRef(true);
+  const articleCache = import_react5.default.useRef(/* @__PURE__ */ new Map());
+  const selectedRef = import_react5.default.useRef("");
+  import_react5.default.useEffect(() => {
     alive.current = true;
     return () => {
       alive.current = false;
@@ -5203,20 +5279,20 @@ function Panel() {
   const unread = counts.unread ?? 0;
   const hideRead = snapshot?.settings?.hideRead !== false;
   const visible = view === "starred" ? items.filter((item) => item.starred) : items;
-  const viewQuery = import_react4.default.useMemo(() => {
+  const viewQuery = import_react5.default.useMemo(() => {
     if (view === "read") return { readOnly: true, unreadOnly: false };
     if (view === "unread") return { readOnly: false, unreadOnly: true };
     if (view === "all" && hideRead) return { readOnly: false, unreadOnly: true };
     return { readOnly: false, unreadOnly: false };
   }, [view, hideRead]);
-  const [pinned, setPinned] = import_react4.default.useState(null);
+  const [pinned, setPinned] = import_react5.default.useState(null);
   const selected = items.find((item) => item.id === selectedId) ?? (pinned?.id === selectedId ? pinned : null);
-  const listed = import_react4.default.useMemo(() => {
+  const listed = import_react5.default.useMemo(() => {
     if (!pinned) return visible;
     if (visible.some((item) => item.id === pinned.id)) return visible;
     return [pinned, ...visible];
   }, [visible, pinned]);
-  const load = import_react4.default.useCallback(async () => {
+  const load = import_react5.default.useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -5233,19 +5309,19 @@ function Panel() {
       if (alive.current) setLoading(false);
     }
   }, [viewQuery, sourceId]);
-  import_react4.default.useEffect(() => {
+  import_react5.default.useEffect(() => {
     void load();
   }, [load]);
-  import_react4.default.useEffect(() => {
+  import_react5.default.useEffect(() => {
     setPinned(null);
   }, [view, sourceId]);
-  import_react4.default.useEffect(() => {
+  import_react5.default.useEffect(() => {
     const stored = Number(snapshot?.settings?.listWidth) || 0;
     if (stored >= LIST_WIDTH_MIN) {
       setListWidth(Math.min(stored, LIST_WIDTH_MAX));
     }
   }, [snapshot?.settings?.listWidth]);
-  const onSplitterDown = import_react4.default.useCallback(
+  const onSplitterDown = import_react5.default.useCallback(
     (event) => {
       event.preventDefault();
       event.currentTarget.setPointerCapture?.(event.pointerId);
@@ -5253,13 +5329,13 @@ function Panel() {
     },
     [listWidth]
   );
-  const onSplitterMove = import_react4.default.useCallback((event) => {
+  const onSplitterMove = import_react5.default.useCallback((event) => {
     const drag = dragRef.current;
     if (!drag) return;
     const next = drag.startWidth + (event.clientX - drag.startX);
     setListWidth(Math.min(Math.max(LIST_WIDTH_MIN, Math.round(next)), LIST_WIDTH_MAX));
   }, []);
-  const onSplitterUp = import_react4.default.useCallback(
+  const onSplitterUp = import_react5.default.useCallback(
     (event) => {
       if (!dragRef.current) return;
       dragRef.current = null;
@@ -5269,7 +5345,7 @@ function Panel() {
     },
     [listWidth]
   );
-  const run = import_react4.default.useCallback(
+  const run = import_react5.default.useCallback(
     async (label, payload, done) => {
       setBusy(label);
       setNotice(null);
@@ -5290,7 +5366,7 @@ function Panel() {
     },
     [viewQuery, sourceId]
   );
-  const loadArticle = import_react4.default.useCallback(async (item) => {
+  const loadArticle = import_react5.default.useCallback(async (item) => {
     const cached = articleCache.current.get(item.id);
     if (cached) {
       setArticle({ status: "ready", data: cached, error: "" });
@@ -5308,7 +5384,7 @@ function Panel() {
       setArticle({ status: "error", data: null, error: cause instanceof Error ? cause.message : String(cause) });
     }
   }, [t]);
-  const openItem = import_react4.default.useCallback(
+  const openItem = import_react5.default.useCallback(
     (item) => {
       selectedRef.current = item.id;
       setSelectedId(item.id);
@@ -5322,7 +5398,7 @@ function Panel() {
     },
     [loadArticle, run]
   );
-  const onSummarize = import_react4.default.useCallback(
+  const onSummarize = import_react5.default.useCallback(
     async (item) => {
       setSummarizing(item.id);
       setNotice(null);
@@ -5347,15 +5423,15 @@ function Panel() {
     },
     [viewQuery, sourceId]
   );
-  const onStar = import_react4.default.useCallback(
+  const onStar = import_react5.default.useCallback(
     (item) => void run("star", { action: "star", id: item.id, starred: !item.starred }),
     [run]
   );
-  const onToggleRead = import_react4.default.useCallback(
+  const onToggleRead = import_react5.default.useCallback(
     (item) => void run("read", { action: "markRead", ids: [item.id], read: !item.read }),
     [run]
   );
-  const onRemoveSource = import_react4.default.useCallback(
+  const onRemoveSource = import_react5.default.useCallback(
     (source) => {
       if (pendingDelete !== source.id) {
         setPendingDelete(source.id);
@@ -5366,7 +5442,7 @@ function Panel() {
     },
     [pendingDelete, run]
   );
-  const onAdd = import_react4.default.useCallback(
+  const onAdd = import_react5.default.useCallback(
     (values) => {
       void run("add", { action: "add", url: values.url, name: values.name, category: values.category }, () => {
         setAddOpen(false);
@@ -5374,7 +5450,7 @@ function Panel() {
     },
     [run]
   );
-  const onSaveSource = import_react4.default.useCallback(
+  const onSaveSource = import_react5.default.useCallback(
     (id, patch) => {
       void run("updateSource", { action: "updateSource", id, ...patch }, () => {
         setNotice({ kind: "info", text: t("saved") });
@@ -5382,7 +5458,19 @@ function Panel() {
     },
     [run, t]
   );
-  const onSaveSettings = import_react4.default.useCallback(
+  const onRefreshed = import_react5.default.useCallback(
+    (result) => {
+      const checked = result?.result?.checked ?? 0;
+      const inserted = result?.result?.inserted ?? 0;
+      const viaRsshub = sources.some((source) => /\/twitter\/user\//.test(source.url ?? ""));
+      setNotice({
+        kind: "info",
+        text: t("refreshDone").replace("{checked}", String(checked)).replace("{inserted}", String(inserted)) + (viaRsshub ? t("refreshSlowHint") : "")
+      });
+    },
+    [sources, t]
+  );
+  const onSaveSettings = import_react5.default.useCallback(
     (patch) => {
       void run("saveSettings", { action: "saveSettings", ...patch }, () => {
         setSettingsOpen(false);
@@ -5391,7 +5479,7 @@ function Panel() {
     },
     [run, t]
   );
-  const body = manageOpen ? /* @__PURE__ */ import_react4.default.createElement(
+  const body = manageOpen ? /* @__PURE__ */ import_react5.default.createElement(
     ManagePanel,
     {
       t,
@@ -5402,7 +5490,7 @@ function Panel() {
       onRemove: onRemoveSource,
       onSave: onSaveSource
     }
-  ) : loading ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, t("loading")) : error ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("failed")), /* @__PURE__ */ import_react4.default.createElement("p", null, error), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => void load() }, t("retry"))) : sources.length === 0 ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("empty")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-primary", onClick: () => setAddOpen(true) }, t("add"))) : /* @__PURE__ */ import_react4.default.createElement(import_react4.default.Fragment, null, /* @__PURE__ */ import_react4.default.createElement(
+  ) : loading ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, t("loading")) : error ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("failed")), /* @__PURE__ */ import_react5.default.createElement("p", null, error), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => void load() }, t("retry"))) : sources.length === 0 ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("empty")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-primary", onClick: () => setAddOpen(true) }, t("add"))) : /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, /* @__PURE__ */ import_react5.default.createElement(
     NavPane,
     {
       sources,
@@ -5418,7 +5506,7 @@ function Panel() {
       },
       onSource: (next) => setSourceId(next)
     }
-  ), visible.length === 0 ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-col dsrl-list" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, t("emptyFiltered"))) : /* @__PURE__ */ import_react4.default.createElement(
+  ), visible.length === 0 ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-col dsrl-list" }, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, t("emptyFiltered"))) : /* @__PURE__ */ import_react5.default.createElement(
     ItemList,
     {
       items: listed,
@@ -5427,7 +5515,7 @@ function Panel() {
       onSelect: openItem,
       showSource: sourceId === "" && sources.length > 1
     }
-  ), /* @__PURE__ */ import_react4.default.createElement("section", { className: "dsrl-col dsrl-detail" }, selected ? /* @__PURE__ */ import_react4.default.createElement(
+  ), /* @__PURE__ */ import_react5.default.createElement("section", { className: "dsrl-col dsrl-detail" }, selected ? /* @__PURE__ */ import_react5.default.createElement(
     DetailPane,
     {
       item: selected,
@@ -5445,8 +5533,8 @@ function Panel() {
         void loadArticle(item);
       }
     }
-  ) : /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("selectHint")))));
-  return /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-root" }, /* @__PURE__ */ import_react4.default.createElement("style", null, CSS), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-toolbar" }, /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-title" }, t("title")), unread > 0 ? /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-badge" }, unread) : null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-spacer" }), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy !== "", onClick: () => void run("refresh", { action: "refresh", sourceId: sourceId || void 0 }) }, busy === "refresh" ? t("refreshing") : t("refresh")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy !== "" || unread === 0, onClick: () => void run("readAll", { action: "markRead", all: true }) }, t("markAllRead")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => setAddOpen(true) }, t("add")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", "data-active": manageOpen, onClick: () => setManageOpen((open) => !open) }, manageOpen ? t("done") : t("manage")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => setSettingsOpen(true), title: t("settings") }, "\u2699")), notice ? /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-note", "data-kind": notice.kind }, notice.text) : null, /* @__PURE__ */ import_react4.default.createElement(
+  ) : /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("selectHint")))));
+  return /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-root" }, /* @__PURE__ */ import_react5.default.createElement("style", null, CSS), /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-toolbar" }, /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-title" }, t("title")), unread > 0 ? /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-badge" }, unread) : null, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-spacer" }), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy !== "", onClick: () => void run("refresh", { action: "refresh", sourceId: sourceId || void 0 }, onRefreshed) }, busy === "refresh" ? t("refreshing") : t("refresh")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy !== "" || unread === 0, onClick: () => void run("readAll", { action: "markRead", all: true }) }, t("markAllRead")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => setAddOpen(true) }, t("add")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", "data-active": manageOpen, onClick: () => setManageOpen((open) => !open) }, manageOpen ? t("done") : t("manage")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => setSettingsOpen(true), title: t("settings") }, "\u2699")), notice ? /* @__PURE__ */ import_react5.default.createElement("p", { className: "dsrl-note", "data-kind": notice.kind }, notice.text) : null, /* @__PURE__ */ import_react5.default.createElement(
     "div",
     {
       className: "dsrl-body",
@@ -5455,7 +5543,7 @@ function Panel() {
       style: { "--dsrl-list-w": `${listWidth}px` }
     },
     body,
-    !manageOpen ? /* @__PURE__ */ import_react4.default.createElement(
+    !manageOpen ? /* @__PURE__ */ import_react5.default.createElement(
       "div",
       {
         className: "dsrl-splitter",
@@ -5468,7 +5556,7 @@ function Panel() {
         onPointerCancel: onSplitterUp
       }
     ) : null
-  ), addOpen ? /* @__PURE__ */ import_react4.default.createElement(AddDialog, { t, busy: busy !== "", onClose: () => setAddOpen(false), onSubmit: onAdd }) : null, settingsOpen ? /* @__PURE__ */ import_react4.default.createElement(
+  ), addOpen ? /* @__PURE__ */ import_react5.default.createElement(AddDialog, { t, busy: busy !== "", onClose: () => setAddOpen(false), onSubmit: onAdd }) : null, settingsOpen ? /* @__PURE__ */ import_react5.default.createElement(
     SettingsDialog,
     {
       t,
@@ -5482,7 +5570,7 @@ function Panel() {
 
 // src/client/index.jsx
 function RssIcon({ size = 16 }) {
-  return /* @__PURE__ */ import_react5.default.createElement("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react5.default.createElement("circle", { cx: "6", cy: "18", r: "2", fill: "currentColor" }), /* @__PURE__ */ import_react5.default.createElement("path", { d: "M4 11a9 9 0 0 1 9 9", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round" }), /* @__PURE__ */ import_react5.default.createElement("path", { d: "M4 5a15 15 0 0 1 15 15", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round" }));
+  return /* @__PURE__ */ import_react6.default.createElement("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ import_react6.default.createElement("circle", { cx: "6", cy: "18", r: "2", fill: "currentColor" }), /* @__PURE__ */ import_react6.default.createElement("path", { d: "M4 11a9 9 0 0 1 9 9", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round" }), /* @__PURE__ */ import_react6.default.createElement("path", { d: "M4 5a15 15 0 0 1 15 15", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round" }));
 }
 var inject = ["slots", "locale"];
 function apply3(ctx) {
@@ -5507,7 +5595,7 @@ function apply3(ctx) {
         label: () => getTitle()
       },
       function RssPanelIcon({ size }) {
-        return /* @__PURE__ */ import_react5.default.createElement(RssIcon, { size });
+        return /* @__PURE__ */ import_react6.default.createElement(RssIcon, { size });
       }
     )
   );

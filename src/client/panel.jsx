@@ -11,6 +11,7 @@
 
 import React from 'react'
 import { ArticleBody, prepareArticle } from './prose.jsx'
+import { TweetCard } from './tweet.jsx'
 import { CSS } from './styles.js'
 import { AddDialog, ManagePanel, SettingsDialog } from './dialogs.jsx'
 import { callApi, formatTime, postAction, useT } from './lib.js'
@@ -205,6 +206,8 @@ function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImag
               {t('jump')}
             </a>
           </div>
+        ) : article.status === 'ready' && article.data?.kind === 'tweet' ? (
+          <TweetCard tweet={article.data.tweet} url={item.url} t={t} />
         ) : article.status === 'loading' ? (
           <div className="dsrl-skeleton">{t('articleLoading')}</div>
         ) : article.status === 'error' ? (
@@ -612,8 +615,24 @@ export function Panel() {
     [run, t],
   )
 
-  const onSaveSettings = React.useCallback(
-    (patch) => {
+  // 刷新要有可见结果：否则点了好几次也不知道到底抓没抓（P9）。
+  // 走 RSSHub 的源还要多说一句——实例端有 5 分钟缓存，新推文本来就会延迟。
+  const onRefreshed = React.useCallback(
+    (result) => {
+      const checked = result?.result?.checked ?? 0
+      const inserted = result?.result?.inserted ?? 0
+      const viaRsshub = sources.some((source) => /\/twitter\/user\//.test(source.url ?? ''))
+      setNotice({
+        kind: 'info',
+        text:
+          t('refreshDone').replace('{checked}', String(checked)).replace('{inserted}', String(inserted)) +
+          (viaRsshub ? t('refreshSlowHint') : ''),
+      })
+    },
+    [sources, t],
+  )
+
+  const onSaveSettings = React.useCallback(    (patch) => {
       void run('saveSettings', { action: 'saveSettings', ...patch }, () => {
         setSettingsOpen(false)
         setNotice({ kind: 'info', text: t('saved') })
@@ -716,7 +735,7 @@ export function Panel() {
         <span className="dsrl-title">{t('title')}</span>
         {unread > 0 ? <span className="dsrl-badge">{unread}</span> : null}
         <div className="dsrl-spacer" />
-        <button type="button" className="dsrl-btn" disabled={busy !== ''} onClick={() => void run('refresh', { action: 'refresh', sourceId: sourceId || undefined })}>
+        <button type="button" className="dsrl-btn" disabled={busy !== ''} onClick={() => void run('refresh', { action: 'refresh', sourceId: sourceId || undefined }, onRefreshed)}>
           {busy === 'refresh' ? t('refreshing') : t('refresh')}
         </button>
         <button type="button" className="dsrl-btn" disabled={busy !== '' || unread === 0} onClick={() => void run('readAll', { action: 'markRead', all: true })}>

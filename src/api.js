@@ -233,6 +233,7 @@ export async function handleApi(request, deps) {
           ...(typeof body.rsshubBase === 'string' ? { rsshubBase: body.rsshubBase } : {}),
           ...(typeof body.listWidth === 'number' ? { listWidth: body.listWidth } : {}),
           ...(typeof body.autoRefresh === 'boolean' ? { autoRefresh: body.autoRefresh } : {}),
+          ...(Array.isArray(body.categoryOrder) ? { categoryOrder: body.categoryOrder } : {}),
           ...(typeof body.refreshIntervalMinutes === 'number'
             ? { refreshIntervalMinutes: body.refreshIntervalMinutes }
             : {}),

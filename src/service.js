@@ -64,6 +64,21 @@ function isEffortRejection(error) {
 export const REFRESH_INTERVAL_CHOICES = [60, 360, 720, 1440]
 
 /**
+ * 解析存下来的分类顺序。坏数据一律当空数组，别让面板启动就崩。
+ * @param {string | undefined} raw
+ * @returns {string[]}
+ */
+export function parseCategoryOrder(raw) {
+  if (!raw) return []
+  try {
+    const value = JSON.parse(String(raw))
+    return Array.isArray(value) ? value.map((name) => String(name)).filter((name) => name !== '') : []
+  } catch {
+    return []
+  }
+}
+
+/**
  * 把任意间隔归一到面板支持的档位。不在档位里就取最接近的一档。
  * （旧配置里的 30 分钟会归到 1 小时，避免下拉框显示空白。）
  *
@@ -650,6 +665,8 @@ export class RssService {
       refreshIntervalMinutes: resolveRefreshMinutes(
         Number(stored['schedule.minutes']) || Number(this.config.schedule?.intervalMinutes),
       ),
+      // 分类的显示顺序（P13）：用户拖出来的顺序，空数组表示按出现顺序
+      categoryOrder: parseCategoryOrder(stored['ui.categoryOrder']),
     }
   }
 
@@ -704,6 +721,15 @@ export class RssService {
     }
     if (patch.autoRefresh !== undefined) {
       this.store.setSetting('schedule.enabled', patch.autoRefresh ? '1' : '0')
+    }
+    if (patch.categoryOrder !== undefined) {
+      if (!Array.isArray(patch.categoryOrder)) {
+        throw new RssError('internal', '分类顺序必须是字符串数组。')
+      }
+      const order = patch.categoryOrder
+        .map((name) => String(name ?? '').trim())
+        .filter((name) => name !== '')
+      this.store.setSetting('ui.categoryOrder', JSON.stringify(order))
     }
     if (patch.refreshIntervalMinutes !== undefined) {
       const minutes = Math.round(Number(patch.refreshIntervalMinutes))

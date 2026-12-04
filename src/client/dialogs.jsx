@@ -56,8 +56,9 @@ function Dialog({ title, children, actions, onClose }) {
 
 // ------------------------------------------------------------------ 添加
 
-export function AddDialog({ t, busy, onClose, onSubmit }) {
+export function AddDialog({ t, busy, categories = [], onClose, onSubmit }) {
   const [draft, setDraft] = React.useState({ url: '', name: '', category: '' })
+  const categoryListId = React.useId()
 
   const submit = (event) => {
     event.preventDefault()
@@ -111,10 +112,16 @@ export function AddDialog({ t, busy, onClose, onSubmit }) {
           <input
             id="dsrl-category"
             className="dsrl-input"
+            list={categoryListId}
             placeholder={t('categoryHint')}
             value={draft.category}
             onChange={(event) => setDraft({ ...draft, category: event.target.value })}
           />
+          <datalist id={categoryListId}>
+            {categories.map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
         </div>
       </form>
     </Dialog>
@@ -291,13 +298,14 @@ export function SettingsDialog({ t, settings, busy, onClose, onSave }) {
 
 // ------------------------------------------------------------------ 管理
 
-function SourceCard({ source, t, busy, pendingDelete, onToggle, onRemove, onSave }) {
+function SourceCard({ source, categories = [], t, busy, pendingDelete, onToggle, onRemove, onSave }) {
   const [draft, setDraft] = React.useState({
     name: source.name,
     category: source.category ?? '',
     summarizePrompt: source.summarizePrompt ?? '',
   })
   const [open, setOpen] = React.useState(false)
+  const categoryListId = React.useId()
 
   const dirty =
     draft.name !== source.name ||
@@ -342,9 +350,16 @@ function SourceCard({ source, t, busy, pendingDelete, onToggle, onRemove, onSave
               <label>{t('category')}</label>
               <input
                 className="dsrl-input"
+                list={categoryListId}
+                placeholder={t('categoryHint')}
                 value={draft.category}
                 onChange={(event) => setDraft({ ...draft, category: event.target.value })}
               />
+              <datalist id={categoryListId}>
+                {categories.map((name) => (
+                  <option key={name} value={name} />
+                ))}
+              </datalist>
             </div>
           </div>
           <div className="dsrl-field">
@@ -375,7 +390,7 @@ function SourceCard({ source, t, busy, pendingDelete, onToggle, onRemove, onSave
   )
 }
 
-export function ManagePanel({ t, sources, busy, pendingDelete, onToggle, onRemove, onSave }) {
+export function ManagePanel({ t, sources, categories = [], busy, pendingDelete, onToggle, onRemove, onSave }) {
   if (sources.length === 0) {
     return (
       <div className="dsrl-center">
@@ -390,6 +405,7 @@ export function ManagePanel({ t, sources, busy, pendingDelete, onToggle, onRemov
         <SourceCard
           key={source.id}
           source={source}
+          categories={categories}
           t={t}
           busy={busy}
           pendingDelete={pendingDelete}

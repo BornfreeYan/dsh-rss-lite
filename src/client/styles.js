@@ -175,6 +175,37 @@ export const CSS = `
 .dsrl-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--dsrl-accent); flex: 0 0 auto; }
 .dsrl-dot[data-off="true"] { background: transparent; }
 
+/* --------------------------------------------------------- 分类（可折叠/可拖） */
+.dsrl-cat { margin: 2px 0; border-radius: 9px; }
+.dsrl-cat[data-dragging="true"] { opacity: 0.45; }
+.dsrl-cat[data-drop="true"] { box-shadow: inset 0 2px 0 0 var(--dsrl-accent); }
+.dsrl-cat-head {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  padding: 6px 9px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--dsrl-text); font: inherit; font-size: 13px; font-weight: 600;
+  text-align: left; cursor: pointer;
+  transition: background 140ms var(--dsrl-ease);
+}
+.dsrl-cat-head:hover { background: var(--dsrl-surface-2); }
+.dsrl-cat[data-open="true"] > .dsrl-cat-head { color: var(--dsrl-muted); }
+/* 三角形：收起时向右，展开时向下 */
+.dsrl-tri {
+  flex: 0 0 auto; width: 10px; font-size: 9px; line-height: 1;
+  color: var(--dsrl-muted);
+  transition: transform 160ms var(--dsrl-ease);
+}
+.dsrl-tri[data-open="true"] { transform: rotate(90deg); }
+/* 分类的未读总数：比单个源的计数更克制（描边小胶囊），一眼能和它下面的源区分开 */
+.dsrl-cat-count {
+  flex: 0 0 auto; min-width: 18px; padding: 0 5px;
+  border: 1px solid var(--dsrl-border); border-radius: 999px;
+  font-size: 10.5px; line-height: 15px; font-variant-numeric: tabular-nums;
+  color: var(--dsrl-muted); text-align: center; background: transparent;
+}
+.dsrl-cat-count:empty { display: none; }
+/* 分类下面的源往里缩一格，层级一眼看得出来 */
+.dsrl-cat > .dsrl-nav-item { margin-left: 12px; width: calc(100% - 12px); }
+
 /* -------------------------------------------------------------- 条目列表 */
 
 .dsrl-list { display: flex; flex-direction: column; padding: 8px; gap: 4px; }

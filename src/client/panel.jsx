@@ -300,13 +300,65 @@ function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImag
 
 // -------------------------------------------------------------- 左侧导航
 
-function NavPane({ sources, items, total, unread, view, sourceId, t, onView, onSource }) {
-  const groups = groupByCategory(sources, t('uncategorized'))
+function NavPane({ sources, items, total, unread, view, sourceId, t, categoryOrder, onReorderCategories, onView, onSource }) {
+  const uncategorized = t('uncategorized')
+  const groups = React.useMemo(() => groupByCategory(sources, uncategorized), [sources, uncategorized])
   const unreadBySource = React.useMemo(() => {
     const map = new Map()
     for (const item of items) if (!item.read) map.set(item.sourceId, (map.get(item.sourceId) ?? 0) + 1)
     return map
   }, [items])
+
+  // 分类的未读总数：各源未读之和，和单个源的计数分开显示（样式也不同）
+  const unreadByCategory = React.useMemo(() => {
+    const map = new Map()
+    for (const group of groups) {
+      let sum = 0
+      for (const source of group.sources) sum += unreadBySource.get(source.id) ?? 0
+      map.set(group.name, sum)
+    }
+    return map
+  }, [groups, unreadBySource])
+
+  // 用户拖出来的顺序优先；不在记录里的分类按出现顺序接在后面。
+  // 「未分类」永远排最后，也不参与拖动（它不是一个真实分类）。
+  const ordered = React.useMemo(() => {
+    const real = groups.filter((group) => group.name !== uncategorized)
+    const byName = new Map(real.map((group) => [group.name, group]))
+    const saved = Array.isArray(categoryOrder) ? categoryOrder : []
+    const known = saved.filter((name) => byName.has(name))
+    const rest = real.map((group) => group.name).filter((name) => !known.includes(name))
+    const list = [...known, ...rest].map((name) => byName.get(name)).filter(Boolean)
+    const tail = groups.find((group) => group.name === uncategorized)
+    return tail ? [...list, tail] : list
+  }, [groups, categoryOrder, uncategorized])
+
+  // 展开状态只在本次会话内有效：每次进来都是全部收起
+  const [expanded, setExpanded] = React.useState(() => new Set())
+  const toggleCategory = React.useCallback((name) => {
+    setExpanded((prev) => {
+      const next = new Set(prev)
+      if (next.has(name)) next.delete(name)
+      else next.add(name)
+      return next
+    })
+  }, [])
+
+  const dragFrom = React.useRef(-1)
+  const [draggingName, setDraggingName] = React.useState('')
+  const [dropName, setDropName] = React.useState('')
+
+  const commitOrder = React.useCallback(
+    (from, to) => {
+      const names = ordered.filter((group) => group.name !== uncategorized).map((group) => group.name)
+      if (from < 0 || to < 0 || from === to || from >= names.length || to >= names.length) return
+      const next = names.slice()
+      const [moved] = next.splice(from, 1)
+      next.splice(to, 0, moved)
+      onReorderCategories(next)
+    },
+    [ordered, uncategorized, onReorderCategories],
+  )
 
   return (
     <aside className="dsrl-col dsrl-nav">
@@ -345,29 +397,80 @@ function NavPane({ sources, items, total, unread, view, sourceId, t, onView, onS
           <span className="dsrl-dot" data-off="true" />
           <span className="dsrl-nav-name">{t('allSources')}</span>
         </button>
-        {groups.map((group) => (
-          <div key={group.name}>
-            <div className="dsrl-nav-label" style={{ paddingTop: 8 }}>
-              {group.name}
-            </div>
-            {group.sources.map((source) => (
+        {ordered.map((group, index) => {
+          const isOpen = expanded.has(group.name)
+          const draggable = group.name !== uncategorized
+          return (
+            <div
+              key={group.name}
+              className="dsrl-cat"
+              data-open={isOpen}
+              data-dragging={draggingName === group.name}
+              data-drop={dropName === group.name && draggingName !== group.name && draggingName !== ''}
+              draggable={draggable}
+              onDragStart={(event) => {
+                if (!draggable) return
+                dragFrom.current = index
+                setDraggingName(group.name)
+                event.dataTransfer.effectAllowed = 'move'
+                // Firefox 不 setData 就不触发拖动
+                event.dataTransfer.setData('text/plain', group.name)
+              }}
+              onDragEnd={() => {
+                dragFrom.current = -1
+                setDraggingName('')
+                setDropName('')
+              }}
+              onDragOver={(event) => {
+                if (!draggable || draggingName === '') return
+                event.preventDefault()
+                event.dataTransfer.dropEffect = 'move'
+                setDropName(group.name)
+              }}
+              onDragLeave={() => setDropName((current) => (current === group.name ? '' : current))}
+              onDrop={(event) => {
+                if (!draggable) return
+                event.preventDefault()
+                const to = ordered.filter((entry) => entry.name !== uncategorized).findIndex((entry) => entry.name === group.name)
+                commitOrder(dragFrom.current, to)
+                dragFrom.current = -1
+                setDraggingName('')
+                setDropName('')
+              }}
+            >
               <button
-                key={source.id}
                 type="button"
-                className="dsrl-nav-item"
-                data-active={sourceId === source.id}
-                onClick={() => onSource(source.id)}
-                title={source.url}
+                className="dsrl-cat-head"
+                onClick={() => toggleCategory(group.name)}
+                aria-expanded={isOpen}
               >
-                <span className="dsrl-dot" data-off={!(unreadBySource.get(source.id) > 0)} />
-                <span className="dsrl-nav-name">{source.name}</span>
-                {unreadBySource.get(source.id) ? (
-                  <span className="dsrl-nav-count">{unreadBySource.get(source.id)}</span>
-                ) : null}
+                <span className="dsrl-tri" data-open={isOpen} aria-hidden="true">
+                  ▶
+                </span>
+                <span className="dsrl-nav-name">{group.name}</span>
+                <span className="dsrl-cat-count">{unreadByCategory.get(group.name) ?? 0}</span>
               </button>
-            ))}
-          </div>
-        ))}
+              {isOpen
+                ? group.sources.map((source) => (
+                    <button
+                      key={source.id}
+                      type="button"
+                      className="dsrl-nav-item"
+                      data-active={sourceId === source.id}
+                      onClick={() => onSource(source.id)}
+                      title={source.url}
+                    >
+                      <span className="dsrl-dot" data-off={!(unreadBySource.get(source.id) > 0)} />
+                      <span className="dsrl-nav-name">{source.name}</span>
+                      {unreadBySource.get(source.id) ? (
+                        <span className="dsrl-nav-count">{unreadBySource.get(source.id)}</span>
+                      ) : null}
+                    </button>
+                  ))
+                : null}
+            </div>
+          )
+        })}
       </div>
     </aside>
   )
@@ -502,6 +605,17 @@ function PanelInner() {
   }, [])
 
   const sources = snapshot?.sources ?? []
+  // 现有分类（去重、去空）+ 用户拖出来的顺序：编辑订阅时用它做下拉候选
+  const categories = React.useMemo(() => {
+    const seen = new Set()
+    for (const source of sources) {
+      const name = String(source.category ?? '').trim()
+      if (name !== '') seen.add(name)
+    }
+    const ordered = (snapshot?.settings?.categoryOrder ?? []).filter((name) => seen.has(name))
+    const rest = [...seen].filter((name) => !ordered.includes(name))
+    return [...ordered, ...rest]
+  }, [sources, snapshot?.settings?.categoryOrder])
   const items = snapshot?.items ?? []
   const counts = snapshot?.counts ?? {}
   const total = counts.items ?? counts.total ?? items.length
@@ -740,7 +854,16 @@ function PanelInner() {
     [sources, t],
   )
 
-  const onSaveSettings = React.useCallback(    (patch) => {
+  // 分类拖动排序：落库到 settings.categoryOrder（P13）
+  const onReorderCategories = React.useCallback(
+    (order) => {
+      void run('saveSettings', { action: 'saveSettings', categoryOrder: order }, () => {})
+    },
+    [run],
+  )
+
+  const onSaveSettings = React.useCallback(
+    (patch) => {
       void run('saveSettings', { action: 'saveSettings', ...patch }, () => {
         setSettingsOpen(false)
         setNotice({ kind: 'info', text: t('saved') })
@@ -756,6 +879,7 @@ function PanelInner() {
       <ManagePanel
         t={t}
         sources={sources}
+        categories={categories}
         busy={busy !== ''}
         pendingDelete={pendingDelete}
         onToggle={(source) => void run('toggle', { action: 'toggle', id: source.id, enabled: !source.enabled })}
@@ -789,6 +913,8 @@ function PanelInner() {
           view={view}
           sourceId={sourceId}
           t={t}
+          categoryOrder={snapshot?.settings?.categoryOrder ?? []}
+          onReorderCategories={onReorderCategories}
           onView={(next) => {
             setView(next)
             setSourceId('')
@@ -896,7 +1022,15 @@ function PanelInner() {
         ) : null}
       </div>
 
-      {addOpen ? <AddDialog t={t} busy={busy !== ''} onClose={() => setAddOpen(false)} onSubmit={onAdd} /> : null}
+      {addOpen ? (
+        <AddDialog
+          t={t}
+          busy={busy !== ''}
+          categories={categories}
+          onClose={() => setAddOpen(false)}
+          onSubmit={onAdd}
+        />
+      ) : null}
       {settingsOpen ? (
         <SettingsDialog
           t={t}

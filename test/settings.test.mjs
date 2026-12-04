@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { resolveConfig } from '../src/config.js'
 import { Store } from '../src/db/store.js'
-import { RssService } from '../src/service.js'
+import { RssService, parseCategoryOrder } from '../src/service.js'
 
 /** 需要数据库但不发网络请求的设置类用例（P8）。 */
 function withService(run) {
@@ -59,4 +59,24 @@ test('列表栏宽度与 RSSHub 多实例：设置层仍正常', () => {
     assert.equal(settings.listWidth, 520)
     assert.equal(settings.rsshubBase, 'https://a.example,https://b.example')
   })
+})
+
+test('分类顺序：默认空数组，保存后能读回', () => {
+  withService(({ service }) => {
+    assert.deepEqual(service.settings().categoryOrder, [])
+    service.saveSettings({ categoryOrder: ['科技综合', '其他'] })
+    assert.deepEqual(service.settings().categoryOrder, ['科技综合', '其他'])
+    // 只允许字符串数组，且丢掉空项
+    service.saveSettings({ categoryOrder: ['科技综合', '', '  其他  '] })
+    assert.deepEqual(service.settings().categoryOrder, ['科技综合', '其他'])
+    assert.throws(() => service.saveSettings({ categoryOrder: '不是数组' }), /字符串数组/)
+  })
+})
+
+test('parseCategoryOrder：坏数据一律当空数组，不让面板崩', () => {
+  assert.deepEqual(parseCategoryOrder(undefined), [])
+  assert.deepEqual(parseCategoryOrder(''), [])
+  assert.deepEqual(parseCategoryOrder('不是 JSON'), [])
+  assert.deepEqual(parseCategoryOrder('{"a":1}'), [])
+  assert.deepEqual(parseCategoryOrder('["a","b"]'), ['a', 'b'])
 })

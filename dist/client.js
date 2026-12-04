@@ -4336,6 +4336,37 @@ var CSS = `
 .dsrl-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--dsrl-accent); flex: 0 0 auto; }
 .dsrl-dot[data-off="true"] { background: transparent; }
 
+/* --------------------------------------------------------- \u5206\u7C7B\uFF08\u53EF\u6298\u53E0/\u53EF\u62D6\uFF09 */
+.dsrl-cat { margin: 2px 0; border-radius: 9px; }
+.dsrl-cat[data-dragging="true"] { opacity: 0.45; }
+.dsrl-cat[data-drop="true"] { box-shadow: inset 0 2px 0 0 var(--dsrl-accent); }
+.dsrl-cat-head {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  padding: 6px 9px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--dsrl-text); font: inherit; font-size: 13px; font-weight: 600;
+  text-align: left; cursor: pointer;
+  transition: background 140ms var(--dsrl-ease);
+}
+.dsrl-cat-head:hover { background: var(--dsrl-surface-2); }
+.dsrl-cat[data-open="true"] > .dsrl-cat-head { color: var(--dsrl-muted); }
+/* \u4E09\u89D2\u5F62\uFF1A\u6536\u8D77\u65F6\u5411\u53F3\uFF0C\u5C55\u5F00\u65F6\u5411\u4E0B */
+.dsrl-tri {
+  flex: 0 0 auto; width: 10px; font-size: 9px; line-height: 1;
+  color: var(--dsrl-muted);
+  transition: transform 160ms var(--dsrl-ease);
+}
+.dsrl-tri[data-open="true"] { transform: rotate(90deg); }
+/* \u5206\u7C7B\u7684\u672A\u8BFB\u603B\u6570\uFF1A\u6BD4\u5355\u4E2A\u6E90\u7684\u8BA1\u6570\u66F4\u514B\u5236\uFF08\u63CF\u8FB9\u5C0F\u80F6\u56CA\uFF09\uFF0C\u4E00\u773C\u80FD\u548C\u5B83\u4E0B\u9762\u7684\u6E90\u533A\u5206\u5F00 */
+.dsrl-cat-count {
+  flex: 0 0 auto; min-width: 18px; padding: 0 5px;
+  border: 1px solid var(--dsrl-border); border-radius: 999px;
+  font-size: 10.5px; line-height: 15px; font-variant-numeric: tabular-nums;
+  color: var(--dsrl-muted); text-align: center; background: transparent;
+}
+.dsrl-cat-count:empty { display: none; }
+/* \u5206\u7C7B\u4E0B\u9762\u7684\u6E90\u5F80\u91CC\u7F29\u4E00\u683C\uFF0C\u5C42\u7EA7\u4E00\u773C\u770B\u5F97\u51FA\u6765 */
+.dsrl-cat > .dsrl-nav-item { margin-left: 12px; width: calc(100% - 12px); }
+
 /* -------------------------------------------------------------- \u6761\u76EE\u5217\u8868 */
 
 .dsrl-list { display: flex; flex-direction: column; padding: 8px; gap: 4px; }
@@ -5048,8 +5079,9 @@ function Dialog({ title, children, actions, onClose }) {
   }, [onClose]);
   return /* @__PURE__ */ import_react4.default.createElement(Overlay, { onClose }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-dialog", role: "dialog", "aria-modal": "true", "aria-label": title }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-dialog-head" }, /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-dialog-title" }, title), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", onClick: onClose, "aria-label": "close" }, "\u2715")), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-dialog-body" }, children), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-dialog-actions" }, actions)));
 }
-function AddDialog({ t, busy, onClose, onSubmit }) {
+function AddDialog({ t, busy, categories = [], onClose, onSubmit }) {
   const [draft, setDraft] = import_react4.default.useState({ url: "", name: "", category: "" });
+  const categoryListId = import_react4.default.useId();
   const submit = (event) => {
     event.preventDefault();
     if (draft.url.trim() === "") return;
@@ -5094,11 +5126,12 @@ function AddDialog({ t, busy, onClose, onSubmit }) {
       {
         id: "dsrl-category",
         className: "dsrl-input",
+        list: categoryListId,
         placeholder: t("categoryHint"),
         value: draft.category,
         onChange: (event) => setDraft({ ...draft, category: event.target.value })
       }
-    )))
+    ), /* @__PURE__ */ import_react4.default.createElement("datalist", { id: categoryListId }, categories.map((name) => /* @__PURE__ */ import_react4.default.createElement("option", { key: name, value: name })))))
   );
 }
 var LANGUAGES = [
@@ -5226,13 +5259,14 @@ function SettingsDialog({ t, settings, busy, onClose, onSave }) {
     )), /* @__PURE__ */ import_react4.default.createElement("p", { className: "dsrl-hint" }, t("rsshubHint")))
   );
 }
-function SourceCard({ source, t, busy, pendingDelete, onToggle, onRemove, onSave }) {
+function SourceCard({ source, categories = [], t, busy, pendingDelete, onToggle, onRemove, onSave }) {
   const [draft, setDraft] = import_react4.default.useState({
     name: source.name,
     category: source.category ?? "",
     summarizePrompt: source.summarizePrompt ?? ""
   });
   const [open, setOpen] = import_react4.default.useState(false);
+  const categoryListId = import_react4.default.useId();
   const dirty = draft.name !== source.name || draft.category !== (source.category ?? "") || draft.summarizePrompt !== (source.summarizePrompt ?? "");
   return /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-source" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-source-head" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-source-name" }, /* @__PURE__ */ import_react4.default.createElement("strong", null, source.name), /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-source-meta" }, source.category ? `${source.category} \xB7 ` : "", source.enabled ? "" : `${t("disabled")} \xB7 `, t("lastSuccess"), "\uFF1A", source.lastSuccessAt ? formatTime(source.lastSuccessAt, t) : t("neverFetched"))), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", onClick: () => setOpen((value) => !value) }, open ? t("collapse") : t("edit")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onToggle(source) }, source.enabled ? t("disable") : t("enable")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onRemove(source) }, pendingDelete === source.id ? t("confirmDelete") : t("delete"))), open ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-source-body" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-grid-2" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", null, t("name")), /* @__PURE__ */ import_react4.default.createElement(
     "input",
@@ -5245,10 +5279,12 @@ function SourceCard({ source, t, busy, pendingDelete, onToggle, onRemove, onSave
     "input",
     {
       className: "dsrl-input",
+      list: categoryListId,
+      placeholder: t("categoryHint"),
       value: draft.category,
       onChange: (event) => setDraft({ ...draft, category: event.target.value })
     }
-  ))), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", null, t("sourcePrompt")), /* @__PURE__ */ import_react4.default.createElement(
+  ), /* @__PURE__ */ import_react4.default.createElement("datalist", { id: categoryListId }, categories.map((name) => /* @__PURE__ */ import_react4.default.createElement("option", { key: name, value: name }))))), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", null, t("sourcePrompt")), /* @__PURE__ */ import_react4.default.createElement(
     "textarea",
     {
       className: "dsrl-input dsrl-textarea",
@@ -5268,7 +5304,7 @@ function SourceCard({ source, t, busy, pendingDelete, onToggle, onRemove, onSave
     t("save")
   ), /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-hint dsrl-hint-inline" }, source.url))) : null);
 }
-function ManagePanel({ t, sources, busy, pendingDelete, onToggle, onRemove, onSave }) {
+function ManagePanel({ t, sources, categories = [], busy, pendingDelete, onToggle, onRemove, onSave }) {
   if (sources.length === 0) {
     return /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react4.default.createElement("h3", null, t("noSources")));
   }
@@ -5277,6 +5313,7 @@ function ManagePanel({ t, sources, busy, pendingDelete, onToggle, onRemove, onSa
     {
       key: source.id,
       source,
+      categories,
       t,
       busy,
       pendingDelete,
@@ -5395,13 +5432,56 @@ function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImag
     }
   ) : article.status === "loading" ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-skeleton" }, t("articleLoading")) : article.status === "error" ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("articleFailed")), /* @__PURE__ */ import_react5.default.createElement("p", null, article.error), /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => onRetryArticle(item) }, t("retryArticle")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal")))) : article.status === "ready" ? prepared.html ? /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, prepared.interactive ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-embed-warn" }, /* @__PURE__ */ import_react5.default.createElement("span", null, t("embedBlocked")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null, /* @__PURE__ */ import_react5.default.createElement(ArticleBody, { html: prepared.html, imageLabel: t("imgFailed") })) : /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("articleEmpty")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null));
 }
-function NavPane({ sources, items, total, unread, view, sourceId, t, onView, onSource }) {
-  const groups = groupByCategory(sources, t("uncategorized"));
+function NavPane({ sources, items, total, unread, view, sourceId, t, categoryOrder, onReorderCategories, onView, onSource }) {
+  const uncategorized = t("uncategorized");
+  const groups = import_react5.default.useMemo(() => groupByCategory(sources, uncategorized), [sources, uncategorized]);
   const unreadBySource = import_react5.default.useMemo(() => {
     const map = /* @__PURE__ */ new Map();
     for (const item of items) if (!item.read) map.set(item.sourceId, (map.get(item.sourceId) ?? 0) + 1);
     return map;
   }, [items]);
+  const unreadByCategory = import_react5.default.useMemo(() => {
+    const map = /* @__PURE__ */ new Map();
+    for (const group of groups) {
+      let sum = 0;
+      for (const source of group.sources) sum += unreadBySource.get(source.id) ?? 0;
+      map.set(group.name, sum);
+    }
+    return map;
+  }, [groups, unreadBySource]);
+  const ordered = import_react5.default.useMemo(() => {
+    const real = groups.filter((group) => group.name !== uncategorized);
+    const byName = new Map(real.map((group) => [group.name, group]));
+    const saved = Array.isArray(categoryOrder) ? categoryOrder : [];
+    const known = saved.filter((name) => byName.has(name));
+    const rest = real.map((group) => group.name).filter((name) => !known.includes(name));
+    const list = [...known, ...rest].map((name) => byName.get(name)).filter(Boolean);
+    const tail = groups.find((group) => group.name === uncategorized);
+    return tail ? [...list, tail] : list;
+  }, [groups, categoryOrder, uncategorized]);
+  const [expanded, setExpanded] = import_react5.default.useState(() => /* @__PURE__ */ new Set());
+  const toggleCategory = import_react5.default.useCallback((name) => {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
+  }, []);
+  const dragFrom = import_react5.default.useRef(-1);
+  const [draggingName, setDraggingName] = import_react5.default.useState("");
+  const [dropName, setDropName] = import_react5.default.useState("");
+  const commitOrder = import_react5.default.useCallback(
+    (from, to) => {
+      const names = ordered.filter((group) => group.name !== uncategorized).map((group) => group.name);
+      if (from < 0 || to < 0 || from === to || from >= names.length || to >= names.length) return;
+      const next = names.slice();
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      onReorderCategories(next);
+    },
+    [ordered, uncategorized, onReorderCategories]
+  );
   return /* @__PURE__ */ import_react5.default.createElement("aside", { className: "dsrl-col dsrl-nav" }, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-nav-group" }, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-nav-label" }, t("views")), VIEWS.map((entry) => /* @__PURE__ */ import_react5.default.createElement(
     "button",
     {
@@ -5423,20 +5503,75 @@ function NavPane({ sources, items, total, unread, view, sourceId, t, onView, onS
     },
     /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-dot", "data-off": "true" }),
     /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-nav-name" }, t("allSources"))
-  ), groups.map((group) => /* @__PURE__ */ import_react5.default.createElement("div", { key: group.name }, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-nav-label", style: { paddingTop: 8 } }, group.name), group.sources.map((source) => /* @__PURE__ */ import_react5.default.createElement(
-    "button",
-    {
-      key: source.id,
-      type: "button",
-      className: "dsrl-nav-item",
-      "data-active": sourceId === source.id,
-      onClick: () => onSource(source.id),
-      title: source.url
-    },
-    /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-dot", "data-off": !(unreadBySource.get(source.id) > 0) }),
-    /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-nav-name" }, source.name),
-    unreadBySource.get(source.id) ? /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-nav-count" }, unreadBySource.get(source.id)) : null
-  ))))));
+  ), ordered.map((group, index) => {
+    const isOpen = expanded.has(group.name);
+    const draggable = group.name !== uncategorized;
+    return /* @__PURE__ */ import_react5.default.createElement(
+      "div",
+      {
+        key: group.name,
+        className: "dsrl-cat",
+        "data-open": isOpen,
+        "data-dragging": draggingName === group.name,
+        "data-drop": dropName === group.name && draggingName !== group.name && draggingName !== "",
+        draggable,
+        onDragStart: (event) => {
+          if (!draggable) return;
+          dragFrom.current = index;
+          setDraggingName(group.name);
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", group.name);
+        },
+        onDragEnd: () => {
+          dragFrom.current = -1;
+          setDraggingName("");
+          setDropName("");
+        },
+        onDragOver: (event) => {
+          if (!draggable || draggingName === "") return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "move";
+          setDropName(group.name);
+        },
+        onDragLeave: () => setDropName((current) => current === group.name ? "" : current),
+        onDrop: (event) => {
+          if (!draggable) return;
+          event.preventDefault();
+          const to = ordered.filter((entry) => entry.name !== uncategorized).findIndex((entry) => entry.name === group.name);
+          commitOrder(dragFrom.current, to);
+          dragFrom.current = -1;
+          setDraggingName("");
+          setDropName("");
+        }
+      },
+      /* @__PURE__ */ import_react5.default.createElement(
+        "button",
+        {
+          type: "button",
+          className: "dsrl-cat-head",
+          onClick: () => toggleCategory(group.name),
+          "aria-expanded": isOpen
+        },
+        /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-tri", "data-open": isOpen, "aria-hidden": "true" }, "\u25B6"),
+        /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-nav-name" }, group.name),
+        /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-cat-count" }, unreadByCategory.get(group.name) ?? 0)
+      ),
+      isOpen ? group.sources.map((source) => /* @__PURE__ */ import_react5.default.createElement(
+        "button",
+        {
+          key: source.id,
+          type: "button",
+          className: "dsrl-nav-item",
+          "data-active": sourceId === source.id,
+          onClick: () => onSource(source.id),
+          title: source.url
+        },
+        /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-dot", "data-off": !(unreadBySource.get(source.id) > 0) }),
+        /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-nav-name" }, source.name),
+        unreadBySource.get(source.id) ? /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-nav-count" }, unreadBySource.get(source.id)) : null
+      )) : null
+    );
+  })));
 }
 function ItemList({ items, selectedId, t, onSelect, showSource }) {
   return /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-col dsrl-list" }, items.map((item) => /* @__PURE__ */ import_react5.default.createElement(
@@ -5514,6 +5649,16 @@ function PanelInner() {
     };
   }, []);
   const sources = snapshot?.sources ?? [];
+  const categories = import_react5.default.useMemo(() => {
+    const seen = /* @__PURE__ */ new Set();
+    for (const source of sources) {
+      const name = String(source.category ?? "").trim();
+      if (name !== "") seen.add(name);
+    }
+    const ordered = (snapshot?.settings?.categoryOrder ?? []).filter((name) => seen.has(name));
+    const rest = [...seen].filter((name) => !ordered.includes(name));
+    return [...ordered, ...rest];
+  }, [sources, snapshot?.settings?.categoryOrder]);
   const items = snapshot?.items ?? [];
   const counts = snapshot?.counts ?? {};
   const total = counts.items ?? counts.total ?? items.length;
@@ -5712,6 +5857,13 @@ function PanelInner() {
     },
     [sources, t]
   );
+  const onReorderCategories = import_react5.default.useCallback(
+    (order) => {
+      void run("saveSettings", { action: "saveSettings", categoryOrder: order }, () => {
+      });
+    },
+    [run]
+  );
   const onSaveSettings = import_react5.default.useCallback(
     (patch) => {
       void run("saveSettings", { action: "saveSettings", ...patch }, () => {
@@ -5726,6 +5878,7 @@ function PanelInner() {
     {
       t,
       sources,
+      categories,
       busy: busy !== "",
       pendingDelete,
       onToggle: (source) => void run("toggle", { action: "toggle", id: source.id, enabled: !source.enabled }),
@@ -5742,6 +5895,8 @@ function PanelInner() {
       view,
       sourceId,
       t,
+      categoryOrder: snapshot?.settings?.categoryOrder ?? [],
+      onReorderCategories,
       onView: (next) => {
         setView(next);
         setSourceId("");
@@ -5808,7 +5963,16 @@ function PanelInner() {
         onPointerCancel: onSplitterUp
       }
     ) : null
-  ), addOpen ? /* @__PURE__ */ import_react5.default.createElement(AddDialog, { t, busy: busy !== "", onClose: () => setAddOpen(false), onSubmit: onAdd }) : null, settingsOpen ? /* @__PURE__ */ import_react5.default.createElement(
+  ), addOpen ? /* @__PURE__ */ import_react5.default.createElement(
+    AddDialog,
+    {
+      t,
+      busy: busy !== "",
+      categories,
+      onClose: () => setAddOpen(false),
+      onSubmit: onAdd
+    }
+  ) : null, settingsOpen ? /* @__PURE__ */ import_react5.default.createElement(
     SettingsDialog,
     {
       t,

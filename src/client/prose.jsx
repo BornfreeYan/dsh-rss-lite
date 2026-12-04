@@ -55,12 +55,15 @@ function hasInteractiveEmbed(html) {
 
 /**
  * @param {{ html?: string, markdown?: string, plain?: boolean }} input
- * @param {{ imageLabel: string, autoLoad?: boolean }} [options]
+ * @param {{ imageLabel: string, autoLoad?: boolean, sourceUrl?: string, figureLabel?: string, openLabel?: string }} [options]
  * @returns {{ html: string, headings: { id: string, level: number, text: string }[], interactive: boolean }}
  */
 export function prepareArticle(input, options = {}) {
   const imageLabel = options.imageLabel ?? 'image'
   const autoLoad = options.autoLoad !== false
+  const sourceUrl = options.sourceUrl ?? ''
+  const figureLabel = options.figureLabel ?? 'figure'
+  const openLabel = options.openLabel ?? 'open'
   const source = input?.plain
     ? stripLeadingMetadataBlock(stripFrontmatter(input.markdown))
     : String(input?.html ?? '')
@@ -127,6 +130,39 @@ export function prepareArticle(input, options = {}) {
     holder.setAttribute('data-src', src)
     holder.textContent = alt === '' ? imageLabel : `${imageLabel} · ${alt}`
     img.replaceWith(holder)
+  }
+
+  // 图表兜底：抽取器会丢掉内联 SVG，只留下 <figure><figcaption>…
+  // 这种「空图 + 一行图注」看着像图片加载失败，必须明确说出来（P7b）。
+  for (const figure of Array.from(doc.querySelectorAll('figure'))) {
+    if (figure.querySelector('img, svg, picture, object, embed, canvas, video')) continue
+
+    const caption = figure.querySelector('figcaption')
+    const holder = doc.createElement('div')
+    holder.className = 'dsrl-figure-missing'
+
+    const label = doc.createElement('span')
+    label.textContent = figureLabel
+    holder.appendChild(label)
+
+    if (sourceUrl !== '') {
+      const link = doc.createElement('a')
+      link.className = 'dsrl-btn'
+      link.setAttribute('href', sourceUrl)
+      link.setAttribute('target', '_blank')
+      link.setAttribute('rel', 'noopener noreferrer')
+      link.textContent = openLabel
+      holder.appendChild(link)
+    }
+
+    // 图注本身常常是有信息量的（"不同代模型评估意识递增"），留着
+    if (caption) {
+      const note = doc.createElement('p')
+      note.className = 'dsrl-figure-caption'
+      note.innerHTML = caption.innerHTML
+      holder.appendChild(note)
+    }
+    figure.replaceWith(holder)
   }
 
   // 正文里的链接一律新窗口打开

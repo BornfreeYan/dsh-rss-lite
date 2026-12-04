@@ -3902,6 +3902,9 @@ function hasInteractiveEmbed(html2) {
 function prepareArticle(input, options = {}) {
   const imageLabel = options.imageLabel ?? "image";
   const autoLoad = options.autoLoad !== false;
+  const sourceUrl = options.sourceUrl ?? "";
+  const figureLabel = options.figureLabel ?? "figure";
+  const openLabel = options.openLabel ?? "open";
   const source = input?.plain ? stripLeadingMetadataBlock(stripFrontmatter(input.markdown)) : String(input?.html ?? "");
   if (source === "") return { html: "", headings: [], interactive: false };
   const interactive = hasInteractiveEmbed(source);
@@ -3948,6 +3951,31 @@ function prepareArticle(input, options = {}) {
     holder.setAttribute("data-src", src);
     holder.textContent = alt === "" ? imageLabel : `${imageLabel} \xB7 ${alt}`;
     img.replaceWith(holder);
+  }
+  for (const figure of Array.from(doc.querySelectorAll("figure"))) {
+    if (figure.querySelector("img, svg, picture, object, embed, canvas, video")) continue;
+    const caption = figure.querySelector("figcaption");
+    const holder = doc.createElement("div");
+    holder.className = "dsrl-figure-missing";
+    const label = doc.createElement("span");
+    label.textContent = figureLabel;
+    holder.appendChild(label);
+    if (sourceUrl !== "") {
+      const link = doc.createElement("a");
+      link.className = "dsrl-btn";
+      link.setAttribute("href", sourceUrl);
+      link.setAttribute("target", "_blank");
+      link.setAttribute("rel", "noopener noreferrer");
+      link.textContent = openLabel;
+      holder.appendChild(link);
+    }
+    if (caption) {
+      const note = doc.createElement("p");
+      note.className = "dsrl-figure-caption";
+      note.innerHTML = caption.innerHTML;
+      holder.appendChild(note);
+    }
+    figure.replaceWith(holder);
   }
   for (const anchor of doc.querySelectorAll("a[href]")) {
     anchor.setAttribute("target", "_blank");
@@ -4272,6 +4300,18 @@ var CSS = `
   font-size: 13px; color: var(--dsrl-muted);
 }
 .dsrl-embed-warn .dsrl-btn { margin-left: auto; }
+/* \u7A7A\u56FE\u8868\uFF1A\u56FE\u6CA1\u4E86\u4F46\u56FE\u6CE8\u8FD8\u5728\uFF0C\u8BF4\u6E05\u695A\u6BD4\u7559\u767D\u5F3A */
+.dsrl-figure-missing {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 14px 0; padding: 10px 12px;
+  border: 1px dashed var(--dsrl-border); border-radius: 8px;
+  font-size: 13px; color: var(--dsrl-muted);
+}
+.dsrl-figure-missing .dsrl-btn { margin-left: auto; }
+.dsrl-figure-caption {
+  flex: 1 0 100%; margin: 2px 0 0; font-size: 12px; font-style: italic;
+  color: var(--dsrl-muted);
+}
 .dsrl-prose table { width: 100%; border-collapse: collapse; margin: 0 0 1em; font-size: 13px; }
 .dsrl-prose th, .dsrl-prose td { padding: 6px 9px; border: 1px solid var(--dsrl-border); text-align: left; }
 .dsrl-prose th { background: var(--dsrl-surface); font-weight: 600; }
@@ -4503,6 +4543,7 @@ var zh_default = {
     videoTitle: "\u89C6\u9891\u6761\u76EE",
     videoHint: "\u89C6\u9891\u4E0D\u505A\u672C\u9875\u9605\u8BFB\u2014\u2014\u5B57\u5E55\u6CA1\u6709\u753B\u9762\u548C\u65F6\u95F4\u8F74\uFF0C\u8BFB\u8D77\u6765\u662F\u6298\u78E8\u3002\u70B9\u300C\u8DF3\u8F6C\u300D\u53BB\u89C6\u9891\u9875\u9762\u770B\u3002",
     loadImage: "\u70B9\u51FB\u52A0\u8F7D\u56FE\u7247",
+    figureMissing: "\u8FD9\u7BC7\u7684\u56FE\u8868\u7531\u7F51\u9875\u811A\u672C\u7ED8\u5236\uFF0C\u9605\u8BFB\u6A21\u5F0F\u65E0\u6CD5\u5448\u73B0",
     embedBlocked: "\u8FD9\u7BC7\u542B\u4EA4\u4E92\u5185\u5BB9\uFF08\u811A\u672C\u6216\u5185\u8054\u6837\u5F0F\uFF09\uFF0C\u9605\u8BFB\u6A21\u5F0F\u4E0D\u4F1A\u8FD0\u884C\u5B83\u2014\u2014\u8BF7\u6253\u5F00\u539F\u6587\u67E5\u770B\u3002",
     imgFailed: "\u56FE\u7247\u52A0\u8F7D\u5931\u8D25\uFF08\u53EF\u80FD\u9700\u8981\u4EE3\u7406\u6216\u8BE5\u56FE\u5E8A\u7981\u6B62\u5916\u94FE\uFF09",
     imageHint: "\u56FE\u7247\u4E0D\u4F1A\u81EA\u52A8\u52A0\u8F7D\uFF1A\u907F\u514D\u6DF1\u8272\u4E3B\u9898\u523A\u773C\uFF0C\u4E5F\u907F\u514D\u5411\u7B2C\u4E09\u65B9\u66B4\u9732\u4F60\u7684 IP\u3002",
@@ -4622,6 +4663,7 @@ var en_default = {
     videoTitle: "Video item",
     videoHint: "Videos are not read in place \u2014 transcripts without picture or timeline are painful. Click Open to watch it.",
     loadImage: "Click to load image",
+    figureMissing: "This figure is drawn by page scripts and cannot be shown in the reading view",
     embedBlocked: "This post contains interactive content (scripts or inline styles) that the reading view does not run \u2014 open the original to view it.",
     imgFailed: "Image failed to load (a proxy may be needed, or the host blocks hotlinking)",
     imageHint: "Images do not load automatically: easier on the eyes in dark mode, and no IP leak to third parties.",
@@ -5009,7 +5051,7 @@ function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImag
   const prepared = import_react4.default.useMemo(
     () => article.status === "ready" && !video ? prepareArticle(
       { html: article.data?.html, markdown: article.data?.markdown, plain: article.data?.plain },
-      { imageLabel: t("loadImage"), autoLoad: autoLoadImages }
+      { imageLabel: t("loadImage"), autoLoad: autoLoadImages, sourceUrl: item.url, figureLabel: t("figureMissing"), openLabel: t("openOriginal") }
     ) : { html: "", headings: [], interactive: false },
     [article, video, t, autoLoadImages]
   );

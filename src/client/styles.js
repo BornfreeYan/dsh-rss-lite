@@ -278,6 +278,18 @@ export const CSS = `
   font-size: 13px; color: var(--dsrl-muted);
 }
 .dsrl-embed-warn .dsrl-btn { margin-left: auto; }
+/* 空图表：图没了但图注还在，说清楚比留白强 */
+.dsrl-figure-missing {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 14px 0; padding: 10px 12px;
+  border: 1px dashed var(--dsrl-border); border-radius: 8px;
+  font-size: 13px; color: var(--dsrl-muted);
+}
+.dsrl-figure-missing .dsrl-btn { margin-left: auto; }
+.dsrl-figure-caption {
+  flex: 1 0 100%; margin: 2px 0 0; font-size: 12px; font-style: italic;
+  color: var(--dsrl-muted);
+}
 .dsrl-prose table { width: 100%; border-collapse: collapse; margin: 0 0 1em; font-size: 13px; }
 .dsrl-prose th, .dsrl-prose td { padding: 6px 9px; border: 1px solid var(--dsrl-border); text-align: left; }
 .dsrl-prose th { background: var(--dsrl-surface); font-weight: 600; }

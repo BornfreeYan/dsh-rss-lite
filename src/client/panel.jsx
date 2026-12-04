@@ -116,7 +116,7 @@ function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImag
       article.status === 'ready' && !video
         ? prepareArticle(
             { html: article.data?.html, markdown: article.data?.markdown, plain: article.data?.plain },
-            { imageLabel: t('loadImage'), autoLoad: autoLoadImages },
+            { imageLabel: t('loadImage'), autoLoad: autoLoadImages, sourceUrl: item.url, figureLabel: t('figureMissing'), openLabel: t('openOriginal') },
           )
         : { html: '', headings: [], interactive: false },
     [article, video, t, autoLoadImages],

@@ -4336,6 +4336,32 @@ var CSS = `
 .dsrl-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--dsrl-accent); flex: 0 0 auto; }
 .dsrl-dot[data-off="true"] { background: transparent; }
 
+/* ------------------------------------------------- \u5206\u7C7B\u8F93\u5165\uFF08combobox\uFF09 */
+.dsrl-combo { position: relative; }
+.dsrl-combo-input { width: 100%; padding-right: 28px; }
+/* \u81EA\u5DF1\u7684\u5C55\u5F00\u6309\u94AE\uFF1A\u539F\u751F datalist \u7684 \u25BC \u70B9\u4E86\u4E0D\u5F39\uFF0C\u4E0D\u80FD\u7559 */
+.dsrl-combo-toggle {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  padding: 2px 6px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--dsrl-muted); font-size: 11px; line-height: 1; cursor: pointer;
+}
+.dsrl-combo-toggle:hover { background: var(--dsrl-surface-2); color: var(--dsrl-text); }
+.dsrl-combo-menu {
+  position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px);
+  margin: 0; padding: 4px; list-style: none;
+  max-height: 200px; overflow-y: auto;
+  background: var(--dsrl-surface, #ffffff); border: 1px solid var(--dsrl-border);
+  border-radius: 9px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+}
+.dsrl-combo-menu button {
+  display: block; width: 100%; padding: 6px 8px;
+  border: 0; border-radius: 6px; background: transparent;
+  color: var(--dsrl-text); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+}
+.dsrl-combo-menu button:hover { background: var(--dsrl-surface-2); }
+.dsrl-combo-menu button[aria-selected="true"] { color: var(--dsrl-accent); font-weight: 600; }
+.dsrl-combo-empty { padding: 6px 8px; font-size: 12.5px; color: var(--dsrl-muted); }
+
 /* --------------------------------------------------------- \u5206\u7C7B\uFF08\u53EF\u6298\u53E0/\u53EF\u62D6\uFF09 */
 .dsrl-cat { margin: 2px 0; border-radius: 9px; }
 .dsrl-cat[data-dragging="true"] { opacity: 0.45; }
@@ -4746,6 +4772,8 @@ var zh_default = {
     addHint: "\u7C98\u8D34 RSS / Atom / JSON Feed \u5730\u5740\uFF0C\u6216 YouTube \u9891\u9053\u5730\u5740",
     url: "\u8BA2\u9605\u5730\u5740",
     name: "\u663E\u793A\u540D\uFF08\u53EF\u9009\uFF09",
+    chooseCategory: "\u4ECE\u73B0\u6709\u5206\u7C7B\u91CC\u9009",
+    noMatchingCategory: "\u6CA1\u6709\u5339\u914D\u7684\u5206\u7C7B\uFF0C\u76F4\u63A5\u8F93\u5165\u5373\u53EF\u65B0\u5EFA",
     category: "\u5206\u7C7B\uFF08\u53EF\u9009\uFF09",
     categoryHint: "\u4F8B\u5982\uFF1A\u79D1\u6280\u3001\u4EBA\u6587",
     remove: "\u5220\u9664",
@@ -4889,6 +4917,8 @@ var en_default = {
     addHint: "Paste an RSS / Atom / JSON Feed URL, or a YouTube channel URL",
     url: "Feed URL",
     name: "Display name (optional)",
+    chooseCategory: "Pick an existing category",
+    noMatchingCategory: "No match \u2014 just type to create one",
     category: "Category (optional)",
     categoryHint: "e.g. Tech, Culture",
     remove: "Remove",
@@ -5079,9 +5109,71 @@ function Dialog({ title, children, actions, onClose }) {
   }, [onClose]);
   return /* @__PURE__ */ import_react4.default.createElement(Overlay, { onClose }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-dialog", role: "dialog", "aria-modal": "true", "aria-label": title }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-dialog-head" }, /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-dialog-title" }, title), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", onClick: onClose, "aria-label": "close" }, "\u2715")), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-dialog-body" }, children), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-dialog-actions" }, actions)));
 }
+function CategoryField({ id, value, categories, placeholder, t, onChange }) {
+  const [open, setOpen] = import_react4.default.useState(false);
+  const boxRef = import_react4.default.useRef(null);
+  import_react4.default.useEffect(() => {
+    if (!open) return void 0;
+    const onPointerDown = (event) => {
+      if (!boxRef.current?.contains(event.target)) setOpen(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+  const keyword = value.trim().toLowerCase();
+  const options = keyword === "" ? categories : categories.filter((name) => name.toLowerCase().includes(keyword));
+  return /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-combo", ref: boxRef }, /* @__PURE__ */ import_react4.default.createElement(
+    "input",
+    {
+      id,
+      className: "dsrl-input dsrl-combo-input",
+      placeholder,
+      value,
+      onChange: (event) => onChange(event.target.value),
+      onFocus: () => {
+        if (categories.length > 0 && value.trim() === "") setOpen(true);
+      },
+      onKeyDown: (event) => {
+        if (event.key === "ArrowDown" && categories.length > 0) {
+          event.preventDefault();
+          setOpen(true);
+        }
+      },
+      autoComplete: "off"
+    }
+  ), categories.length > 0 ? /* @__PURE__ */ import_react4.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "dsrl-combo-toggle",
+      "aria-label": t("chooseCategory"),
+      "aria-expanded": open,
+      onClick: () => setOpen((current) => !current)
+    },
+    "\u25BE"
+  ) : null, open ? /* @__PURE__ */ import_react4.default.createElement("ul", { className: "dsrl-combo-menu", role: "listbox" }, options.length === 0 ? /* @__PURE__ */ import_react4.default.createElement("li", { className: "dsrl-combo-empty" }, t("noMatchingCategory")) : options.map((name) => /* @__PURE__ */ import_react4.default.createElement("li", { key: name }, /* @__PURE__ */ import_react4.default.createElement(
+    "button",
+    {
+      type: "button",
+      role: "option",
+      "aria-selected": name === value,
+      onClick: () => {
+        onChange(name);
+        setOpen(false);
+      }
+    },
+    name
+  )))) : null);
+}
 function AddDialog({ t, busy, categories = [], onClose, onSubmit }) {
   const [draft, setDraft] = import_react4.default.useState({ url: "", name: "", category: "" });
-  const categoryListId = import_react4.default.useId();
   const submit = (event) => {
     event.preventDefault();
     if (draft.url.trim() === "") return;
@@ -5122,16 +5214,16 @@ function AddDialog({ t, busy, categories = [], onClose, onSubmit }) {
         onChange: (event) => setDraft({ ...draft, name: event.target.value })
       }
     )), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", { htmlFor: "dsrl-category" }, t("category")), /* @__PURE__ */ import_react4.default.createElement(
-      "input",
+      CategoryField,
       {
         id: "dsrl-category",
-        className: "dsrl-input",
-        list: categoryListId,
-        placeholder: t("categoryHint"),
         value: draft.category,
-        onChange: (event) => setDraft({ ...draft, category: event.target.value })
+        categories,
+        placeholder: t("categoryHint"),
+        t,
+        onChange: (next) => setDraft({ ...draft, category: next })
       }
-    ), /* @__PURE__ */ import_react4.default.createElement("datalist", { id: categoryListId }, categories.map((name) => /* @__PURE__ */ import_react4.default.createElement("option", { key: name, value: name })))))
+    )))
   );
 }
 var LANGUAGES = [
@@ -5266,7 +5358,6 @@ function SourceCard({ source, categories = [], t, busy, pendingDelete, onToggle,
     summarizePrompt: source.summarizePrompt ?? ""
   });
   const [open, setOpen] = import_react4.default.useState(false);
-  const categoryListId = import_react4.default.useId();
   const dirty = draft.name !== source.name || draft.category !== (source.category ?? "") || draft.summarizePrompt !== (source.summarizePrompt ?? "");
   return /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-source" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-source-head" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-source-name" }, /* @__PURE__ */ import_react4.default.createElement("strong", null, source.name), /* @__PURE__ */ import_react4.default.createElement("span", { className: "dsrl-source-meta" }, source.category ? `${source.category} \xB7 ` : "", source.enabled ? "" : `${t("disabled")} \xB7 `, t("lastSuccess"), "\uFF1A", source.lastSuccessAt ? formatTime(source.lastSuccessAt, t) : t("neverFetched"))), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", onClick: () => setOpen((value) => !value) }, open ? t("collapse") : t("edit")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onToggle(source) }, source.enabled ? t("disable") : t("enable")), /* @__PURE__ */ import_react4.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onRemove(source) }, pendingDelete === source.id ? t("confirmDelete") : t("delete"))), open ? /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-source-body" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-grid-2" }, /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", null, t("name")), /* @__PURE__ */ import_react4.default.createElement(
     "input",
@@ -5276,15 +5367,15 @@ function SourceCard({ source, categories = [], t, busy, pendingDelete, onToggle,
       onChange: (event) => setDraft({ ...draft, name: event.target.value })
     }
   )), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", null, t("category")), /* @__PURE__ */ import_react4.default.createElement(
-    "input",
+    CategoryField,
     {
-      className: "dsrl-input",
-      list: categoryListId,
-      placeholder: t("categoryHint"),
       value: draft.category,
-      onChange: (event) => setDraft({ ...draft, category: event.target.value })
+      categories,
+      placeholder: t("categoryHint"),
+      t,
+      onChange: (next) => setDraft({ ...draft, category: next })
     }
-  ), /* @__PURE__ */ import_react4.default.createElement("datalist", { id: categoryListId }, categories.map((name) => /* @__PURE__ */ import_react4.default.createElement("option", { key: name, value: name }))))), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", null, t("sourcePrompt")), /* @__PURE__ */ import_react4.default.createElement(
+  ))), /* @__PURE__ */ import_react4.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react4.default.createElement("label", null, t("sourcePrompt")), /* @__PURE__ */ import_react4.default.createElement(
     "textarea",
     {
       className: "dsrl-input dsrl-textarea",

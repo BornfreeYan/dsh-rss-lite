@@ -56,9 +56,102 @@ function Dialog({ title, children, actions, onClose }) {
 
 // ------------------------------------------------------------------ 添加
 
+/**
+ * 分类输入框：既能自由输入新分类，也能从现有分类里选。
+ *
+ * 为什么不用原生 `<datalist>`：Chrome 会给它画一个 ▼，但**点那个 ▼ 不会弹出列表**
+ * （只有点输入框或开始打字才弹），用户会以为坏了（实测反馈）。所以自己做一个：
+ * 输入框保持不变，右侧按钮展开我们自己的菜单，点选项回填。
+ *
+ * @param {{ id?: string, value: string, categories: string[], placeholder?: string, t: (key: string) => string, onChange: (next: string) => void }} props
+ */
+function CategoryField({ id, value, categories, placeholder, t, onChange }) {
+  const [open, setOpen] = React.useState(false)
+  const boxRef = React.useRef(null)
+
+  React.useEffect(() => {
+    if (!open) return undefined
+    const onPointerDown = (event) => {
+      if (!boxRef.current?.contains(event.target)) setOpen(false)
+    }
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown, true)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  // 输入时按包含关系过滤，方便从长列表里挑
+  const keyword = value.trim().toLowerCase()
+  const options = keyword === ''
+    ? categories
+    : categories.filter((name) => name.toLowerCase().includes(keyword))
+
+  return (
+    <div className="dsrl-combo" ref={boxRef}>
+      <input
+        id={id}
+        className="dsrl-input dsrl-combo-input"
+        placeholder={placeholder}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onFocus={() => {
+          // 空的时候点一下就展开候选（和原生下拉的直觉一致）；已经在打字就别弹，免得挡住
+          if (categories.length > 0 && value.trim() === '') setOpen(true)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' && categories.length > 0) {
+            event.preventDefault()
+            setOpen(true)
+          }
+        }}
+        autoComplete="off"
+      />
+      {categories.length > 0 ? (
+        <button
+          type="button"
+          className="dsrl-combo-toggle"
+          aria-label={t('chooseCategory')}
+          aria-expanded={open}
+          onClick={() => setOpen((current) => !current)}
+        >
+          ▾
+        </button>
+      ) : null}
+
+      {open ? (
+        <ul className="dsrl-combo-menu" role="listbox">
+          {options.length === 0 ? (
+            <li className="dsrl-combo-empty">{t('noMatchingCategory')}</li>
+          ) : (
+            options.map((name) => (
+              <li key={name}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={name === value}
+                  onClick={() => {
+                    onChange(name)
+                    setOpen(false)
+                  }}
+                >
+                  {name}
+                </button>
+              </li>
+            ))
+          )}
+        </ul>
+      ) : null}
+    </div>
+  )
+}
+
 export function AddDialog({ t, busy, categories = [], onClose, onSubmit }) {
   const [draft, setDraft] = React.useState({ url: '', name: '', category: '' })
-  const categoryListId = React.useId()
 
   const submit = (event) => {
     event.preventDefault()
@@ -109,19 +202,14 @@ export function AddDialog({ t, busy, categories = [], onClose, onSubmit }) {
         </div>
         <div className="dsrl-field">
           <label htmlFor="dsrl-category">{t('category')}</label>
-          <input
+          <CategoryField
             id="dsrl-category"
-            className="dsrl-input"
-            list={categoryListId}
-            placeholder={t('categoryHint')}
             value={draft.category}
-            onChange={(event) => setDraft({ ...draft, category: event.target.value })}
+            categories={categories}
+            placeholder={t('categoryHint')}
+            t={t}
+            onChange={(next) => setDraft({ ...draft, category: next })}
           />
-          <datalist id={categoryListId}>
-            {categories.map((name) => (
-              <option key={name} value={name} />
-            ))}
-          </datalist>
         </div>
       </form>
     </Dialog>
@@ -305,7 +393,6 @@ function SourceCard({ source, categories = [], t, busy, pendingDelete, onToggle,
     summarizePrompt: source.summarizePrompt ?? '',
   })
   const [open, setOpen] = React.useState(false)
-  const categoryListId = React.useId()
 
   const dirty =
     draft.name !== source.name ||
@@ -348,18 +435,13 @@ function SourceCard({ source, categories = [], t, busy, pendingDelete, onToggle,
             </div>
             <div className="dsrl-field">
               <label>{t('category')}</label>
-              <input
-                className="dsrl-input"
-                list={categoryListId}
-                placeholder={t('categoryHint')}
+              <CategoryField
                 value={draft.category}
-                onChange={(event) => setDraft({ ...draft, category: event.target.value })}
+                categories={categories}
+                placeholder={t('categoryHint')}
+                t={t}
+                onChange={(next) => setDraft({ ...draft, category: next })}
               />
-              <datalist id={categoryListId}>
-                {categories.map((name) => (
-                  <option key={name} value={name} />
-                ))}
-              </datalist>
             </div>
           </div>
           <div className="dsrl-field">

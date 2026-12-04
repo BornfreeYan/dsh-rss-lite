@@ -175,6 +175,32 @@ export const CSS = `
 .dsrl-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--dsrl-accent); flex: 0 0 auto; }
 .dsrl-dot[data-off="true"] { background: transparent; }
 
+/* ------------------------------------------------- 分类输入（combobox） */
+.dsrl-combo { position: relative; }
+.dsrl-combo-input { width: 100%; padding-right: 28px; }
+/* 自己的展开按钮：原生 datalist 的 ▼ 点了不弹，不能留 */
+.dsrl-combo-toggle {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  padding: 2px 6px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--dsrl-muted); font-size: 11px; line-height: 1; cursor: pointer;
+}
+.dsrl-combo-toggle:hover { background: var(--dsrl-surface-2); color: var(--dsrl-text); }
+.dsrl-combo-menu {
+  position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px);
+  margin: 0; padding: 4px; list-style: none;
+  max-height: 200px; overflow-y: auto;
+  background: var(--dsrl-surface, #ffffff); border: 1px solid var(--dsrl-border);
+  border-radius: 9px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+}
+.dsrl-combo-menu button {
+  display: block; width: 100%; padding: 6px 8px;
+  border: 0; border-radius: 6px; background: transparent;
+  color: var(--dsrl-text); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+}
+.dsrl-combo-menu button:hover { background: var(--dsrl-surface-2); }
+.dsrl-combo-menu button[aria-selected="true"] { color: var(--dsrl-accent); font-weight: 600; }
+.dsrl-combo-empty { padding: 6px 8px; font-size: 12.5px; color: var(--dsrl-muted); }
+
 /* --------------------------------------------------------- 分类（可折叠/可拖） */
 .dsrl-cat { margin: 2px 0; border-radius: 9px; }
 .dsrl-cat[data-dragging="true"] { opacity: 0.45; }

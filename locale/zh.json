@@ -21,6 +21,8 @@
     "addHint": "粘贴 RSS / Atom / JSON Feed 地址，或 YouTube 频道地址",
     "url": "订阅地址",
     "name": "显示名（可选）",
+    "chooseCategory": "从现有分类里选",
+    "noMatchingCategory": "没有匹配的分类，直接输入即可新建",
     "category": "分类（可选）",
     "categoryHint": "例如：科技、人文",
     "remove": "删除",

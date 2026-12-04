@@ -21,6 +21,8 @@
     "addHint": "Paste an RSS / Atom / JSON Feed URL, or a YouTube channel URL",
     "url": "Feed URL",
     "name": "Display name (optional)",
+    "chooseCategory": "Pick an existing category",
+    "noMatchingCategory": "No match — just type to create one",
     "category": "Category (optional)",
     "categoryHint": "e.g. Tech, Culture",
     "remove": "Remove",

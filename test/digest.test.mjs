@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { resolveConfig } from '../src/config.js'
 import { chunkText, chunkTranscript } from '../src/digest/chunk.js'
 import { parseTimedText, pickTrack, videoIdFromUrl } from '../src/digest/transcript.js'
 import { extractJson, completeText } from '../src/digest/llm.js'
 import {
   buildSystemPrompt,
+  isCacheFresh,
   contentHash,
   extractiveFallback,
   urlsIn,
@@ -274,4 +276,19 @@ test('extractiveFallback：points 不与 tldr 重复，也不从词中间截断'
     assert.ok(point.length <= 120)
     assert.ok(point.length > 0)
   }
+})
+test('isCacheFresh：TTL 内命中，超出过期，0 表示永不过期', () => {
+  const now = Date.parse('2026-12-04T12:00:00Z')
+  const cached = (iso) => ({ generatedAt: iso })
+  assert.equal(isCacheFresh(cached('2026-12-04T10:00:00Z'), 24, now), true, '2 小时前，24h TTL 内')
+  assert.equal(isCacheFresh(cached('2026-12-03T10:00:00Z'), 24, now), false, '26 小时前，已过期')
+  assert.equal(isCacheFresh(cached('2020-01-01T00:00:00Z'), 0, now), true, 'ttl=0 永不过期')
+  assert.equal(isCacheFresh(cached(''), 24, now), false, '时间缺失视为过期，避免脏数据永久命中')
+})
+
+test('配置默认值：缓存关闭，TTL 24 小时', () => {
+  // 这个断言锁定 D-12b（默认关）与 issue #3 的 TTL 默认值
+  assert.equal(resolveConfig({}).summarize.cache, false)
+  assert.equal(resolveConfig({}).summarize.cacheTtlHours, 24)
+  assert.equal(resolveConfig({ summarize: { cache: true, cacheTtlHours: 0 } }).summarize.cacheTtlHours, 0)
 })

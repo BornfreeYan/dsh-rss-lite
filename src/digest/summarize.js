@@ -153,6 +153,30 @@ export function validateSummary(raw, context) {
 }
 
 /**
+ * 缓存是否还新鲜。
+ *
+ * 为什么用时间而不是 `content_hash` 判失效：**校验哈希必须先有内容**，
+ * 而拿到内容就意味着已经抓过页面——那缓存就已经没意义了。所以 `content_hash`
+ * 存着是为了溯源/排查，不能用来做命中判断（issue #3 附录）。
+ * 现实可行的替代是过期时间：超过 TTL 就重新生成，把「源改写了旧文」造成的
+ * 陈旧限制在一个已知窗口内。
+ *
+ * @param {{ generatedAt?: string }} cached
+ * @param {number} ttlHours 0 或负数表示永不过期
+ * @param {number} [nowMs]
+ * @returns {boolean}
+ */
+export function isCacheFresh(cached, ttlHours, nowMs = Date.now()) {
+  if (!(ttlHours > 0)) return true
+  const generated = Date.parse(String(cached?.generatedAt ?? ''))
+  if (!Number.isFinite(generated)) return false
+  const ageMs = nowMs - generated
+  // 时钟回拨（ageMs < 0）当作新鲜，避免系统时间变化导致永远不命中
+  if (ageMs < 0) return true
+  return ageMs <= ttlHours * 3_600_000
+}
+
+/**
  * 降级：模型不可用时的抽取式摘要（PRD「本地摘要」）。
  * 只做切句与前 N 句，不假装理解。
  *

@@ -378,7 +378,7 @@ export function buildTools({ store, service, runtime, config, resolveModelSelect
   tools.push({
     name: 'rsslite_summarize',
     description:
-      '对单条内容**按需**生成摘要：文章走正文抽取（L1），视频走字幕（L2，零付费 API）。用 DSH 当前模型，不需要 API Key。结果是结构化的 tldr + 要点 + 金句 + 标签，并按条目缓存；同一内容第二次调用不再花模型钱。',
+      '对单条内容**按需**生成摘要：文章走正文抽取（L1），视频走字幕（L2，零付费 API）。用 DSH 当前模型，不需要 API Key。结果是结构化的 tldr + 要点 + 金句 + 标签。**注意：摘要缓存默认关闭**（需在配置里设 `summarize.cache: true`），默认每次调用都会重新抓正文并重新调模型、结果可能不同；开启后同一内容在有效期内第二次调用才不花钱。',
     parameters: {
       type: 'object',
       properties: {
@@ -408,6 +408,10 @@ export function buildTools({ store, service, runtime, config, resolveModelSelect
         if (value.summary.tags.length > 0) lines.push('', `标签：${value.summary.tags.join('、')}`)
         const footer = [
           value.fromCache ? '（命中缓存，未调用模型）' : '',
+          // 未命中时也要说清是「没开缓存」还是「开了但过期/没有」，
+          // 否则两句在输出上无法区分（issue #3）
+          !value.fromCache && value.cacheEnabled === false ? '（未开启摘要缓存，本次重新抓取并调用模型）' : '',
+          !value.fromCache && value.cacheEnabled === true ? '（缓存已开启但未命中，本次重新生成）' : '',
           value.degraded === 'local'
             ? '（模型不可用，这是按正文句子切出来的本地摘要，不是理解结果）'
             : '',

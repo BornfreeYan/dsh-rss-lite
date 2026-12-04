@@ -20,6 +20,7 @@ import {
   buildSystemPrompt,
   contentHash,
   extractiveFallback,
+  isCacheFresh,
   validateSummary,
 } from './digest/summarize.js'
 import { fetchTranscript, videoIdFromUrl } from './digest/transcript.js'
@@ -604,10 +605,15 @@ export class RssService {
     // 只能退化成「视频简介」摘要。这里如实标注，别让人以为读的是内容。
     const bilibiliVideo = /bilibili\.com\/video\//i.test(url)
 
-    // 缓存命中就不再抓内容、不再调模型（PRD §5.4-16）
-    if (item && cfg.cache && !input.force) {
+    // 缓存命中就不再抓内容、不再调模型（PRD §5.4-16）。
+    // 注意：默认 cache: false（D-12b），所以这里通常不生效——工具描述里必须
+    // 说清这个前提，否则 agent 会以为重复调用免费（issue #3）。
+    const cacheEnabled = Boolean(item) && cfg.cache
+    if (cacheEnabled && !input.force) {
       const cached = this.store.getSummary(item.id)
-      if (cached && cached.level === level) return { ...cached, fromCache: true }
+      if (cached && cached.level === level && isCacheFresh(cached, cfg.cacheTtlHours)) {
+        return { ...cached, fromCache: true, cacheEnabled: true }
+      }
     }
 
     // 模型选择：配置显式指定优先；否则用调用方给的（工具上下文里的当前模型）。
@@ -765,6 +771,8 @@ export class RssService {
       basis: bilibiliVideo && level === 'L1' ? 'description' : '',
       // 诊断用，不在面板上渲染：模型改写过的金句数量
       notes: droppedQuotes > 0 ? [`丢弃 ${droppedQuotes} 条非逐字金句`] : [],
+      // 让调用方（工具/面板）知道缓存到底开没开，从而不说假话（issue #3）
+      cacheEnabled,
       generatedAt: new Date().toISOString(),
       fromCache: false,
     }

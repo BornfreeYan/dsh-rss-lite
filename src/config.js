@@ -121,6 +121,13 @@ function resolveSummarizeConfig(block) {
     // 默认**关**（用户决定）：摘要是「看一眼简介」，默认不做持久化缓存；
     // 想要「同一内容不重复花钱」就显式开 cache: true。
     cache: optionalBoolean(block, 'cache', false),
+    // 缓存有效期：0 表示永不过期。校验哈希必须先有内容（等于已经抓过页面），
+    // 所以用时间兜底「源改写了旧文」的陈旧问题（issue #3 附录）。
+    cacheTtlHours: optionalInt(block, 'cacheTtlHours', 24, {
+      min: 0,
+      max: 8760,
+      hint: '小时，0 表示永不过期',
+    }),
     videoLangs,
   }
 }

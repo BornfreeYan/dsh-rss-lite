@@ -124,7 +124,7 @@ const sidebarEntry = registrations.find((entry) => entry.slot === 'sidebar.panel
 if (sidebarEntry.options.id !== 'dsh-rss-lite') throw new Error('sidebar.panellist 的 id 不对')
 if (typeof sidebarEntry.options.label !== 'function') throw new Error('sidebar.panellist 的 label 必须是函数（跟随语言切换）')
 const label = sidebarEntry.options.label()
-if (label !== '更新') throw new Error(`中文标签不对：${label}`)
+if (label !== 'RSS-lite') throw new Error(`侧边栏标签不对：${label}`)
 
 for (const entry of registrations) {
   if (typeof entry.component !== 'function') throw new Error(`${entry.slot} 的组件不是函数组件`)

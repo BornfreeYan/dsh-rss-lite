@@ -4046,7 +4046,8 @@ var zh_default = {
     detail: "docs/DETAIL.md"
   },
   ui: {
-    title: "\u66F4\u65B0",
+    title: "RSS-lite",
+    dismiss: "\u5173\u6389\u8FD9\u6761\u63D0\u793A",
     refresh: "\u{1F504}",
     refreshing: "\u23F3",
     markAllRead: "\u2713 \u5168\u90E8\u5DF2\u8BFB",
@@ -4183,7 +4184,8 @@ var en_default = {
     detail: "docs/DETAIL.md"
   },
   ui: {
-    title: "Updates",
+    title: "RSS-lite",
+    dismiss: "Dismiss this notice",
     refresh: "\u{1F504}",
     refreshing: "\u23F3",
     markAllRead: "\u2713 Mark all read",
@@ -4764,9 +4766,18 @@ var CSS = `
 /* ---------------------------------------------------------------- \u72B6\u6001 */
 
 .dsrl-note {
+  display: flex; align-items: flex-start; gap: 8px;
   margin: 0 14px 10px; padding: 7px 10px; border-radius: 8px; font-size: 12.5px;
   background: var(--dsrl-accent-soft); color: var(--dsrl-accent);
 }
+.dsrl-note-text { flex: 1 1 auto; line-height: 1.5; }
+/* \u63D0\u793A\u6761\u81EA\u5DF1\u5E26\u5173\u95ED\u6309\u94AE\uFF1A\u50CF\u300C\u5B9E\u4F8B\u7F13\u5B58 5 \u5206\u949F\u300D\u8FD9\u79CD\u8BDD\u4E0D\u9700\u8981\u4E00\u76F4\u6302\u7740 */
+.dsrl-note-close {
+  flex: 0 0 auto; margin: -2px -4px 0 0; padding: 0 4px;
+  border: 0; background: transparent; cursor: pointer;
+  font-size: 15px; line-height: 1.2; color: inherit; opacity: 0.55;
+}
+.dsrl-note-close:hover { opacity: 1; }
 .dsrl-note[data-kind="error"] {
   background: rgba(198, 57, 47, 0.12);
   color: var(--dsw-alias-state-error-primary, #c6392f);
@@ -5583,7 +5594,17 @@ function PanelInner() {
       }
     }
   ) : /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("selectHint")))));
-  return /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-root" }, /* @__PURE__ */ import_react5.default.createElement("style", null, CSS), /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-toolbar" }, /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-title" }, t("title")), unread > 0 ? /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-badge" }, unread) : null, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-spacer" }), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy !== "", onClick: () => void run("refresh", { action: "refresh", sourceId: sourceId || void 0 }, onRefreshed) }, busy === "refresh" ? t("refreshing") : t("refresh")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy !== "" || unread === 0, onClick: () => void run("readAll", { action: "markRead", all: true }) }, t("markAllRead")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => setAddOpen(true) }, t("add")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", "data-active": manageOpen, onClick: () => setManageOpen((open) => !open) }, manageOpen ? t("done") : t("manage")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => setSettingsOpen(true), title: t("settings") }, "\u2699")), notice ? /* @__PURE__ */ import_react5.default.createElement("p", { className: "dsrl-note", "data-kind": notice.kind }, notice.text) : null, /* @__PURE__ */ import_react5.default.createElement(
+  return /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-root" }, /* @__PURE__ */ import_react5.default.createElement("style", null, CSS), /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-toolbar" }, /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-title" }, t("title")), unread > 0 ? /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-badge" }, unread) : null, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-spacer" }), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy !== "", onClick: () => void run("refresh", { action: "refresh", sourceId: sourceId || void 0 }, onRefreshed) }, busy === "refresh" ? t("refreshing") : t("refresh")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy !== "" || unread === 0, onClick: () => void run("readAll", { action: "markRead", all: true }) }, t("markAllRead")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => setAddOpen(true) }, t("add")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", "data-active": manageOpen, onClick: () => setManageOpen((open) => !open) }, manageOpen ? t("done") : t("manage")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => setSettingsOpen(true), title: t("settings") }, "\u2699")), notice ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-note", "data-kind": notice.kind, role: "status" }, /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-note-text" }, notice.text), /* @__PURE__ */ import_react5.default.createElement(
+    "button",
+    {
+      type: "button",
+      className: "dsrl-note-close",
+      "aria-label": t("dismiss"),
+      title: t("dismiss"),
+      onClick: () => setNotice(null)
+    },
+    "\xD7"
+  )) : null, /* @__PURE__ */ import_react5.default.createElement(
     "div",
     {
       className: "dsrl-body",

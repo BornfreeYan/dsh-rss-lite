@@ -813,9 +813,18 @@ function PanelInner() {
       </div>
 
       {notice ? (
-        <p className="dsrl-note" data-kind={notice.kind}>
-          {notice.text}
-        </p>
+        <div className="dsrl-note" data-kind={notice.kind} role="status">
+          <span className="dsrl-note-text">{notice.text}</span>
+          <button
+            type="button"
+            className="dsrl-note-close"
+            aria-label={t('dismiss')}
+            title={t('dismiss')}
+            onClick={() => setNotice(null)}
+          >
+            ×
+          </button>
+        </div>
       ) : null}
 
       <div

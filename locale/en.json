@@ -5,7 +5,8 @@
     "detail": "docs/DETAIL.md"
   },
   "ui": {
-    "title": "Updates",
+    "title": "RSS-lite",
+    "dismiss": "Dismiss this notice",
     "refresh": "🔄",
     "refreshing": "⏳",
     "markAllRead": "✓ Mark all read",

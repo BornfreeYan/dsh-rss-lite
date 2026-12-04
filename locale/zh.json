@@ -5,7 +5,8 @@
     "detail": "docs/DETAIL.md"
   },
   "ui": {
-    "title": "更新",
+    "title": "RSS-lite",
+    "dismiss": "关掉这条提示",
     "refresh": "🔄",
     "refreshing": "⏳",
     "markAllRead": "✓ 全部已读",

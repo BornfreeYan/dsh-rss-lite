@@ -362,9 +362,18 @@ export const CSS = `
 /* ---------------------------------------------------------------- 状态 */
 
 .dsrl-note {
+  display: flex; align-items: flex-start; gap: 8px;
   margin: 0 14px 10px; padding: 7px 10px; border-radius: 8px; font-size: 12.5px;
   background: var(--dsrl-accent-soft); color: var(--dsrl-accent);
 }
+.dsrl-note-text { flex: 1 1 auto; line-height: 1.5; }
+/* 提示条自己带关闭按钮：像「实例缓存 5 分钟」这种话不需要一直挂着 */
+.dsrl-note-close {
+  flex: 0 0 auto; margin: -2px -4px 0 0; padding: 0 4px;
+  border: 0; background: transparent; cursor: pointer;
+  font-size: 15px; line-height: 1.2; color: inherit; opacity: 0.55;
+}
+.dsrl-note-close:hover { opacity: 1; }
 .dsrl-note[data-kind="error"] {
   background: rgba(198, 57, 47, 0.12);
   color: var(--dsw-alias-state-error-primary, #c6392f);

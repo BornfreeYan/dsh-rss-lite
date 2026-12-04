@@ -127,6 +127,43 @@ function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImag
     setTocOpen(false)
   }, [item.id])
 
+  // 往下读时把标题栏收起来，多出 70px 阅读面积；往回滚再浮出来（P12）。
+  const [headHidden, setHeadHidden] = React.useState(false)
+  const [headHeight, setHeadHeight] = React.useState(0)
+  const headRef = React.useRef(null)
+  const lastScrollTop = React.useRef(0)
+
+  React.useEffect(() => {
+    setHeadHidden(false)
+    lastScrollTop.current = 0
+  }, [item.id])
+
+  // 标题可能换行，高度是变的：实测一次再据此收，不然长标题会露出一截
+  React.useEffect(() => {
+    const node = headRef.current
+    if (!node) return undefined
+    const measure = () => setHeadHeight(node.offsetHeight)
+    measure()
+    if (typeof ResizeObserver !== 'function') return undefined
+    const observer = new ResizeObserver(measure)
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [item.id, item.title])
+
+  const onScroll = React.useCallback((event) => {
+    const node = event.currentTarget
+    const top = node.scrollTop
+    const delta = top - lastScrollTop.current
+    lastScrollTop.current = top
+    if (top < 48) {
+      setHeadHidden(false)
+      return
+    }
+    // 阈值 6px：避免触控板微抖把标题栏闪来闪去
+    if (delta > 6) setHeadHidden(true)
+    else if (delta < -6) setHeadHidden(false)
+  }, [])
+
   const jumpTo = (id) => {
     setTocOpen(false)
     document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'smooth' })
@@ -134,7 +171,13 @@ function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImag
 
   return (
     <>
-      <header className="dsrl-detail-head">
+      <header
+        ref={headRef}
+        className="dsrl-detail-head"
+        data-hidden={headHidden}
+        aria-hidden={headHidden}
+        style={headHeight > 0 ? { '--dsrl-head-h': `${headHeight}px` } : undefined}
+      >
         <h1 className="dsrl-detail-title">{item.title}</h1>
         <div className="dsrl-detail-meta">
           <span>{item.sourceName || t('source')}</span>
@@ -184,7 +227,7 @@ function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImag
         </div>
       ) : null}
 
-      <div className="dsrl-detail-scroll">
+      <div className="dsrl-detail-scroll" onScroll={onScroll}>
         {summary ? (
           <SummaryBlock summary={summary} t={t} />
         ) : (

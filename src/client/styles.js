@@ -138,7 +138,7 @@ export const CSS = `
 .dsrl-col { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .dsrl-col + .dsrl-col { border-left: 1px solid var(--dsrl-border); }
 .dsrl-nav { background: var(--dsrl-surface); padding: 10px 8px; }
-.dsrl-detail { display: flex; flex-direction: column; position: relative; }
+.dsrl-detail { display: flex; flex-direction: column; position: relative; overflow: hidden; }
 
 @media (max-width: 900px) {
   .dsrl-body { grid-template-columns: 330px minmax(0, 1fr); }
@@ -222,6 +222,14 @@ export const CSS = `
 .dsrl-detail-head {
   padding: 16px 20px 12px; border-bottom: 1px solid var(--dsrl-border);
   flex: 0 0 auto;
+  /* 往下读时收起来：用 margin-top 负值而不是 display:none，这样能过渡 */
+  transition: margin-top 180ms var(--dsrl-ease), opacity 140ms var(--dsrl-ease);
+}
+.dsrl-detail-head[data-hidden="true"] {
+  margin-top: calc(-1 * var(--dsrl-head-h, 110px)); opacity: 0; pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dsrl-detail-head { transition: none; }
 }
 .dsrl-detail-title {
   margin: 0 0 6px; font-size: 19px; font-weight: 680; line-height: 1.32;

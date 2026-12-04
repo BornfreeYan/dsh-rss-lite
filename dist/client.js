@@ -4299,7 +4299,7 @@ var CSS = `
 .dsrl-col { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .dsrl-col + .dsrl-col { border-left: 1px solid var(--dsrl-border); }
 .dsrl-nav { background: var(--dsrl-surface); padding: 10px 8px; }
-.dsrl-detail { display: flex; flex-direction: column; position: relative; }
+.dsrl-detail { display: flex; flex-direction: column; position: relative; overflow: hidden; }
 
 @media (max-width: 900px) {
   .dsrl-body { grid-template-columns: 330px minmax(0, 1fr); }
@@ -4383,6 +4383,14 @@ var CSS = `
 .dsrl-detail-head {
   padding: 16px 20px 12px; border-bottom: 1px solid var(--dsrl-border);
   flex: 0 0 auto;
+  /* \u5F80\u4E0B\u8BFB\u65F6\u6536\u8D77\u6765\uFF1A\u7528 margin-top \u8D1F\u503C\u800C\u4E0D\u662F display:none\uFF0C\u8FD9\u6837\u80FD\u8FC7\u6E21 */
+  transition: margin-top 180ms var(--dsrl-ease), opacity 140ms var(--dsrl-ease);
+}
+.dsrl-detail-head[data-hidden="true"] {
+  margin-top: calc(-1 * var(--dsrl-head-h, 110px)); opacity: 0; pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dsrl-detail-head { transition: none; }
 }
 .dsrl-detail-title {
   margin: 0 0 6px; font-size: 19px; font-weight: 680; line-height: 1.32;
@@ -5322,11 +5330,52 @@ function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImag
   import_react5.default.useEffect(() => {
     setTocOpen(false);
   }, [item.id]);
+  const [headHidden, setHeadHidden] = import_react5.default.useState(false);
+  const [headHeight, setHeadHeight] = import_react5.default.useState(0);
+  const headRef = import_react5.default.useRef(null);
+  const lastScrollTop = import_react5.default.useRef(0);
+  import_react5.default.useEffect(() => {
+    setHeadHidden(false);
+    lastScrollTop.current = 0;
+  }, [item.id]);
+  import_react5.default.useEffect(() => {
+    const node = headRef.current;
+    if (!node) return void 0;
+    const measure = () => setHeadHeight(node.offsetHeight);
+    measure();
+    if (typeof ResizeObserver !== "function") return void 0;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [item.id, item.title]);
+  const onScroll = import_react5.default.useCallback((event) => {
+    const node = event.currentTarget;
+    const top = node.scrollTop;
+    const delta = top - lastScrollTop.current;
+    lastScrollTop.current = top;
+    if (top < 48) {
+      setHeadHidden(false);
+      return;
+    }
+    if (delta > 6) setHeadHidden(true);
+    else if (delta < -6) setHeadHidden(false);
+  }, []);
   const jumpTo = (id) => {
     setTocOpen(false);
     document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "smooth" });
   };
-  return /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, /* @__PURE__ */ import_react5.default.createElement("header", { className: "dsrl-detail-head" }, /* @__PURE__ */ import_react5.default.createElement("h1", { className: "dsrl-detail-title" }, item.title), /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-detail-meta" }, /* @__PURE__ */ import_react5.default.createElement("span", null, item.sourceName || t("source")), /* @__PURE__ */ import_react5.default.createElement("span", null, "\xB7"), /* @__PURE__ */ import_react5.default.createElement("span", null, formatTime(item.publishedAt, t)), readingMinutes > 0 ? /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, /* @__PURE__ */ import_react5.default.createElement("span", null, "\xB7"), /* @__PURE__ */ import_react5.default.createElement("span", null, t("readingTime").replace("{n}", String(readingMinutes)))) : null, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-detail-actions" }, prepared.headings.length >= 2 ? /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", "data-active": tocOpen, onClick: () => setTocOpen((open) => !open) }, t("toc")) : null, /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summarize")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onStar(item) }, item.starred ? t("unstar") : t("star")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", disabled: busy, onClick: () => onToggleRead(item) }, item.read ? t("markUnread") : t("markRead"))))), tocOpen && prepared.headings.length > 0 ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-toc", role: "menu" }, prepared.headings.map((heading) => /* @__PURE__ */ import_react5.default.createElement(
+  return /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, /* @__PURE__ */ import_react5.default.createElement(
+    "header",
+    {
+      ref: headRef,
+      className: "dsrl-detail-head",
+      "data-hidden": headHidden,
+      "aria-hidden": headHidden,
+      style: headHeight > 0 ? { "--dsrl-head-h": `${headHeight}px` } : void 0
+    },
+    /* @__PURE__ */ import_react5.default.createElement("h1", { className: "dsrl-detail-title" }, item.title),
+    /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-detail-meta" }, /* @__PURE__ */ import_react5.default.createElement("span", null, item.sourceName || t("source")), /* @__PURE__ */ import_react5.default.createElement("span", null, "\xB7"), /* @__PURE__ */ import_react5.default.createElement("span", null, formatTime(item.publishedAt, t)), readingMinutes > 0 ? /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, /* @__PURE__ */ import_react5.default.createElement("span", null, "\xB7"), /* @__PURE__ */ import_react5.default.createElement("span", null, t("readingTime").replace("{n}", String(readingMinutes)))) : null, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-detail-actions" }, prepared.headings.length >= 2 ? /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", "data-active": tocOpen, onClick: () => setTocOpen((open) => !open) }, t("toc")) : null, /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summarize")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy, onClick: () => onStar(item) }, item.starred ? t("unstar") : t("star")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn dsrl-btn-ghost", disabled: busy, onClick: () => onToggleRead(item) }, item.read ? t("markUnread") : t("markRead"))))
+  ), tocOpen && prepared.headings.length > 0 ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-toc", role: "menu" }, prepared.headings.map((heading) => /* @__PURE__ */ import_react5.default.createElement(
     "button",
     {
       key: heading.id,
@@ -5336,7 +5385,7 @@ function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImag
       onClick: () => jumpTo(heading.id)
     },
     heading.text
-  ))) : null, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-detail-scroll" }, summary ? /* @__PURE__ */ import_react5.default.createElement(SummaryBlock, { summary, t }) : /* @__PURE__ */ import_react5.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-summary-empty" }, /* @__PURE__ */ import_react5.default.createElement("span", null, t("noSummary")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summaryCta")))), video ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("videoTitle")), /* @__PURE__ */ import_react5.default.createElement("p", null, t("videoHint")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn dsrl-btn-primary", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump"))) : article.status === "ready" && article.data?.kind === "tweet" ? /* @__PURE__ */ import_react5.default.createElement(
+  ))) : null, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-detail-scroll", onScroll }, summary ? /* @__PURE__ */ import_react5.default.createElement(SummaryBlock, { summary, t }) : /* @__PURE__ */ import_react5.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-summary-empty" }, /* @__PURE__ */ import_react5.default.createElement("span", null, t("noSummary")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summaryCta")))), video ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("videoTitle")), /* @__PURE__ */ import_react5.default.createElement("p", null, t("videoHint")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn dsrl-btn-primary", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump"))) : article.status === "ready" && article.data?.kind === "tweet" ? /* @__PURE__ */ import_react5.default.createElement(
     TweetCard,
     {
       tweet: article.data.tweet,

@@ -10,6 +10,7 @@
 
 import { parseFeed } from './collect/parse.js'
 import { bilibiliFeedUrl, bilibiliUidFromInput, parseRsshubInstances } from './collect/bilibili.js'
+import { xRsshubUrl } from './collect/x.js'
 import { BROWSER_UA, resolveYouTube } from './collect/youtube.js'
 import { chunkText, chunkTranscript } from './digest/chunk.js'
 import { extractArticle } from './digest/extract.js'
@@ -57,6 +58,25 @@ async function mapLimit(items, limit, worker) {
 function isEffortRejection(error) {
   const text = `${error?.message ?? ''} ${error?.code ?? ''}`
   return /REASONING|EFFORT|UNSUPPORTED|INVALID_REQUEST|not supported/i.test(text)
+}
+
+/** 面板上允许的自动刷新档位（分钟）：1 小时 / 6 小时 / 12 小时 / 1 天。 */
+export const REFRESH_INTERVAL_CHOICES = [60, 360, 720, 1440]
+
+/**
+ * 把任意间隔归一到面板支持的档位。不在档位里就取最接近的一档。
+ * （旧配置里的 30 分钟会归到 1 小时，避免下拉框显示空白。）
+ *
+ * @param {number} minutes
+ * @returns {number}
+ */
+export function resolveRefreshMinutes(minutes) {
+  const value = Number(minutes)
+  if (!Number.isFinite(value) || value <= 0) return 1440
+  if (REFRESH_INTERVAL_CHOICES.includes(value)) return value
+  return REFRESH_INTERVAL_CHOICES.reduce((best, choice) =>
+    Math.abs(choice - value) < Math.abs(best - value) ? choice : best,
+  )
 }
 
 export class RssService {
@@ -246,17 +266,71 @@ export class RssService {
       return { source: existing, created: false, itemCount: 0, note: `该 X 账号已订阅：「${existing.name}」，未重复添加。` }
     }
 
+    // 优先走 RSSHub 的 twitter 路由（P8）：拿到的是**普通 RSS**，
+    // 不碰 syndication 的 30 次/15 分钟限流，也不怕 X 改版。
+    // 用户配了多个实例就按顺序试，第一个有内容的胜出。
+    const instances = parseRsshubInstances(this.settings().rsshubBase)
+    /** @type {string[]} */
+    const rsshubFailures = []
+    for (const instance of instances) {
+      const feedUrl = xRsshubUrl(instance, handle)
+      try {
+        const checked = await this.checkUrl(feedUrl)
+        if (!checked.ok) {
+          rsshubFailures.push(`${instance}：${checked.error?.message ?? '校验失败'}`)
+          continue
+        }
+        if ((checked.sample?.length ?? 0) === 0) {
+          rsshubFailures.push(`${instance}：能连上但 0 条（可能没开 twitter 路由）`)
+          continue
+        }
+        // 存成普通 RSS 源：后续走标准抓取路径（ETag、退避、并发都由通用逻辑管）
+        this.store.addSource({
+          url: feedUrl,
+          name: name || checked.title || `@${handle}`,
+          category,
+          sourceType: 'rss',
+          networkMode: networkMode ?? 'inherit',
+        })
+        const source = this.store.resolveSource({ url: feedUrl })
+        const refreshed = await this.refreshSource(source)
+        return {
+          source: this.store.resolveSource({ url: feedUrl }),
+          created: true,
+          itemCount: refreshed?.inserted ?? 0,
+          note: `X 账号 @${handle} 经 RSSHub 实例 ${instance} 订阅（普通 RSS，不受 X 限流影响）。${
+            rsshubFailures.length > 0 ? `先前失败的实例：${rsshubFailures.join('；')}。` : ''
+          }`,
+        }
+      } catch (error) {
+        rsshubFailures.push(`${instance}：${error instanceof Error ? error.message : String(error)}`)
+      }
+    }
+
+    // 没配实例（或全失败）才退回原生 syndication
     let profile = { exists: false, name: '' }
+    let unknown = false
     try {
       profile = parseFxProfile(await this.fetchHtml(fxProfileUrl(handle)))
-    } catch {
+    } catch (error) {
+      // 4xx 才说明账号确实不存在；网络错误/限流不能当成"查不到"
+      unknown = error?.code !== 'http-4xx'
       profile = { exists: false, name: '' }
     }
     if (!profile.exists) {
+      if (unknown) {
+        throw new RssError(
+          'not-feed',
+          `无法确认 X 账号 @${handle}（网络或限流问题，不是账号不存在）。`,
+          `X 的公开端点有 30 次/15 分钟/出口 IP 的硬限流，被限时也会走到这里。两条路：① 在设置 → RSSHub 里填一个开了 twitter 路由的实例，之后贴 x.com/${handle} 会自动转成普通 RSS；② 直接把该实例的 twitter/user/${handle} 地址当普通订阅粘贴进来。详见 ${rsshubFailures.length > 0 ? `本次已试过的实例：${rsshubFailures.join('；')}` : '设置面板'}。`,
+        )
+      }
       throw new RssError(
         'not-feed',
-        `查不到 X 账号 @${handle}。`,
-        '确认用户名拼写；也可以直接订阅一个 RSSHub 生成的地址（它按普通 RSS 源处理，不受限流影响）。',
+        `查不到 X 账号 @${handle}（X 返回 404）。`,
+        `确认用户名拼写；也可以直接订阅一个 RSSHub 生成的地址（它按普通 RSS 源处理，不受限流影响）。${
+          rsshubFailures.length > 0 ? `本次已试过的实例：${rsshubFailures.join('；')}。` : ''
+        }`,
       )
     }
 
@@ -521,6 +595,13 @@ export class RssService {
       rsshubBase: stored['rsshub.baseUrl'] ?? this.config.rsshub?.baseUrl ?? '',
       // 列表栏宽度（可拖动）：0 表示用默认值
       listWidth: Number(stored['ui.listWidth']) || 0,
+      // 自动刷新（P8）：开启后按 refreshIntervalMinutes 定时抓取。
+      // 面板只提供 1 小时 / 6 小时 / 12 小时 / 1 天四档，所以配置里给了别的值
+      // （例如旧版的 30 分钟）就归一到 1 天，避免下拉框显示空白。
+      autoRefresh: stored['schedule.enabled'] === '1',
+      refreshIntervalMinutes: resolveRefreshMinutes(
+        Number(stored['schedule.minutes']) || Number(this.config.schedule?.intervalMinutes),
+      ),
     }
   }
 
@@ -572,6 +653,17 @@ export class RssService {
         throw new RssError('internal', '列表栏宽度超出范围（180–1200）。')
       }
       this.store.setSetting('ui.listWidth', String(width))
+    }
+    if (patch.autoRefresh !== undefined) {
+      this.store.setSetting('schedule.enabled', patch.autoRefresh ? '1' : '0')
+    }
+    if (patch.refreshIntervalMinutes !== undefined) {
+      const minutes = Math.round(Number(patch.refreshIntervalMinutes))
+      // 只允许面板上的几档，避免填出 3 天这种把源饿死的值
+      if (!REFRESH_INTERVAL_CHOICES.includes(minutes)) {
+        throw new RssError('internal', '自动刷新间隔只支持 1 小时 / 6 小时 / 12 小时 / 1 天。')
+      }
+      this.store.setSetting('schedule.minutes', String(minutes))
     }
     return this.settings()
   }

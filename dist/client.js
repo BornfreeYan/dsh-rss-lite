@@ -4548,6 +4548,13 @@ var zh_default = {
     imgFailed: "\u56FE\u7247\u52A0\u8F7D\u5931\u8D25\uFF08\u53EF\u80FD\u9700\u8981\u4EE3\u7406\u6216\u8BE5\u56FE\u5E8A\u7981\u6B62\u5916\u94FE\uFF09",
     imageHint: "\u56FE\u7247\u4E0D\u4F1A\u81EA\u52A8\u52A0\u8F7D\uFF1A\u907F\u514D\u6DF1\u8272\u4E3B\u9898\u523A\u773C\uFF0C\u4E5F\u907F\u514D\u5411\u7B2C\u4E09\u65B9\u66B4\u9732\u4F60\u7684 IP\u3002",
     display: "\u663E\u793A",
+    autoRefresh: "\u81EA\u52A8\u5237\u65B0",
+    refreshOff: "\u5173\u95ED\uFF08\u53EA\u624B\u52A8\u5237\u65B0\uFF09",
+    refreshHour: "\u6BCF 1 \u5C0F\u65F6",
+    refresh6h: "\u6BCF 6 \u5C0F\u65F6",
+    refresh12h: "\u6BCF 12 \u5C0F\u65F6",
+    refreshDay: "\u6BCF 1 \u5929",
+    autoRefreshHint: "\u5F00\u542F\u540E\u6309\u95F4\u9694\u5728\u540E\u53F0\u6293\u53D6\uFF08DSH \u8FD0\u884C\u65F6\u624D\u8DD1\uFF09\u3002\u5173\u6389\u4E5F\u53EF\u4EE5\u968F\u65F6\u70B9\u9876\u90E8\u7684\u5237\u65B0\u6309\u94AE\u3002",
     hideRead: "\u4E0D\u663E\u793A\u5DF2\u8BFB\u6587\u7AE0",
     hideReadHint: "\u6253\u5F00\u540E\u5217\u8868\u53EA\u7559\u672A\u8BFB\uFF1B\u5173\u6389\u5219\u5DF2\u8BFB\u4E5F\u7559\u5728\u5217\u8868\u91CC\uFF08\u53D8\u7070\uFF09\u3002",
     viewRead: "\u5DF2\u8BFB",
@@ -4668,6 +4675,13 @@ var en_default = {
     imgFailed: "Image failed to load (a proxy may be needed, or the host blocks hotlinking)",
     imageHint: "Images do not load automatically: easier on the eyes in dark mode, and no IP leak to third parties.",
     display: "Display",
+    autoRefresh: "Auto refresh",
+    refreshOff: "Off (manual only)",
+    refreshHour: "Every hour",
+    refresh6h: "Every 6 hours",
+    refresh12h: "Every 12 hours",
+    refreshDay: "Every day",
+    autoRefreshHint: "Fetches in the background at this interval while DSH is running. You can always use the refresh button.",
     hideRead: "Hide read items",
     hideReadHint: "When on, the list only shows unread items. Off keeps read items in the list (greyed out).",
     viewRead: "Read",
@@ -4863,7 +4877,9 @@ function SettingsDialog({ t, settings, busy, onClose, onSave }) {
     reasoningEffort: settings?.reasoningEffort ?? "low",
     instructions: settings?.instructions ?? "",
     hideRead: settings?.hideRead !== false,
-    rsshubBase: settings?.rsshubBase ?? ""
+    rsshubBase: settings?.rsshubBase ?? "",
+    autoRefresh: settings?.autoRefresh === true,
+    refreshIntervalMinutes: Number(settings?.refreshIntervalMinutes) || 1440
   });
   return /* @__PURE__ */ import_react3.default.createElement(
     Dialog,
@@ -4882,6 +4898,24 @@ function SettingsDialog({ t, settings, busy, onClose, onSave }) {
         onChange: (event) => setDraft({ ...draft, hideRead: event.target.checked })
       }
     ), /* @__PURE__ */ import_react3.default.createElement("span", null, t("hideRead"))), /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("hideReadHint"))),
+    /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-refresh" }, t("autoRefresh")), /* @__PURE__ */ import_react3.default.createElement(
+      "select",
+      {
+        id: "dsrl-refresh",
+        className: "dsrl-input",
+        value: draft.autoRefresh ? String(draft.refreshIntervalMinutes) : "off",
+        onChange: (event) => {
+          const value = event.target.value;
+          if (value === "off") setDraft({ ...draft, autoRefresh: false });
+          else setDraft({ ...draft, autoRefresh: true, refreshIntervalMinutes: Number(value) });
+        }
+      },
+      /* @__PURE__ */ import_react3.default.createElement("option", { value: "off" }, t("refreshOff")),
+      /* @__PURE__ */ import_react3.default.createElement("option", { value: "60" }, t("refreshHour")),
+      /* @__PURE__ */ import_react3.default.createElement("option", { value: "360" }, t("refresh6h")),
+      /* @__PURE__ */ import_react3.default.createElement("option", { value: "720" }, t("refresh12h")),
+      /* @__PURE__ */ import_react3.default.createElement("option", { value: "1440" }, t("refreshDay"))
+    ), /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("autoRefreshHint"))),
     /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-section" }, t("sectionSummary")),
     /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("settingsModelHint")),
     /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-grid-2" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-field" }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "dsrl-provider" }, t("provider")), /* @__PURE__ */ import_react3.default.createElement(

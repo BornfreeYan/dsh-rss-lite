@@ -138,6 +138,8 @@ export function SettingsDialog({ t, settings, busy, onClose, onSave }) {
     instructions: settings?.instructions ?? '',
     hideRead: settings?.hideRead !== false,
     rsshubBase: settings?.rsshubBase ?? '',
+    autoRefresh: settings?.autoRefresh === true,
+    refreshIntervalMinutes: Number(settings?.refreshIntervalMinutes) || 1440,
   })
 
   return (
@@ -167,6 +169,27 @@ export function SettingsDialog({ t, settings, busy, onClose, onSave }) {
           <span>{t('hideRead')}</span>
         </label>
         <p className="dsrl-hint">{t('hideReadHint')}</p>
+      </div>
+
+      <div className="dsrl-field">
+        <label htmlFor="dsrl-refresh">{t('autoRefresh')}</label>
+        <select
+          id="dsrl-refresh"
+          className="dsrl-input"
+          value={draft.autoRefresh ? String(draft.refreshIntervalMinutes) : 'off'}
+          onChange={(event) => {
+            const value = event.target.value
+            if (value === 'off') setDraft({ ...draft, autoRefresh: false })
+            else setDraft({ ...draft, autoRefresh: true, refreshIntervalMinutes: Number(value) })
+          }}
+        >
+          <option value="off">{t('refreshOff')}</option>
+          <option value="60">{t('refreshHour')}</option>
+          <option value="360">{t('refresh6h')}</option>
+          <option value="720">{t('refresh12h')}</option>
+          <option value="1440">{t('refreshDay')}</option>
+        </select>
+        <p className="dsrl-hint">{t('autoRefreshHint')}</p>
       </div>
 
       <div className="dsrl-section">{t('sectionSummary')}</div>

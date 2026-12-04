@@ -75,16 +75,23 @@ export function apply(ctx, config) {
 
   installApi(ctx, { store, service, runtime, config: resolved, modelSelection: resolveModelSelection })
 
-  // 后台定时（默认关）。用全局 setInterval + ctx.effect 自己管生命周期，
-  // 不依赖宿主是否挂了 timer 插件。
-  if (resolved.schedule.enabled) {
-    const intervalMs = Math.max(resolved.schedule.intervalMinutes, 5) * 60_000
-    const timer = setInterval(() => {
+  // 后台自动刷新（P8）：开关和间隔都存数据库、面板可改，所以定时器常驻，
+  // 每分钟探一次再决定要不要抓——而不是启动时按配置把间隔定死。
+  let lastRunMs = 0
+  const timer = setInterval(() => {
+    try {
+      const settings = service.settings()
+      if (!settings.autoRefresh) return
+      const intervalMs = Math.max(Number(settings.refreshIntervalMinutes) || 60, 5) * 60_000
+      if (Date.now() - lastRunMs < intervalMs) return
+      lastRunMs = Date.now()
       void service.refresh({ onlyDue: true })
-    }, intervalMs)
-    timer.unref?.()
-    ctx.effect(() => () => clearInterval(timer), 'rss-lite: background schedule')
-  }
+    } catch {
+      // 设置读不出来就不抓，别让定时器抛出去把进程带崩
+    }
+  }, 60_000)
+  timer.unref?.()
+  ctx.effect(() => () => clearInterval(timer), 'rss-lite: background schedule')
 
   ctx.logger?.info?.(`dsh-rss-lite 已加载：${store.path}（${store.counts().sources} 个订阅）`)
 }

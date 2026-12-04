@@ -66,6 +66,20 @@ export function syndicationUrl(handle) {
 }
 
 /**
+ * X 账号在某个 RSSHub 实例上的订阅地址。
+ *
+ * 走这条路的好处：它是**普通 RSS**，不碰 syndication 的 30 次/15 分钟限流，
+ * 也躲开 X 改版导致的解析失效（P8）。
+ *
+ * @param {string} instance 例如 https://rsshub.example
+ * @param {string} handle
+ * @returns {string}
+ */
+export function xRsshubUrl(instance, handle) {
+  return `${String(instance).replace(/\/+$/, '')}/twitter/user/${encodeURIComponent(handle)}`
+}
+
+/**
  * fxtwitter 只用来做两件事：确认账号存在、拿显示名。
  * 它**没有时间线接口**（实测 `/handle` 只返回用户资料），所以不能代替 syndication。
  */

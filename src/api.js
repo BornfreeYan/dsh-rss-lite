@@ -215,6 +215,10 @@ export async function handleApi(request, deps) {
           ...(typeof body.hideRead === 'boolean' ? { hideRead: body.hideRead } : {}),
           ...(typeof body.rsshubBase === 'string' ? { rsshubBase: body.rsshubBase } : {}),
           ...(typeof body.listWidth === 'number' ? { listWidth: body.listWidth } : {}),
+          ...(typeof body.autoRefresh === 'boolean' ? { autoRefresh: body.autoRefresh } : {}),
+          ...(typeof body.refreshIntervalMinutes === 'number'
+            ? { refreshIntervalMinutes: body.refreshIntervalMinutes }
+            : {}),
         })
         return respond({ result: { settings } })
       }

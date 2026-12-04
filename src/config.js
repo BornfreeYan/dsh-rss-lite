@@ -195,11 +195,13 @@ export function resolveConfig(raw) {
     },
     schedule: {
       // 默认关：v1 的核心场景是「打开面板时按需刷新」，后台定时是可选项（ROADMAP D-08）
+      // 注意：面板上的设置会写数据库（schedule.enabled / schedule.minutes），
+      // 那边优先于这里的默认值（P8）；这里只作为首次安装时的初始值。
       enabled: optionalBoolean(schedule, 'enabled', false),
-      intervalMinutes: optionalInt(schedule, 'intervalMinutes', 30, {
+      intervalMinutes: optionalInt(schedule, 'intervalMinutes', 1440, {
         min: 5,
         max: 1440,
-        hint: '分钟，例如 30',
+        hint: '分钟，例如 1440（1 天）。面板只提供 60/360/720/1440 四档',
       }),
     },
     summarize: resolveSummarizeConfig(summarize),

@@ -8,6 +8,7 @@ import {
   tweetUrl,
   tweetsToItems,
   xHandleFromInput,
+  xRsshubUrl,
 } from '../src/collect/x.js'
 
 /** 按已知结构手工构造的 fixture（不是抓来的页面：抓取端点限流，见 DESIGN §13.7）。 */
@@ -107,4 +108,15 @@ test('parseFxProfile：正常与异常响应', () => {
   assert.deepEqual(parseFxProfile(body), { exists: true, name: 'Marques Brownlee' })
   assert.deepEqual(parseFxProfile('{"code":404,"message":"NOT_FOUND"}'), { exists: false, name: '' })
   assert.deepEqual(parseFxProfile('<html>'), { exists: false, name: '' })
+})
+
+test('xRsshubUrl：拼出实例上的 twitter 路由，容忍尾部斜杠', () => {
+  assert.equal(
+    xRsshubUrl('https://rsshub.example/', 'OpenAI'),
+    'https://rsshub.example/twitter/user/OpenAI',
+  )
+  assert.equal(
+    xRsshubUrl('https://rsshub.example', 'a_b'),
+    'https://rsshub.example/twitter/user/a_b',
+  )
 })

@@ -54,8 +54,100 @@ function hasInteractiveEmbed(html) {
 }
 
 /**
+ * 把正文里内嵌的媒体换成「缩略图 + 链接」块（P11）。
+ *
+ * 为什么要换而不是留着：`<iframe>`/`<video>` 会被净化整块删掉，
+ * 结果那一段在页面上**彻底消失**——读者根本不知道原文这里有个视频。
+ * 我们也不真嵌播放器：iframe 会引入第三方脚本，播放器比整个面板还重。
+ *
+ * @param {string} html
+ * @param {{ baseUrl?: string, mediaLabel?: string }} options
+ * @returns {string}
+ */
+function rewriteEmbeddedMedia(html, options = {}) {
+  const baseUrl = options.baseUrl ?? ''
+  const mediaLabel = options.mediaLabel ?? 'video'
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+
+  const absolute = (value) => {
+    const raw = String(value ?? '').trim()
+    if (raw === '' || raw.startsWith('data:')) return ''
+    try {
+      return new URL(raw, baseUrl || undefined).href
+    } catch {
+      return raw
+    }
+  }
+
+  /** @param {Element} node */
+  const infoOf = (node) => {
+    const tag = node.tagName.toLowerCase()
+    if (tag === 'video' || tag === 'audio') {
+      const src = node.getAttribute('src') || node.querySelector('source')?.getAttribute('src') || ''
+      return {
+        url: absolute(src),
+        site: tag === 'audio' ? 'audio' : 'video',
+        poster: absolute(node.getAttribute('poster') || ''),
+      }
+    }
+    const src = absolute(node.getAttribute('src') || node.getAttribute('data') || '')
+    const youtube = /youtube(?:-nocookie)?\.com\/embed\/([\w-]{6,})/i.exec(src)
+    if (youtube) {
+      return { url: src, site: 'YouTube', poster: `https://i.ytimg.com/vi/${youtube[1]}/hqdefault.jpg` }
+    }
+    if (/player\.bilibili\.com|bilibili\.com\/player/i.test(src)) {
+      return { url: src, site: '哔哩哔哩', poster: '' }
+    }
+    let site = ''
+    try {
+      site = new URL(src).hostname
+    } catch {
+      site = ''
+    }
+    return { url: src, site, poster: '' }
+  }
+
+  for (const node of Array.from(doc.querySelectorAll('iframe, video, audio, object, embed'))) {
+    const info = infoOf(node)
+    if (info.url === '' && info.poster === '') {
+      node.remove()
+      continue
+    }
+
+    const box = doc.createElement('div')
+    box.className = 'dsrl-media'
+
+    const link = doc.createElement('a')
+    link.className = 'dsrl-media-link'
+    link.setAttribute('href', info.url || info.poster)
+    link.setAttribute('target', '_blank')
+    link.setAttribute('rel', 'noopener noreferrer')
+
+    if (info.poster !== '') {
+      const thumb = doc.createElement('img')
+      thumb.className = 'dsrl-media-thumb'
+      thumb.setAttribute('src', info.poster)
+      thumb.setAttribute('alt', '')
+      thumb.setAttribute('loading', 'lazy')
+      thumb.setAttribute('referrerpolicy', 'no-referrer')
+      link.appendChild(thumb)
+    }
+
+    const label = doc.createElement('span')
+    label.className = 'dsrl-media-label'
+    label.textContent = info.site ? `${mediaLabel} · ${info.site}` : mediaLabel
+    link.appendChild(label)
+
+    box.appendChild(link)
+    node.replaceWith(box)
+  }
+
+  return doc.body.innerHTML
+}
+
+/**
  * @param {{ html?: string, markdown?: string, plain?: boolean }} input
- * @param {{ imageLabel: string, autoLoad?: boolean, sourceUrl?: string, figureLabel?: string, openLabel?: string }} [options]
+ * @param {{ imageLabel: string, autoLoad?: boolean, sourceUrl?: string, figureLabel?: string, openLabel?: string, mediaLabel?: string }} [options]
  * @returns {{ html: string, headings: { id: string, level: number, text: string }[], interactive: boolean }}
  */
 export function prepareArticle(input, options = {}) {
@@ -64,6 +156,7 @@ export function prepareArticle(input, options = {}) {
   const sourceUrl = options.sourceUrl ?? ''
   const figureLabel = options.figureLabel ?? 'figure'
   const openLabel = options.openLabel ?? 'open'
+  const mediaLabel = options.mediaLabel ?? 'video'
   const source = input?.plain
     ? stripLeadingMetadataBlock(stripFrontmatter(input.markdown))
     : String(input?.html ?? '')
@@ -81,6 +174,9 @@ export function prepareArticle(input, options = {}) {
       raw = `<pre>${source.replace(/[<>&]/g, (ch) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[ch])}</pre>`
     }
   }
+
+  // 内嵌媒体先换成「缩略图 + 链接」，否则净化会把它们删得一点痕迹都不留
+  raw = rewriteEmbeddedMedia(raw, { baseUrl: sourceUrl, mediaLabel })
 
   const clean = DOMPurify.sanitize(raw, {
     FORBID_TAGS,

@@ -106,7 +106,7 @@ export function tweetResultUrl(id) {
  * 把 tweet-result 的 JSON 归一成卡片需要的形状。
  *
  * @param {any} json
- * @returns {{ id: string, author: string, name: string, text: string, photos: string[], video: boolean, createdAt: string, quoted: { id: string, author: string, name: string, text: string, photos: string[] } | null } | null}
+ * @returns {{ id: string, author: string, name: string, text: string, photos: string[], video: boolean, videoPoster: string, videoDurationMs: number, truncated: boolean, createdAt: string, quoted: { id: string, author: string, name: string, text: string, photos: string[] } | null } | null}
  */
 export function parseTweetResult(json) {
   if (!json || typeof json !== 'object') return null
@@ -125,6 +125,15 @@ export function parseTweetResult(json) {
     return photos.map((photo) => String(photo?.url ?? '')).filter((url) => url !== '')
   }
 
+  /** 视频封面：video.poster 优先，退到首个视频类 mediaDetails 的图。 */
+  /** @param {any} node */
+  const videoPosterOf = (node) => {
+    if (typeof node?.video?.poster === 'string' && node.video.poster !== '') return String(node.video.poster)
+    const details = Array.isArray(node?.mediaDetails) ? node.mediaDetails : []
+    const videoMedia = details.find((media) => media?.type === 'video' || media?.type === 'animated_gif')
+    return typeof videoMedia?.media_url_https === 'string' ? String(videoMedia.media_url_https) : ''
+  }
+
   const quotedRaw = json.quoted_tweet ?? null
   const quoted =
     quotedRaw && typeof quotedRaw === 'object'
@@ -137,13 +146,22 @@ export function parseTweetResult(json) {
         }
       : null
 
+  const mediaDetails = Array.isArray(json.mediaDetails) ? json.mediaDetails : []
+  const video = Boolean(json.video) || mediaDetails.some((m) => m?.type === 'video' || m?.type === 'animated_gif')
+
   return {
     id,
     author: String(json.user?.screen_name ?? ''),
     name: String(json.user?.name ?? ''),
     text,
     photos: photosOf(json),
-    video: Boolean(json.video) || (Array.isArray(json.mediaDetails) && json.mediaDetails.some((m) => m?.type === 'video')),
+    video,
+    // 卡片上用封面 + 时长代替一句干巴巴的「含视频」
+    videoPoster: video ? videoPosterOf(json) : '',
+    videoDurationMs: Number(json.video?.durationMs ?? 0) || 0,
+    // X 把超长内容（长文/长贴）截断时会留下「…https://t.co/xxx」，
+    // 这种半截内容不在本界面展示，直接引导去原文（P11）。
+    truncated: /…\s*https:\/\/t\.co\//.test(text),
     createdAt: String(json.created_at ?? ''),
     quoted: quoted && quoted.id !== '' ? quoted : null,
   }

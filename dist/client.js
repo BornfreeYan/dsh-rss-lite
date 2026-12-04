@@ -3899,12 +3899,83 @@ var FORBID_ATTR = ["style", "onerror", "onload", "onclick"];
 function hasInteractiveEmbed(html2) {
   return /<script[\s>]/i.test(html2) || /<style[\s>]/i.test(html2) || /<!--\s*embed\b/i.test(html2);
 }
+function rewriteEmbeddedMedia(html2, options = {}) {
+  const baseUrl = options.baseUrl ?? "";
+  const mediaLabel = options.mediaLabel ?? "video";
+  const doc = new DOMParser().parseFromString(html2, "text/html");
+  const absolute = (value) => {
+    const raw = String(value ?? "").trim();
+    if (raw === "" || raw.startsWith("data:")) return "";
+    try {
+      return new URL(raw, baseUrl || void 0).href;
+    } catch {
+      return raw;
+    }
+  };
+  const infoOf = (node) => {
+    const tag = node.tagName.toLowerCase();
+    if (tag === "video" || tag === "audio") {
+      const src2 = node.getAttribute("src") || node.querySelector("source")?.getAttribute("src") || "";
+      return {
+        url: absolute(src2),
+        site: tag === "audio" ? "audio" : "video",
+        poster: absolute(node.getAttribute("poster") || "")
+      };
+    }
+    const src = absolute(node.getAttribute("src") || node.getAttribute("data") || "");
+    const youtube = /youtube(?:-nocookie)?\.com\/embed\/([\w-]{6,})/i.exec(src);
+    if (youtube) {
+      return { url: src, site: "YouTube", poster: `https://i.ytimg.com/vi/${youtube[1]}/hqdefault.jpg` };
+    }
+    if (/player\.bilibili\.com|bilibili\.com\/player/i.test(src)) {
+      return { url: src, site: "\u54D4\u54E9\u54D4\u54E9", poster: "" };
+    }
+    let site = "";
+    try {
+      site = new URL(src).hostname;
+    } catch {
+      site = "";
+    }
+    return { url: src, site, poster: "" };
+  };
+  for (const node of Array.from(doc.querySelectorAll("iframe, video, audio, object, embed"))) {
+    const info = infoOf(node);
+    if (info.url === "" && info.poster === "") {
+      node.remove();
+      continue;
+    }
+    const box = doc.createElement("div");
+    box.className = "dsrl-media";
+    const link = doc.createElement("a");
+    link.className = "dsrl-media-link";
+    link.setAttribute("href", info.url || info.poster);
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+    if (info.poster !== "") {
+      const thumb = doc.createElement("img");
+      thumb.className = "dsrl-media-thumb";
+      thumb.setAttribute("src", info.poster);
+      thumb.setAttribute("alt", "");
+      thumb.setAttribute("loading", "lazy");
+      thumb.setAttribute("referrerpolicy", "no-referrer");
+      link.appendChild(thumb);
+    }
+    const label = doc.createElement("span");
+    label.className = "dsrl-media-label";
+    label.textContent = info.site ? `${mediaLabel} \xB7 ${info.site}` : mediaLabel;
+    link.appendChild(label);
+    box.appendChild(link);
+    node.replaceWith(box);
+  }
+  return doc.body.innerHTML;
+}
 function prepareArticle(input, options = {}) {
   const imageLabel = options.imageLabel ?? "image";
   const autoLoad = options.autoLoad !== false;
   const sourceUrl = options.sourceUrl ?? "";
   const figureLabel = options.figureLabel ?? "figure";
   const openLabel = options.openLabel ?? "open";
+  const mediaLabel = options.mediaLabel ?? "video";
   const source = input?.plain ? stripLeadingMetadataBlock(stripFrontmatter(input.markdown)) : String(input?.html ?? "");
   if (source === "") return { html: "", headings: [], interactive: false };
   const interactive = hasInteractiveEmbed(source);
@@ -3916,6 +3987,7 @@ function prepareArticle(input, options = {}) {
       raw = `<pre>${source.replace(/[<>&]/g, (ch) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[ch])}</pre>`;
     }
   }
+  raw = rewriteEmbeddedMedia(raw, { baseUrl: sourceUrl, mediaLabel });
   const clean = purify_default.sanitize(raw, {
     FORBID_TAGS,
     FORBID_ATTR,
@@ -4033,286 +4105,7 @@ function ArticleBody({ html: html2, imageLabel = "image" }) {
 }
 
 // src/client/tweet.jsx
-var import_react3 = __toESM(require("react"), 1);
-
-// src/client/lib.js
 var import_react2 = __toESM(require("react"), 1);
-
-// locale/zh.json
-var zh_default = {
-  meta: {
-    title: "\u8F7B\u91CF RSS",
-    description: "\u8BA2\u9605 RSS/Atom/JSON Feed \u4E0E YouTube \u66F4\u65B0\uFF1AL0 \u6458\u8981\u4E00\u773C\u53EF\u8BFB\uFF0C\u6587\u7AE0\u53EF\u5728\u672C\u9875\u9605\u8BFB\uFF0C\u89C6\u9891\u4E00\u952E\u8DF3\u8F6C\u3002",
-    detail: "docs/DETAIL.md"
-  },
-  ui: {
-    title: "RSS-lite",
-    dismiss: "\u5173\u6389\u8FD9\u6761\u63D0\u793A",
-    refresh: "\u{1F504}",
-    refreshing: "\u23F3",
-    markAllRead: "\u2713 \u5168\u90E8\u5DF2\u8BFB",
-    jump: "\u539F\u6587 \u2197",
-    empty: "\u8FD8\u6CA1\u6709\u8BA2\u9605\u3002\u8BA9 agent \u7528 rsslite_add \u6DFB\u52A0\u7B2C\u4E00\u4E2A\u6E90\uFF0C\u6216\u5728\u6B64\u70B9\u300C\u6DFB\u52A0\u300D\u3002",
-    emptyFiltered: "\u8FD9\u91CC\u8FD8\u6CA1\u6709\u5185\u5BB9\u3002",
-    truncated: "\u5DF2\u622A\u65AD",
-    fromFeed: "\u6765\u81EA\u8BA2\u9605\u6458\u8981",
-    timeUnknown: "\u65F6\u95F4\u672A\u77E5",
-    noExcerpt: "\uFF08\u8BA2\u9605\u6E90\u672A\u63D0\u4F9B\u6458\u8981\uFF09",
-    add: "\uFF0B \u6DFB\u52A0",
-    addHint: "\u7C98\u8D34 RSS / Atom / JSON Feed \u5730\u5740\uFF0C\u6216 YouTube \u9891\u9053\u5730\u5740",
-    url: "\u8BA2\u9605\u5730\u5740",
-    name: "\u663E\u793A\u540D\uFF08\u53EF\u9009\uFF09",
-    category: "\u5206\u7C7B\uFF08\u53EF\u9009\uFF09",
-    categoryHint: "\u4F8B\u5982\uFF1A\u79D1\u6280\u3001\u4EBA\u6587",
-    remove: "\u5220\u9664",
-    loading: "\u52A0\u8F7D\u4E2D\u2026",
-    failed: "\u52A0\u8F7D\u5931\u8D25",
-    retry: "\u91CD\u8BD5",
-    unreadOnly: "\u53EA\u770B\u672A\u8BFB",
-    showAll: "\u770B\u5168\u90E8",
-    newCount: "\u6761\u65B0\u5185\u5BB9",
-    source: "\u6765\u6E90",
-    manage: "\u2699 \u7BA1\u7406",
-    done: "\u5B8C\u6210",
-    enable: "\u542F\u7528",
-    disable: "\u505C\u7528",
-    delete: "\u5220\u9664",
-    confirmDelete: "\u786E\u8BA4\u5220\u9664",
-    deleteHint: "\u518D\u70B9\u4E00\u6B21\u300C\u786E\u8BA4\u5220\u9664\u300D\uFF0C\u4F1A\u4E00\u5E76\u5220\u6389\u5B83\u7684\u6761\u76EE",
-    lastChecked: "\u4E0A\u6B21\u68C0\u67E5",
-    lastSuccess: "\u4E0A\u6B21\u6210\u529F",
-    neverFetched: "\u8FD8\u6CA1\u6293\u53D6\u8FC7",
-    disabled: "\u5DF2\u505C\u7528",
-    lastFailed: "\u4E0A\u6B21\u5931\u8D25",
-    noSources: "\u8FD8\u6CA1\u6709\u8BA2\u9605\u3002",
-    summarize: "\u2727 \u603B\u7ED3",
-    summarizing: "\u603B\u7ED3\u4E2D\u2026",
-    summaryFailed: "\u603B\u7ED3\u5931\u8D25",
-    summaryCached: "\u7F13\u5B58",
-    summaryLocal: "\u672C\u5730\u6458\u8981",
-    summaryTruncated: "\u5185\u5BB9\u8FC7\u957F\uFF0C\u53EA\u5904\u7406\u4E86\u524D\u51E0\u6BB5",
-    summaryThin: "\u539F\u6587\u5F88\u77ED",
-    views: "\u89C6\u56FE",
-    viewAll: "\u5168\u90E8",
-    viewUnread: "\u672A\u8BFB",
-    viewStarred: "\u6536\u85CF",
-    categories: "\u5206\u7C7B",
-    uncategorized: "\u672A\u5206\u7C7B",
-    allSources: "\u6240\u6709\u6765\u6E90",
-    selectHint: "\u4ECE\u5DE6\u8FB9\u9009\u4E00\u6761\uFF0C\u6458\u8981\u548C\u6B63\u6587\u4F1A\u663E\u793A\u5728\u8FD9\u91CC\u3002",
-    reading: "\u6B63\u6587",
-    articleLoading: "\u6B63\u5728\u6293\u6B63\u6587\u2026",
-    articleFailed: "\u6B63\u6587\u6CA1\u6293\u5230",
-    articleEmpty: "\u8FD9\u4E2A\u9875\u9762\u6CA1\u62BD\u51FA\u6B63\u6587\uFF08\u53EF\u80FD\u662F\u4ED8\u8D39\u5899\u6216\u7EAF JS \u6E32\u67D3\uFF09\u3002",
-    tweetOnX: "\u5728 X \u4E0A\u67E5\u770B",
-    tweetQuoted: "\u5F15\u7528\u63A8\u6587",
-    tweetVideo: "\u8FD9\u6761\u63A8\u6587\u542B\u89C6\u9891\uFF0C\u8BF7\u5230 X \u4E0A\u89C2\u770B\u3002",
-    tweetUnavailable: "\u8FD9\u6761\u63A8\u6587\u7684\u5185\u5BB9\u53D6\u4E0D\u5230\uFF08\u53EF\u80FD\u88AB\u5220\u9664\u6216\u9700\u8981\u767B\u5F55\uFF09",
-    panelCrashed: "\u9762\u677F\u6E32\u67D3\u51FA\u9519\u4E86\uFF08\u4E0D\u662F\u6570\u636E\u7684\u95EE\u9898\uFF0C\u662F\u663E\u793A\u5C42\u7684 bug\uFF09",
-    retryRender: "\u91CD\u8BD5\u6E32\u67D3",
-    reloadPage: "\u91CD\u65B0\u52A0\u8F7D\u9875\u9762",
-    openOriginal: "\u6253\u5F00\u539F\u6587",
-    retryArticle: "\u91CD\u8BD5",
-    videoTitle: "\u89C6\u9891\u6761\u76EE",
-    videoHint: "\u89C6\u9891\u4E0D\u505A\u672C\u9875\u9605\u8BFB\u2014\u2014\u5B57\u5E55\u6CA1\u6709\u753B\u9762\u548C\u65F6\u95F4\u8F74\uFF0C\u8BFB\u8D77\u6765\u662F\u6298\u78E8\u3002\u70B9\u300C\u8DF3\u8F6C\u300D\u53BB\u89C6\u9891\u9875\u9762\u770B\u3002",
-    loadImage: "\u70B9\u51FB\u52A0\u8F7D\u56FE\u7247",
-    figureMissing: "\u8FD9\u7BC7\u7684\u56FE\u8868\u7531\u7F51\u9875\u811A\u672C\u7ED8\u5236\uFF0C\u9605\u8BFB\u6A21\u5F0F\u65E0\u6CD5\u5448\u73B0",
-    embedBlocked: "\u8FD9\u7BC7\u542B\u4EA4\u4E92\u5185\u5BB9\uFF08\u811A\u672C\u6216\u5185\u8054\u6837\u5F0F\uFF09\uFF0C\u9605\u8BFB\u6A21\u5F0F\u4E0D\u4F1A\u8FD0\u884C\u5B83\u2014\u2014\u8BF7\u6253\u5F00\u539F\u6587\u67E5\u770B\u3002",
-    imgFailed: "\u56FE\u7247\u52A0\u8F7D\u5931\u8D25\uFF08\u53EF\u80FD\u9700\u8981\u4EE3\u7406\u6216\u8BE5\u56FE\u5E8A\u7981\u6B62\u5916\u94FE\uFF09",
-    imageHint: "\u56FE\u7247\u4E0D\u4F1A\u81EA\u52A8\u52A0\u8F7D\uFF1A\u907F\u514D\u6DF1\u8272\u4E3B\u9898\u523A\u773C\uFF0C\u4E5F\u907F\u514D\u5411\u7B2C\u4E09\u65B9\u66B4\u9732\u4F60\u7684 IP\u3002",
-    display: "\u663E\u793A",
-    refreshDone: "\u5DF2\u5237\u65B0 {checked} \u4E2A\u6E90\uFF0C\u65B0\u589E {inserted} \u6761",
-    refreshNewest: "\uFF1B\u4E0A\u6E38\u6700\u65B0\u4E00\u6761\uFF1A{time}",
-    refreshSlowHint: "\uFF1B\u8BE5\u6E90\u7ECF RSSHub \u8F6C\uFF0C\u5B9E\u4F8B\u9ED8\u8BA4\u7F13\u5B58 5 \u5206\u949F\uFF0C\u521A\u53D1\u7684\u63A8\u6587\u53EF\u80FD\u8FD8\u8981\u7B49\u4E00\u4E0B",
-    autoRefresh: "\u81EA\u52A8\u5237\u65B0",
-    refreshOff: "\u5173\u95ED\uFF08\u53EA\u624B\u52A8\u5237\u65B0\uFF09",
-    refreshHour: "\u6BCF 1 \u5C0F\u65F6",
-    refresh6h: "\u6BCF 6 \u5C0F\u65F6",
-    refresh12h: "\u6BCF 12 \u5C0F\u65F6",
-    refreshDay: "\u6BCF 1 \u5929",
-    autoRefreshHint: "\u5F00\u542F\u540E\u6309\u95F4\u9694\u5728\u540E\u53F0\u6293\u53D6\uFF08DSH \u8FD0\u884C\u65F6\u624D\u8DD1\uFF09\u3002\u5173\u6389\u4E5F\u53EF\u4EE5\u968F\u65F6\u70B9\u9876\u90E8\u7684\u5237\u65B0\u6309\u94AE\u3002",
-    hideRead: "\u4E0D\u663E\u793A\u5DF2\u8BFB\u6587\u7AE0",
-    hideReadHint: "\u6253\u5F00\u540E\u5217\u8868\u53EA\u7559\u672A\u8BFB\uFF1B\u5173\u6389\u5219\u5DF2\u8BFB\u4E5F\u7559\u5728\u5217\u8868\u91CC\uFF08\u53D8\u7070\uFF09\u3002",
-    viewRead: "\u5DF2\u8BFB",
-    basedOnDescription: "\u57FA\u4E8E\u89C6\u9891\u7B80\u4ECB",
-    rsshub: "RSSHub",
-    rsshubBase: "\u6211\u7684 RSSHub \u5B9E\u4F8B",
-    rsshubDocs: "\u5B98\u65B9\u5B9E\u4F8B\u5217\u8868 \u2197",
-    rsshubHint: "\u53EF\u586B\u591A\u4E2A\uFF0C\u7528\u82F1\u6587\u9017\u53F7\u9694\u5F00\uFF08\u4E00\u4E2A\u4E0D\u884C\u81EA\u52A8\u6362\u4E0B\u4E00\u4E2A\uFF09\u3002\u586B\u4E86\u5B83\uFF0C\u8D34 space.bilibili.com/<uid> \u5C31\u80FD\u81EA\u52A8\u8F6C\u6362\u6210\u8BA2\u9605\u5730\u5740\u3002\u7559\u7A7A\u5219\u4E0D\u731C\u5B9E\u4F8B\u2014\u2014\u8BA2\u9605 B \u7AD9\u65F6\u9700\u8981\u4F60\u76F4\u63A5\u8D34\u5B8C\u6574\u7684 RSSHub \u5730\u5740\u3002\u6CE8\u610F\u516C\u5171\u5B9E\u4F8B\u5E38\u7981\u7528 B \u7AD9\u8DEF\u7531\u3002",
-    summaryCta: "\u751F\u6210\u6458\u8981",
-    noSummary: "\u8FD8\u6CA1\u6709\u6458\u8981\u3002",
-    star: "\u6536\u85CF",
-    unstar: "\u53D6\u6D88\u6536\u85CF",
-    markRead: "\u6807\u8BB0\u5DF2\u8BFB",
-    markUnread: "\u6807\u8BB0\u672A\u8BFB",
-    now: "\u521A\u521A",
-    minutesAgo: "{n} \u5206\u949F\u524D",
-    hoursAgo: "{n} \u5C0F\u65F6\u524D",
-    daysAgo: "{n} \u5929\u524D",
-    readingTime: "\u7EA6 {n} \u5206\u949F\u8BFB\u5B8C",
-    toc: "\u76EE\u5F55",
-    cancel: "\u53D6\u6D88",
-    save: "\u4FDD\u5B58",
-    saved: "\u5DF2\u4FDD\u5B58\u3002",
-    settings: "\u8BBE\u7F6E",
-    sectionDisplay: "\u663E\u793A",
-    sectionSummary: "\u6458\u8981",
-    settingsModelHint: "\u7559\u7A7A\u8868\u793A\u8DDF\u968F\u4F60\u5728 DSH \u91CC\u9009\u62E9\u7684\u6A21\u578B\u3002\u6539\u5B8C\u7ACB\u523B\u751F\u6548\uFF0C\u4E0D\u9700\u8981\u91CD\u8F7D\u63D2\u4EF6\u3002",
-    provider: "Provider",
-    providerPlaceholder: "\u7559\u7A7A = \u8DDF\u968F DSH",
-    model: "\u6A21\u578B",
-    modelPlaceholder: "\u7559\u7A7A = \u8DDF\u968F DSH",
-    language: "\u6458\u8981\u8BED\u8A00",
-    reasoningEffort: "\u601D\u8003\u5F3A\u5EA6",
-    instructions: "\u5168\u5C40\u63D0\u793A\u8BCD",
-    instructionsPlaceholder: "\u4F8B\u5982\uFF1A\u53EA\u8F93\u51FA\u4E2D\u6587\uFF0C\u6BCF\u6761\u8981\u70B9\u4E0D\u8D85\u8FC7 50 \u5B57\uFF0C\u91D1\u53E5\u6700\u591A 2 \u6761\u3002",
-    instructionsHint: "\u62FC\u5728\u7CFB\u7EDF\u63D0\u793A\u672B\u5C3E\uFF0C\u4F18\u5148\u7EA7\u6700\u9AD8\u3002\u6BCF\u4E2A\u8BA2\u9605\u6E90\u8FD8\u53EF\u4EE5\u8FFD\u52A0\u81EA\u5DF1\u7684\u63D0\u793A\u8BCD\uFF08\u5728\u300C\u7BA1\u7406\u300D\u91CC\uFF09\u3002",
-    edit: "\u7F16\u8F91",
-    collapse: "\u6536\u8D77",
-    sourcePrompt: "\u8FD9\u4E2A\u6E90\u7684\u8FFD\u52A0\u63D0\u793A\u8BCD",
-    sourcePromptPlaceholder: "\u4F8B\u5982\uFF1A\u6280\u672F\u672F\u8BED\u4FDD\u7559\u82F1\u6587\u539F\u6587\uFF1B\u53EA\u8981 3 \u6761\u8981\u70B9\u3002",
-    sourcePromptHint: "\u4F18\u5148\u7EA7\u9AD8\u4E8E\u5168\u5C40\u63D0\u793A\u8BCD\uFF1A\u5168\u5C40\u6253\u5E95\uFF0C\u8FD9\u91CC\u7684\u8FFD\u52A0\u5728\u6700\u540E\u3002",
-    manageHint: "\u8BA2\u9605\u6E90\u7BA1\u7406\uFF1A\u6539\u540D\u5B57/\u5206\u7C7B\u3001\u4E3A\u6BCF\u4E2A\u6E90\u5355\u72EC\u5199\u6458\u8981\u63D0\u793A\u8BCD\u3001\u542F\u505C\u6216\u5220\u9664\u3002"
-  }
-};
-
-// locale/en.json
-var en_default = {
-  meta: {
-    title: "RSS Lite",
-    description: "Subscribe to RSS/Atom/JSON feeds and YouTube: one-line L0 summaries, read articles in place, open videos in one click.",
-    detail: "docs/DETAIL.md"
-  },
-  ui: {
-    title: "RSS-lite",
-    dismiss: "Dismiss this notice",
-    refresh: "\u{1F504}",
-    refreshing: "\u23F3",
-    markAllRead: "\u2713 Mark all read",
-    jump: "Original \u2197",
-    empty: "No subscriptions yet. Ask the agent to run rsslite_add, or click Add here.",
-    emptyFiltered: "Nothing here yet.",
-    truncated: "truncated",
-    fromFeed: "from the feed",
-    timeUnknown: "time unknown",
-    noExcerpt: "(feed provided no summary)",
-    add: "\uFF0B Add",
-    addHint: "Paste an RSS / Atom / JSON Feed URL, or a YouTube channel URL",
-    url: "Feed URL",
-    name: "Display name (optional)",
-    category: "Category (optional)",
-    categoryHint: "e.g. Tech, Culture",
-    remove: "Remove",
-    loading: "Loading\u2026",
-    failed: "Failed to load",
-    retry: "Retry",
-    unreadOnly: "Unread only",
-    showAll: "Show all",
-    newCount: "new items",
-    source: "Source",
-    manage: "\u2699 Manage",
-    done: "Done",
-    enable: "Enable",
-    disable: "Disable",
-    delete: "Delete",
-    confirmDelete: "Confirm delete",
-    deleteHint: "Click Confirm delete again; its items are removed too",
-    lastChecked: "Last checked",
-    lastSuccess: "Last success",
-    neverFetched: "never fetched",
-    disabled: "disabled",
-    lastFailed: "Last failure",
-    noSources: "No subscriptions yet.",
-    summarize: "\u2727 Summarize",
-    summarizing: "Summarizing\u2026",
-    summaryFailed: "Summarize failed",
-    summaryCached: "cached",
-    summaryLocal: "local summary",
-    summaryTruncated: "Long content: only the first chunks were processed",
-    summaryThin: "Very short source",
-    views: "Views",
-    viewAll: "All",
-    viewUnread: "Unread",
-    viewStarred: "Starred",
-    categories: "Categories",
-    uncategorized: "Uncategorized",
-    allSources: "All sources",
-    selectHint: "Pick an item on the left; its summary and text show up here.",
-    reading: "Article",
-    articleLoading: "Fetching the article\u2026",
-    articleFailed: "Could not extract the article",
-    articleEmpty: "No body text was extracted (paywall or JS-rendered page).",
-    tweetOnX: "View on X",
-    tweetQuoted: "Quoted post",
-    tweetVideo: "This post contains a video \u2014 watch it on X.",
-    tweetUnavailable: "Could not load this post (deleted or requires sign-in)",
-    panelCrashed: "The panel failed to render (a display bug, not your data)",
-    retryRender: "Try again",
-    reloadPage: "Reload page",
-    openOriginal: "Open original",
-    retryArticle: "Retry",
-    videoTitle: "Video item",
-    videoHint: "Videos are not read in place \u2014 transcripts without picture or timeline are painful. Click Open to watch it.",
-    loadImage: "Click to load image",
-    figureMissing: "This figure is drawn by page scripts and cannot be shown in the reading view",
-    embedBlocked: "This post contains interactive content (scripts or inline styles) that the reading view does not run \u2014 open the original to view it.",
-    imgFailed: "Image failed to load (a proxy may be needed, or the host blocks hotlinking)",
-    imageHint: "Images do not load automatically: easier on the eyes in dark mode, and no IP leak to third parties.",
-    display: "Display",
-    refreshDone: "Refreshed {checked} source(s), {inserted} new item(s)",
-    refreshNewest: "; newest item upstream: {time}",
-    refreshSlowHint: "; this source is served through RSSHub, which caches for 5 minutes, so a just-posted tweet may take a moment",
-    autoRefresh: "Auto refresh",
-    refreshOff: "Off (manual only)",
-    refreshHour: "Every hour",
-    refresh6h: "Every 6 hours",
-    refresh12h: "Every 12 hours",
-    refreshDay: "Every day",
-    autoRefreshHint: "Fetches in the background at this interval while DSH is running. You can always use the refresh button.",
-    hideRead: "Hide read items",
-    hideReadHint: "When on, the list only shows unread items. Off keeps read items in the list (greyed out).",
-    viewRead: "Read",
-    basedOnDescription: "Based on the video description",
-    rsshub: "RSSHub",
-    rsshubBase: "My RSSHub instance",
-    rsshubDocs: "Official instance list \u2197",
-    rsshubHint: "Multiple instances allowed, separated by commas \u2014 the next one is tried automatically. When set, pasting space.bilibili.com/<uid> is converted into a feed URL. When empty, no instance is guessed \u2014 paste the full RSSHub URL instead. Public instances often disable the Bilibili routes.",
-    summaryCta: "Summarize",
-    noSummary: "No summary yet.",
-    star: "Star",
-    unstar: "Unstar",
-    markRead: "Mark read",
-    markUnread: "Mark unread",
-    now: "just now",
-    minutesAgo: "{n} min ago",
-    hoursAgo: "{n} h ago",
-    daysAgo: "{n} d ago",
-    readingTime: "~{n} min read",
-    toc: "Contents",
-    cancel: "Cancel",
-    save: "Save",
-    saved: "Saved.",
-    settings: "Settings",
-    sectionDisplay: "Display",
-    sectionSummary: "Summary",
-    settingsModelHint: "Leave both blank to follow the model selected in DSH. Changes apply immediately, no plugin reload.",
-    provider: "Provider",
-    providerPlaceholder: "blank = follow DSH",
-    model: "Model",
-    modelPlaceholder: "blank = follow DSH",
-    language: "Summary language",
-    reasoningEffort: "Reasoning effort",
-    instructions: "Global prompt",
-    instructionsPlaceholder: "e.g. Chinese only, at most 50 characters per point, max 2 quotes.",
-    instructionsHint: "Appended to the end of the system prompt with the highest priority. Each source can add its own prompt under Manage.",
-    edit: "Edit",
-    collapse: "Collapse",
-    sourcePrompt: "Extra prompt for this source",
-    sourcePromptPlaceholder: "e.g. keep technical terms in English; only 3 points.",
-    sourcePromptHint: "Takes priority over the global prompt: the global one comes first, this one is appended last.",
-    manageHint: "Source management: rename, set category, give a source its own summary prompt, disable or delete."
-  }
-};
 
 // src/client/time.js
 var TIME_FALLBACK = {
@@ -4336,61 +4129,25 @@ function formatTime(iso, t = (key) => TIME_FALLBACK[key] ?? "") {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-// src/client/lib.js
-var API_PATH = "/api/rss-lite/rss";
-var WORDS = { zh: zh_default.ui, en: en_default.ui };
-var currentLanguage = "zh";
-var languageListeners = /* @__PURE__ */ new Set();
-function setLanguage(next) {
-  if (next === currentLanguage) return;
-  currentLanguage = next;
-  for (const listener of languageListeners) listener();
-}
-function getTitle() {
-  return (WORDS[currentLanguage] ?? WORDS.zh).title;
-}
-function useLanguage() {
-  const [, force] = import_react2.default.useState(0);
-  import_react2.default.useEffect(() => {
-    const listener = () => force((value) => value + 1);
-    languageListeners.add(listener);
-    return () => languageListeners.delete(listener);
-  }, []);
-  return currentLanguage;
-}
-function useT() {
-  const language = useLanguage();
-  return import_react2.default.useCallback(
-    /** @param {string} key */
-    (key) => WORDS[language]?.[key] ?? WORDS.zh[key] ?? key,
-    [language]
-  );
-}
-async function callApi(path) {
-  const response = await fetch(`${API_PATH}${path}`, { credentials: "same-origin", cache: "no-store" });
-  if (!response.ok && response.status !== 400) throw new Error(`\u63A5\u53E3\u8FD4\u56DE HTTP ${response.status}`);
-  return response.json();
-}
-async function postAction(payload) {
-  const response = await fetch(API_PATH, {
-    method: "POST",
-    credentials: "same-origin",
-    cache: "no-store",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-  if (!response.ok && response.status !== 400) throw new Error(`\u63A5\u53E3\u8FD4\u56DE HTTP ${response.status}`);
-  return response.json();
-}
-
 // src/client/tweet.jsx
-function TweetCard({ tweet, url, t }) {
+function formatDuration(ms) {
+  const total = Math.round(Number(ms) / 1e3);
+  if (!Number.isFinite(total) || total <= 0) return "";
+  const minutes = Math.floor(total / 60);
+  const seconds = String(total % 60).padStart(2, "0");
+  return `${minutes}:${seconds}`;
+}
+function TweetCard({ tweet, url, retweetedBy = "", t }) {
   if (!tweet) {
-    return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react3.default.createElement("h3", null, t("tweetUnavailable")), /* @__PURE__ */ import_react3.default.createElement("a", { className: "dsrl-btn", href: url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal")));
+    return /* @__PURE__ */ import_react2.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react2.default.createElement("h3", null, t("tweetUnavailable")), /* @__PURE__ */ import_react2.default.createElement("a", { className: "dsrl-btn", href: url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal")));
+  }
+  if (tweet.truncated) {
+    return /* @__PURE__ */ import_react2.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react2.default.createElement("h3", null, t("tweetTruncated")), /* @__PURE__ */ import_react2.default.createElement("p", { className: "dsrl-hint" }, t("tweetTruncatedHint")), /* @__PURE__ */ import_react2.default.createElement("a", { className: "dsrl-btn dsrl-btn-primary", href: url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal")));
   }
   const quoted = tweet.quoted;
   const quotedUrl = quoted ? `https://x.com/${quoted.author}/status/${quoted.id}` : "";
-  return /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-tweet" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-tweet-head" }, /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-tweet-name" }, tweet.name || tweet.author || "X"), tweet.author ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-tweet-handle" }, "@", tweet.author) : null, tweet.createdAt ? /* @__PURE__ */ import_react3.default.createElement("span", { className: "dsrl-tweet-time" }, formatTime(tweet.createdAt, t)) : null, /* @__PURE__ */ import_react3.default.createElement("a", { className: "dsrl-btn", href: url, target: "_blank", rel: "noopener noreferrer" }, t("tweetOnX"))), tweet.text ? /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-tweet-text" }, tweet.text) : null, tweet.photos.map((src) => /* @__PURE__ */ import_react3.default.createElement(
+  const duration = formatDuration(tweet.videoDurationMs);
+  return /* @__PURE__ */ import_react2.default.createElement("div", { className: "dsrl-tweet" }, retweetedBy ? /* @__PURE__ */ import_react2.default.createElement("div", { className: "dsrl-tweet-retweeted" }, t("tweetRetweeted").replace("{name}", retweetedBy)) : null, /* @__PURE__ */ import_react2.default.createElement("div", { className: "dsrl-tweet-head" }, /* @__PURE__ */ import_react2.default.createElement("span", { className: "dsrl-tweet-name" }, tweet.name || tweet.author || "X"), tweet.author ? /* @__PURE__ */ import_react2.default.createElement("span", { className: "dsrl-tweet-handle" }, "@", tweet.author) : null, tweet.createdAt ? /* @__PURE__ */ import_react2.default.createElement("span", { className: "dsrl-tweet-time" }, formatTime(tweet.createdAt, t)) : null, /* @__PURE__ */ import_react2.default.createElement("a", { className: "dsrl-btn", href: url, target: "_blank", rel: "noopener noreferrer" }, t("tweetOnX"))), tweet.text ? /* @__PURE__ */ import_react2.default.createElement("p", { className: "dsrl-tweet-text" }, tweet.text) : null, tweet.photos.map((src) => /* @__PURE__ */ import_react2.default.createElement(
     "img",
     {
       key: src,
@@ -4401,7 +4158,7 @@ function TweetCard({ tweet, url, t }) {
       decoding: "async",
       referrerPolicy: "no-referrer"
     }
-  )), tweet.video ? /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-hint" }, t("tweetVideo")) : null, quoted ? /* @__PURE__ */ import_react3.default.createElement("a", { className: "dsrl-quote", href: quotedUrl, target: "_blank", rel: "noopener noreferrer" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "dsrl-quote-head" }, quoted.name || quoted.author ? `${quoted.name}${quoted.name && quoted.author ? " \xB7 " : ""}${quoted.author ? `@${quoted.author}` : ""}` : t("tweetQuoted")), quoted.text ? /* @__PURE__ */ import_react3.default.createElement("p", { className: "dsrl-quote-text" }, quoted.text) : null, quoted.photos.length > 0 ? /* @__PURE__ */ import_react3.default.createElement(
+  )), tweet.video ? /* @__PURE__ */ import_react2.default.createElement("a", { className: "dsrl-tweet-video", href: url, target: "_blank", rel: "noopener noreferrer" }, tweet.videoPoster ? /* @__PURE__ */ import_react2.default.createElement("img", { src: tweet.videoPoster, alt: "", loading: "lazy", decoding: "async", referrerPolicy: "no-referrer" }) : null, /* @__PURE__ */ import_react2.default.createElement("span", { className: "dsrl-tweet-video-play" }, "\u25B6 ", t("tweetWatchVideo"), duration ? ` \xB7 ${duration}` : "")) : null, quoted ? /* @__PURE__ */ import_react2.default.createElement("a", { className: "dsrl-quote", href: quotedUrl, target: "_blank", rel: "noopener noreferrer" }, /* @__PURE__ */ import_react2.default.createElement("div", { className: "dsrl-quote-head" }, quoted.name || quoted.author ? `${quoted.name}${quoted.name && quoted.author ? " \xB7 " : ""}${quoted.author ? `@${quoted.author}` : ""}` : t("tweetQuoted")), quoted.text ? /* @__PURE__ */ import_react2.default.createElement("p", { className: "dsrl-quote-text" }, quoted.text) : null, quoted.photos.length > 0 ? /* @__PURE__ */ import_react2.default.createElement(
     "img",
     {
       className: "dsrl-quote-photo",
@@ -4479,6 +4236,23 @@ var CSS = `
   white-space: pre-wrap; font-size: 14px; line-height: 1.6; color: var(--dsrl-text); margin: 0;
 }
 .dsrl-quote-photo { display: block; max-width: 100%; height: auto; margin-top: 8px; border-radius: 8px; }
+
+/* \u8F6C\u63A8\u6807\u6CE8\uFF1A\u8FD9\u6761\u662F\u522B\u4EBA\u8F6C\u7684\uFF0C\u522B\u8BA9\u4EBA\u4EE5\u4E3A\u662F\u4ED6\u81EA\u5DF1\u5199\u7684 */
+.dsrl-tweet-retweeted {
+  margin: 0 0 8px; font-size: 12.5px; color: var(--dsrl-muted);
+}
+/* \u89C6\u9891\u5361\uFF1A\u5C01\u9762 + \u64AD\u653E\u8BF4\u660E\uFF0C\u70B9\u4E86\u53BB X\uFF08\u4E0D\u5185\u5D4C\u64AD\u653E\u5668\uFF09 */
+.dsrl-tweet-video {
+  position: relative; display: block; margin: 10px 0;
+  border-radius: 10px; overflow: hidden; text-decoration: none;
+  background: var(--dsrl-surface); border: 1px solid var(--dsrl-border);
+}
+.dsrl-tweet-video img { display: block; width: 100%; height: auto; }
+.dsrl-tweet-video-play {
+  display: block; padding: 8px 10px; font-size: 13px; color: var(--dsrl-text);
+  background: var(--dsrl-surface); border-top: 1px solid var(--dsrl-border);
+}
+.dsrl-tweet-video:hover { border-color: var(--dsrl-accent); }
 
 /* ---------------------------------------------------------------- \u5DE5\u5177\u6761 */
 
@@ -4726,6 +4500,19 @@ var CSS = `
   flex: 1 0 100%; margin: 2px 0 0; font-size: 12px; font-style: italic;
   color: var(--dsrl-muted);
 }
+
+/* \u6B63\u6587\u91CC\u7684\u5185\u5D4C\u5A92\u4F53\uFF08iframe / video\uFF09\u6362\u6210\u7684\u5757\uFF1A\u7F29\u7565\u56FE + \u53BB\u54EA\u770B */
+.dsrl-media {
+  margin: 14px 0; border: 1px solid var(--dsrl-border); border-radius: 10px;
+  overflow: hidden; background: var(--dsrl-surface);
+}
+.dsrl-media-link { display: block; text-decoration: none; color: inherit; }
+.dsrl-media-link:hover { border-color: var(--dsrl-accent); }
+.dsrl-media-thumb { display: block; width: 100%; height: auto; }
+.dsrl-media-label {
+  display: block; padding: 8px 10px; font-size: 12.5px;
+  color: var(--dsrl-muted); border-top: 1px solid var(--dsrl-border);
+}
 .dsrl-prose table { width: 100%; border-collapse: collapse; margin: 0 0 1em; font-size: 13px; }
 .dsrl-prose th, .dsrl-prose td { padding: 6px 9px; border: 1px solid var(--dsrl-border); text-align: left; }
 .dsrl-prose th { background: var(--dsrl-surface); font-weight: 600; }
@@ -4892,6 +4679,344 @@ var CSS = `
 
 // src/client/dialogs.jsx
 var import_react4 = __toESM(require("react"), 1);
+
+// src/client/lib.js
+var import_react3 = __toESM(require("react"), 1);
+
+// locale/zh.json
+var zh_default = {
+  meta: {
+    title: "\u8F7B\u91CF RSS",
+    description: "\u8BA2\u9605 RSS/Atom/JSON Feed \u4E0E YouTube \u66F4\u65B0\uFF1AL0 \u6458\u8981\u4E00\u773C\u53EF\u8BFB\uFF0C\u6587\u7AE0\u53EF\u5728\u672C\u9875\u9605\u8BFB\uFF0C\u89C6\u9891\u4E00\u952E\u8DF3\u8F6C\u3002",
+    detail: "docs/DETAIL.md"
+  },
+  ui: {
+    title: "RSS-lite",
+    dismiss: "\u5173\u6389\u8FD9\u6761\u63D0\u793A",
+    refresh: "\u{1F504}",
+    refreshing: "\u23F3",
+    markAllRead: "\u2713 \u5168\u90E8\u5DF2\u8BFB",
+    jump: "\u539F\u6587 \u2197",
+    empty: "\u8FD8\u6CA1\u6709\u8BA2\u9605\u3002\u8BA9 agent \u7528 rsslite_add \u6DFB\u52A0\u7B2C\u4E00\u4E2A\u6E90\uFF0C\u6216\u5728\u6B64\u70B9\u300C\u6DFB\u52A0\u300D\u3002",
+    emptyFiltered: "\u8FD9\u91CC\u8FD8\u6CA1\u6709\u5185\u5BB9\u3002",
+    truncated: "\u5DF2\u622A\u65AD",
+    fromFeed: "\u6765\u81EA\u8BA2\u9605\u6458\u8981",
+    timeUnknown: "\u65F6\u95F4\u672A\u77E5",
+    noExcerpt: "\uFF08\u8BA2\u9605\u6E90\u672A\u63D0\u4F9B\u6458\u8981\uFF09",
+    add: "\uFF0B \u6DFB\u52A0",
+    addHint: "\u7C98\u8D34 RSS / Atom / JSON Feed \u5730\u5740\uFF0C\u6216 YouTube \u9891\u9053\u5730\u5740",
+    url: "\u8BA2\u9605\u5730\u5740",
+    name: "\u663E\u793A\u540D\uFF08\u53EF\u9009\uFF09",
+    category: "\u5206\u7C7B\uFF08\u53EF\u9009\uFF09",
+    categoryHint: "\u4F8B\u5982\uFF1A\u79D1\u6280\u3001\u4EBA\u6587",
+    remove: "\u5220\u9664",
+    loading: "\u52A0\u8F7D\u4E2D\u2026",
+    failed: "\u52A0\u8F7D\u5931\u8D25",
+    retry: "\u91CD\u8BD5",
+    unreadOnly: "\u53EA\u770B\u672A\u8BFB",
+    showAll: "\u770B\u5168\u90E8",
+    newCount: "\u6761\u65B0\u5185\u5BB9",
+    source: "\u6765\u6E90",
+    manage: "\u2699 \u7BA1\u7406",
+    done: "\u5B8C\u6210",
+    enable: "\u542F\u7528",
+    disable: "\u505C\u7528",
+    delete: "\u5220\u9664",
+    confirmDelete: "\u786E\u8BA4\u5220\u9664",
+    deleteHint: "\u518D\u70B9\u4E00\u6B21\u300C\u786E\u8BA4\u5220\u9664\u300D\uFF0C\u4F1A\u4E00\u5E76\u5220\u6389\u5B83\u7684\u6761\u76EE",
+    lastChecked: "\u4E0A\u6B21\u68C0\u67E5",
+    lastSuccess: "\u4E0A\u6B21\u6210\u529F",
+    neverFetched: "\u8FD8\u6CA1\u6293\u53D6\u8FC7",
+    disabled: "\u5DF2\u505C\u7528",
+    lastFailed: "\u4E0A\u6B21\u5931\u8D25",
+    noSources: "\u8FD8\u6CA1\u6709\u8BA2\u9605\u3002",
+    summarize: "\u2727 \u603B\u7ED3",
+    summarizing: "\u603B\u7ED3\u4E2D\u2026",
+    summaryFailed: "\u603B\u7ED3\u5931\u8D25",
+    summaryCached: "\u7F13\u5B58",
+    summaryLocal: "\u672C\u5730\u6458\u8981",
+    summaryTruncated: "\u5185\u5BB9\u8FC7\u957F\uFF0C\u53EA\u5904\u7406\u4E86\u524D\u51E0\u6BB5",
+    summaryThin: "\u539F\u6587\u5F88\u77ED",
+    views: "\u89C6\u56FE",
+    viewAll: "\u5168\u90E8",
+    viewUnread: "\u672A\u8BFB",
+    viewStarred: "\u6536\u85CF",
+    categories: "\u5206\u7C7B",
+    uncategorized: "\u672A\u5206\u7C7B",
+    allSources: "\u6240\u6709\u6765\u6E90",
+    selectHint: "\u4ECE\u5DE6\u8FB9\u9009\u4E00\u6761\uFF0C\u6458\u8981\u548C\u6B63\u6587\u4F1A\u663E\u793A\u5728\u8FD9\u91CC\u3002",
+    reading: "\u6B63\u6587",
+    articleLoading: "\u6B63\u5728\u6293\u6B63\u6587\u2026",
+    articleFailed: "\u6B63\u6587\u6CA1\u6293\u5230",
+    articleEmpty: "\u8FD9\u4E2A\u9875\u9762\u6CA1\u62BD\u51FA\u6B63\u6587\uFF08\u53EF\u80FD\u662F\u4ED8\u8D39\u5899\u6216\u7EAF JS \u6E32\u67D3\uFF09\u3002",
+    mediaEmbed: "\u5185\u5D4C\u89C6\u9891\uFF0C\u70B9\u51FB\u53BB\u539F\u9875\u9762\u89C2\u770B",
+    tweetWatchVideo: "\u5728 X \u4E0A\u89C2\u770B\u89C6\u9891",
+    tweetRetweeted: "\u8F6C\u63A8\u81EA @{name}",
+    tweetTruncated: "\u8FD9\u662F X \u4E0A\u7684\u957F\u6587\uFF0C\u672C\u754C\u9762\u4E0D\u5C55\u793A",
+    tweetTruncatedHint: "X \u53EA\u628A\u957F\u6587\u7684\u524D\u534A\u6BB5\u7ED9\u4E86\u5916\u90E8\u63A5\u53E3\uFF0C\u4E3A\u907F\u514D\u4F60\u8BFB\u5230\u534A\u53E5\u8BDD\uFF0C\u8BF7\u76F4\u63A5\u6253\u5F00\u539F\u6587\u3002",
+    tweetOnX: "\u5728 X \u4E0A\u67E5\u770B",
+    tweetQuoted: "\u5F15\u7528\u63A8\u6587",
+    tweetVideo: "\u8FD9\u6761\u63A8\u6587\u542B\u89C6\u9891\uFF0C\u8BF7\u5230 X \u4E0A\u89C2\u770B\u3002",
+    tweetUnavailable: "\u8FD9\u6761\u63A8\u6587\u7684\u5185\u5BB9\u53D6\u4E0D\u5230\uFF08\u53EF\u80FD\u88AB\u5220\u9664\u6216\u9700\u8981\u767B\u5F55\uFF09",
+    panelCrashed: "\u9762\u677F\u6E32\u67D3\u51FA\u9519\u4E86\uFF08\u4E0D\u662F\u6570\u636E\u7684\u95EE\u9898\uFF0C\u662F\u663E\u793A\u5C42\u7684 bug\uFF09",
+    retryRender: "\u91CD\u8BD5\u6E32\u67D3",
+    reloadPage: "\u91CD\u65B0\u52A0\u8F7D\u9875\u9762",
+    openOriginal: "\u6253\u5F00\u539F\u6587",
+    retryArticle: "\u91CD\u8BD5",
+    videoTitle: "\u89C6\u9891\u6761\u76EE",
+    videoHint: "\u89C6\u9891\u4E0D\u505A\u672C\u9875\u9605\u8BFB\u2014\u2014\u5B57\u5E55\u6CA1\u6709\u753B\u9762\u548C\u65F6\u95F4\u8F74\uFF0C\u8BFB\u8D77\u6765\u662F\u6298\u78E8\u3002\u70B9\u300C\u8DF3\u8F6C\u300D\u53BB\u89C6\u9891\u9875\u9762\u770B\u3002",
+    loadImage: "\u70B9\u51FB\u52A0\u8F7D\u56FE\u7247",
+    figureMissing: "\u8FD9\u7BC7\u7684\u56FE\u8868\u7531\u7F51\u9875\u811A\u672C\u7ED8\u5236\uFF0C\u9605\u8BFB\u6A21\u5F0F\u65E0\u6CD5\u5448\u73B0",
+    embedBlocked: "\u8FD9\u7BC7\u542B\u4EA4\u4E92\u5185\u5BB9\uFF08\u811A\u672C\u6216\u5185\u8054\u6837\u5F0F\uFF09\uFF0C\u9605\u8BFB\u6A21\u5F0F\u4E0D\u4F1A\u8FD0\u884C\u5B83\u2014\u2014\u8BF7\u6253\u5F00\u539F\u6587\u67E5\u770B\u3002",
+    imgFailed: "\u56FE\u7247\u52A0\u8F7D\u5931\u8D25\uFF08\u53EF\u80FD\u9700\u8981\u4EE3\u7406\u6216\u8BE5\u56FE\u5E8A\u7981\u6B62\u5916\u94FE\uFF09",
+    imageHint: "\u56FE\u7247\u4E0D\u4F1A\u81EA\u52A8\u52A0\u8F7D\uFF1A\u907F\u514D\u6DF1\u8272\u4E3B\u9898\u523A\u773C\uFF0C\u4E5F\u907F\u514D\u5411\u7B2C\u4E09\u65B9\u66B4\u9732\u4F60\u7684 IP\u3002",
+    display: "\u663E\u793A",
+    refreshDone: "\u5DF2\u5237\u65B0 {checked} \u4E2A\u6E90\uFF0C\u65B0\u589E {inserted} \u6761",
+    refreshNewest: "\uFF1B\u4E0A\u6E38\u6700\u65B0\u4E00\u6761\uFF1A{time}",
+    refreshSlowHint: "\uFF1B\u8BE5\u6E90\u7ECF RSSHub \u8F6C\uFF0C\u5B9E\u4F8B\u9ED8\u8BA4\u7F13\u5B58 5 \u5206\u949F\uFF0C\u521A\u53D1\u7684\u63A8\u6587\u53EF\u80FD\u8FD8\u8981\u7B49\u4E00\u4E0B",
+    autoRefresh: "\u81EA\u52A8\u5237\u65B0",
+    refreshOff: "\u5173\u95ED\uFF08\u53EA\u624B\u52A8\u5237\u65B0\uFF09",
+    refreshHour: "\u6BCF 1 \u5C0F\u65F6",
+    refresh6h: "\u6BCF 6 \u5C0F\u65F6",
+    refresh12h: "\u6BCF 12 \u5C0F\u65F6",
+    refreshDay: "\u6BCF 1 \u5929",
+    autoRefreshHint: "\u5F00\u542F\u540E\u6309\u95F4\u9694\u5728\u540E\u53F0\u6293\u53D6\uFF08DSH \u8FD0\u884C\u65F6\u624D\u8DD1\uFF09\u3002\u5173\u6389\u4E5F\u53EF\u4EE5\u968F\u65F6\u70B9\u9876\u90E8\u7684\u5237\u65B0\u6309\u94AE\u3002",
+    hideRead: "\u4E0D\u663E\u793A\u5DF2\u8BFB\u6587\u7AE0",
+    hideReadHint: "\u6253\u5F00\u540E\u5217\u8868\u53EA\u7559\u672A\u8BFB\uFF1B\u5173\u6389\u5219\u5DF2\u8BFB\u4E5F\u7559\u5728\u5217\u8868\u91CC\uFF08\u53D8\u7070\uFF09\u3002",
+    viewRead: "\u5DF2\u8BFB",
+    basedOnDescription: "\u57FA\u4E8E\u89C6\u9891\u7B80\u4ECB",
+    rsshub: "RSSHub",
+    rsshubBase: "\u6211\u7684 RSSHub \u5B9E\u4F8B",
+    rsshubDocs: "\u5B98\u65B9\u5B9E\u4F8B\u5217\u8868 \u2197",
+    rsshubHint: "\u53EF\u586B\u591A\u4E2A\uFF0C\u7528\u82F1\u6587\u9017\u53F7\u9694\u5F00\uFF08\u4E00\u4E2A\u4E0D\u884C\u81EA\u52A8\u6362\u4E0B\u4E00\u4E2A\uFF09\u3002\u586B\u4E86\u5B83\uFF0C\u8D34 space.bilibili.com/<uid> \u5C31\u80FD\u81EA\u52A8\u8F6C\u6362\u6210\u8BA2\u9605\u5730\u5740\u3002\u7559\u7A7A\u5219\u4E0D\u731C\u5B9E\u4F8B\u2014\u2014\u8BA2\u9605 B \u7AD9\u65F6\u9700\u8981\u4F60\u76F4\u63A5\u8D34\u5B8C\u6574\u7684 RSSHub \u5730\u5740\u3002\u6CE8\u610F\u516C\u5171\u5B9E\u4F8B\u5E38\u7981\u7528 B \u7AD9\u8DEF\u7531\u3002",
+    summaryCta: "\u751F\u6210\u6458\u8981",
+    noSummary: "\u8FD8\u6CA1\u6709\u6458\u8981\u3002",
+    star: "\u6536\u85CF",
+    unstar: "\u53D6\u6D88\u6536\u85CF",
+    markRead: "\u6807\u8BB0\u5DF2\u8BFB",
+    markUnread: "\u6807\u8BB0\u672A\u8BFB",
+    now: "\u521A\u521A",
+    minutesAgo: "{n} \u5206\u949F\u524D",
+    hoursAgo: "{n} \u5C0F\u65F6\u524D",
+    daysAgo: "{n} \u5929\u524D",
+    readingTime: "\u7EA6 {n} \u5206\u949F\u8BFB\u5B8C",
+    toc: "\u76EE\u5F55",
+    cancel: "\u53D6\u6D88",
+    save: "\u4FDD\u5B58",
+    saved: "\u5DF2\u4FDD\u5B58\u3002",
+    settings: "\u8BBE\u7F6E",
+    sectionDisplay: "\u663E\u793A",
+    sectionSummary: "\u6458\u8981",
+    settingsModelHint: "\u7559\u7A7A\u8868\u793A\u8DDF\u968F\u4F60\u5728 DSH \u91CC\u9009\u62E9\u7684\u6A21\u578B\u3002\u6539\u5B8C\u7ACB\u523B\u751F\u6548\uFF0C\u4E0D\u9700\u8981\u91CD\u8F7D\u63D2\u4EF6\u3002",
+    provider: "Provider",
+    providerPlaceholder: "\u7559\u7A7A = \u8DDF\u968F DSH",
+    model: "\u6A21\u578B",
+    modelPlaceholder: "\u7559\u7A7A = \u8DDF\u968F DSH",
+    language: "\u6458\u8981\u8BED\u8A00",
+    reasoningEffort: "\u601D\u8003\u5F3A\u5EA6",
+    instructions: "\u5168\u5C40\u63D0\u793A\u8BCD",
+    instructionsPlaceholder: "\u4F8B\u5982\uFF1A\u53EA\u8F93\u51FA\u4E2D\u6587\uFF0C\u6BCF\u6761\u8981\u70B9\u4E0D\u8D85\u8FC7 50 \u5B57\uFF0C\u91D1\u53E5\u6700\u591A 2 \u6761\u3002",
+    instructionsHint: "\u62FC\u5728\u7CFB\u7EDF\u63D0\u793A\u672B\u5C3E\uFF0C\u4F18\u5148\u7EA7\u6700\u9AD8\u3002\u6BCF\u4E2A\u8BA2\u9605\u6E90\u8FD8\u53EF\u4EE5\u8FFD\u52A0\u81EA\u5DF1\u7684\u63D0\u793A\u8BCD\uFF08\u5728\u300C\u7BA1\u7406\u300D\u91CC\uFF09\u3002",
+    edit: "\u7F16\u8F91",
+    collapse: "\u6536\u8D77",
+    sourcePrompt: "\u8FD9\u4E2A\u6E90\u7684\u8FFD\u52A0\u63D0\u793A\u8BCD",
+    sourcePromptPlaceholder: "\u4F8B\u5982\uFF1A\u6280\u672F\u672F\u8BED\u4FDD\u7559\u82F1\u6587\u539F\u6587\uFF1B\u53EA\u8981 3 \u6761\u8981\u70B9\u3002",
+    sourcePromptHint: "\u4F18\u5148\u7EA7\u9AD8\u4E8E\u5168\u5C40\u63D0\u793A\u8BCD\uFF1A\u5168\u5C40\u6253\u5E95\uFF0C\u8FD9\u91CC\u7684\u8FFD\u52A0\u5728\u6700\u540E\u3002",
+    manageHint: "\u8BA2\u9605\u6E90\u7BA1\u7406\uFF1A\u6539\u540D\u5B57/\u5206\u7C7B\u3001\u4E3A\u6BCF\u4E2A\u6E90\u5355\u72EC\u5199\u6458\u8981\u63D0\u793A\u8BCD\u3001\u542F\u505C\u6216\u5220\u9664\u3002"
+  }
+};
+
+// locale/en.json
+var en_default = {
+  meta: {
+    title: "RSS Lite",
+    description: "Subscribe to RSS/Atom/JSON feeds and YouTube: one-line L0 summaries, read articles in place, open videos in one click.",
+    detail: "docs/DETAIL.md"
+  },
+  ui: {
+    title: "RSS-lite",
+    dismiss: "Dismiss this notice",
+    refresh: "\u{1F504}",
+    refreshing: "\u23F3",
+    markAllRead: "\u2713 Mark all read",
+    jump: "Original \u2197",
+    empty: "No subscriptions yet. Ask the agent to run rsslite_add, or click Add here.",
+    emptyFiltered: "Nothing here yet.",
+    truncated: "truncated",
+    fromFeed: "from the feed",
+    timeUnknown: "time unknown",
+    noExcerpt: "(feed provided no summary)",
+    add: "\uFF0B Add",
+    addHint: "Paste an RSS / Atom / JSON Feed URL, or a YouTube channel URL",
+    url: "Feed URL",
+    name: "Display name (optional)",
+    category: "Category (optional)",
+    categoryHint: "e.g. Tech, Culture",
+    remove: "Remove",
+    loading: "Loading\u2026",
+    failed: "Failed to load",
+    retry: "Retry",
+    unreadOnly: "Unread only",
+    showAll: "Show all",
+    newCount: "new items",
+    source: "Source",
+    manage: "\u2699 Manage",
+    done: "Done",
+    enable: "Enable",
+    disable: "Disable",
+    delete: "Delete",
+    confirmDelete: "Confirm delete",
+    deleteHint: "Click Confirm delete again; its items are removed too",
+    lastChecked: "Last checked",
+    lastSuccess: "Last success",
+    neverFetched: "never fetched",
+    disabled: "disabled",
+    lastFailed: "Last failure",
+    noSources: "No subscriptions yet.",
+    summarize: "\u2727 Summarize",
+    summarizing: "Summarizing\u2026",
+    summaryFailed: "Summarize failed",
+    summaryCached: "cached",
+    summaryLocal: "local summary",
+    summaryTruncated: "Long content: only the first chunks were processed",
+    summaryThin: "Very short source",
+    views: "Views",
+    viewAll: "All",
+    viewUnread: "Unread",
+    viewStarred: "Starred",
+    categories: "Categories",
+    uncategorized: "Uncategorized",
+    allSources: "All sources",
+    selectHint: "Pick an item on the left; its summary and text show up here.",
+    reading: "Article",
+    articleLoading: "Fetching the article\u2026",
+    articleFailed: "Could not extract the article",
+    articleEmpty: "No body text was extracted (paywall or JS-rendered page).",
+    mediaEmbed: "Embedded video \u2014 open the original to watch",
+    tweetWatchVideo: "Watch video on X",
+    tweetRetweeted: "Retweeted from @{name}",
+    tweetTruncated: "This is a long-form post on X \u2014 not shown here",
+    tweetTruncatedHint: "X only exposes the first part of long posts to the embed API, so open the original to read it in full.",
+    tweetOnX: "View on X",
+    tweetQuoted: "Quoted post",
+    tweetVideo: "This post contains a video \u2014 watch it on X.",
+    tweetUnavailable: "Could not load this post (deleted or requires sign-in)",
+    panelCrashed: "The panel failed to render (a display bug, not your data)",
+    retryRender: "Try again",
+    reloadPage: "Reload page",
+    openOriginal: "Open original",
+    retryArticle: "Retry",
+    videoTitle: "Video item",
+    videoHint: "Videos are not read in place \u2014 transcripts without picture or timeline are painful. Click Open to watch it.",
+    loadImage: "Click to load image",
+    figureMissing: "This figure is drawn by page scripts and cannot be shown in the reading view",
+    embedBlocked: "This post contains interactive content (scripts or inline styles) that the reading view does not run \u2014 open the original to view it.",
+    imgFailed: "Image failed to load (a proxy may be needed, or the host blocks hotlinking)",
+    imageHint: "Images do not load automatically: easier on the eyes in dark mode, and no IP leak to third parties.",
+    display: "Display",
+    refreshDone: "Refreshed {checked} source(s), {inserted} new item(s)",
+    refreshNewest: "; newest item upstream: {time}",
+    refreshSlowHint: "; this source is served through RSSHub, which caches for 5 minutes, so a just-posted tweet may take a moment",
+    autoRefresh: "Auto refresh",
+    refreshOff: "Off (manual only)",
+    refreshHour: "Every hour",
+    refresh6h: "Every 6 hours",
+    refresh12h: "Every 12 hours",
+    refreshDay: "Every day",
+    autoRefreshHint: "Fetches in the background at this interval while DSH is running. You can always use the refresh button.",
+    hideRead: "Hide read items",
+    hideReadHint: "When on, the list only shows unread items. Off keeps read items in the list (greyed out).",
+    viewRead: "Read",
+    basedOnDescription: "Based on the video description",
+    rsshub: "RSSHub",
+    rsshubBase: "My RSSHub instance",
+    rsshubDocs: "Official instance list \u2197",
+    rsshubHint: "Multiple instances allowed, separated by commas \u2014 the next one is tried automatically. When set, pasting space.bilibili.com/<uid> is converted into a feed URL. When empty, no instance is guessed \u2014 paste the full RSSHub URL instead. Public instances often disable the Bilibili routes.",
+    summaryCta: "Summarize",
+    noSummary: "No summary yet.",
+    star: "Star",
+    unstar: "Unstar",
+    markRead: "Mark read",
+    markUnread: "Mark unread",
+    now: "just now",
+    minutesAgo: "{n} min ago",
+    hoursAgo: "{n} h ago",
+    daysAgo: "{n} d ago",
+    readingTime: "~{n} min read",
+    toc: "Contents",
+    cancel: "Cancel",
+    save: "Save",
+    saved: "Saved.",
+    settings: "Settings",
+    sectionDisplay: "Display",
+    sectionSummary: "Summary",
+    settingsModelHint: "Leave both blank to follow the model selected in DSH. Changes apply immediately, no plugin reload.",
+    provider: "Provider",
+    providerPlaceholder: "blank = follow DSH",
+    model: "Model",
+    modelPlaceholder: "blank = follow DSH",
+    language: "Summary language",
+    reasoningEffort: "Reasoning effort",
+    instructions: "Global prompt",
+    instructionsPlaceholder: "e.g. Chinese only, at most 50 characters per point, max 2 quotes.",
+    instructionsHint: "Appended to the end of the system prompt with the highest priority. Each source can add its own prompt under Manage.",
+    edit: "Edit",
+    collapse: "Collapse",
+    sourcePrompt: "Extra prompt for this source",
+    sourcePromptPlaceholder: "e.g. keep technical terms in English; only 3 points.",
+    sourcePromptHint: "Takes priority over the global prompt: the global one comes first, this one is appended last.",
+    manageHint: "Source management: rename, set category, give a source its own summary prompt, disable or delete."
+  }
+};
+
+// src/client/lib.js
+var API_PATH = "/api/rss-lite/rss";
+var WORDS = { zh: zh_default.ui, en: en_default.ui };
+var currentLanguage = "zh";
+var languageListeners = /* @__PURE__ */ new Set();
+function setLanguage(next) {
+  if (next === currentLanguage) return;
+  currentLanguage = next;
+  for (const listener of languageListeners) listener();
+}
+function getTitle() {
+  return (WORDS[currentLanguage] ?? WORDS.zh).title;
+}
+function useLanguage() {
+  const [, force] = import_react3.default.useState(0);
+  import_react3.default.useEffect(() => {
+    const listener = () => force((value) => value + 1);
+    languageListeners.add(listener);
+    return () => languageListeners.delete(listener);
+  }, []);
+  return currentLanguage;
+}
+function useT() {
+  const language = useLanguage();
+  return import_react3.default.useCallback(
+    /** @param {string} key */
+    (key) => WORDS[language]?.[key] ?? WORDS.zh[key] ?? key,
+    [language]
+  );
+}
+async function callApi(path) {
+  const response = await fetch(`${API_PATH}${path}`, { credentials: "same-origin", cache: "no-store" });
+  if (!response.ok && response.status !== 400) throw new Error(`\u63A5\u53E3\u8FD4\u56DE HTTP ${response.status}`);
+  return response.json();
+}
+async function postAction(payload) {
+  const response = await fetch(API_PATH, {
+    method: "POST",
+    credentials: "same-origin",
+    cache: "no-store",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  if (!response.ok && response.status !== 400) throw new Error(`\u63A5\u53E3\u8FD4\u56DE HTTP ${response.status}`);
+  return response.json();
+}
+
+// src/client/dialogs.jsx
 function Overlay({ children, onClose }) {
   return /* @__PURE__ */ import_react4.default.createElement(
     "div",
@@ -5189,7 +5314,7 @@ function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImag
   const prepared = import_react5.default.useMemo(
     () => article.status === "ready" && !video ? prepareArticle(
       { html: article.data?.html, markdown: article.data?.markdown, plain: article.data?.plain },
-      { imageLabel: t("loadImage"), autoLoad: autoLoadImages, sourceUrl: item.url, figureLabel: t("figureMissing"), openLabel: t("openOriginal") }
+      { imageLabel: t("loadImage"), autoLoad: autoLoadImages, sourceUrl: item.url, figureLabel: t("figureMissing"), openLabel: t("openOriginal"), mediaLabel: t("mediaEmbed") }
     ) : { html: "", headings: [], interactive: false },
     [article, video, t, autoLoadImages]
   );
@@ -5211,7 +5336,15 @@ function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImag
       onClick: () => jumpTo(heading.id)
     },
     heading.text
-  ))) : null, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-detail-scroll" }, summary ? /* @__PURE__ */ import_react5.default.createElement(SummaryBlock, { summary, t }) : /* @__PURE__ */ import_react5.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-summary-empty" }, /* @__PURE__ */ import_react5.default.createElement("span", null, t("noSummary")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summaryCta")))), video ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("videoTitle")), /* @__PURE__ */ import_react5.default.createElement("p", null, t("videoHint")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn dsrl-btn-primary", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump"))) : article.status === "ready" && article.data?.kind === "tweet" ? /* @__PURE__ */ import_react5.default.createElement(TweetCard, { tweet: article.data.tweet, url: item.url, t }) : article.status === "loading" ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-skeleton" }, t("articleLoading")) : article.status === "error" ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("articleFailed")), /* @__PURE__ */ import_react5.default.createElement("p", null, article.error), /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => onRetryArticle(item) }, t("retryArticle")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal")))) : article.status === "ready" ? prepared.html ? /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, prepared.interactive ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-embed-warn" }, /* @__PURE__ */ import_react5.default.createElement("span", null, t("embedBlocked")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null, /* @__PURE__ */ import_react5.default.createElement(ArticleBody, { html: prepared.html, imageLabel: t("imgFailed") })) : /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("articleEmpty")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null));
+  ))) : null, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-detail-scroll" }, summary ? /* @__PURE__ */ import_react5.default.createElement(SummaryBlock, { summary, t }) : /* @__PURE__ */ import_react5.default.createElement("section", { className: "dsrl-summary" }, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-summary-empty" }, /* @__PURE__ */ import_react5.default.createElement("span", null, t("noSummary")), /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", disabled: busy || summarizing, onClick: () => onSummarize(item) }, summarizing ? t("summarizing") : t("summaryCta")))), video ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("videoTitle")), /* @__PURE__ */ import_react5.default.createElement("p", null, t("videoHint")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn dsrl-btn-primary", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("jump"))) : article.status === "ready" && article.data?.kind === "tweet" ? /* @__PURE__ */ import_react5.default.createElement(
+    TweetCard,
+    {
+      tweet: article.data.tweet,
+      url: item.url,
+      retweetedBy: (/^RT @([A-Za-z0-9_]{1,15}):/.exec(item.title ?? "") ?? [])[1] ?? "",
+      t
+    }
+  ) : article.status === "loading" ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-skeleton" }, t("articleLoading")) : article.status === "error" ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("articleFailed")), /* @__PURE__ */ import_react5.default.createElement("p", null, article.error), /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => onRetryArticle(item) }, t("retryArticle")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal")))) : article.status === "ready" ? prepared.html ? /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, prepared.interactive ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-embed-warn" }, /* @__PURE__ */ import_react5.default.createElement("span", null, t("embedBlocked")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null, /* @__PURE__ */ import_react5.default.createElement(ArticleBody, { html: prepared.html, imageLabel: t("imgFailed") })) : /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("articleEmpty")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null));
 }
 function NavPane({ sources, items, total, unread, view, sourceId, t, onView, onSource }) {
   const groups = groupByCategory(sources, t("uncategorized"));

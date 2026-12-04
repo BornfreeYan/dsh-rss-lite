@@ -76,6 +76,23 @@ export const CSS = `
 }
 .dsrl-quote-photo { display: block; max-width: 100%; height: auto; margin-top: 8px; border-radius: 8px; }
 
+/* 转推标注：这条是别人转的，别让人以为是他自己写的 */
+.dsrl-tweet-retweeted {
+  margin: 0 0 8px; font-size: 12.5px; color: var(--dsrl-muted);
+}
+/* 视频卡：封面 + 播放说明，点了去 X（不内嵌播放器） */
+.dsrl-tweet-video {
+  position: relative; display: block; margin: 10px 0;
+  border-radius: 10px; overflow: hidden; text-decoration: none;
+  background: var(--dsrl-surface); border: 1px solid var(--dsrl-border);
+}
+.dsrl-tweet-video img { display: block; width: 100%; height: auto; }
+.dsrl-tweet-video-play {
+  display: block; padding: 8px 10px; font-size: 13px; color: var(--dsrl-text);
+  background: var(--dsrl-surface); border-top: 1px solid var(--dsrl-border);
+}
+.dsrl-tweet-video:hover { border-color: var(--dsrl-accent); }
+
 /* ---------------------------------------------------------------- 工具条 */
 
 .dsrl-toolbar {
@@ -321,6 +338,19 @@ export const CSS = `
 .dsrl-figure-caption {
   flex: 1 0 100%; margin: 2px 0 0; font-size: 12px; font-style: italic;
   color: var(--dsrl-muted);
+}
+
+/* 正文里的内嵌媒体（iframe / video）换成的块：缩略图 + 去哪看 */
+.dsrl-media {
+  margin: 14px 0; border: 1px solid var(--dsrl-border); border-radius: 10px;
+  overflow: hidden; background: var(--dsrl-surface);
+}
+.dsrl-media-link { display: block; text-decoration: none; color: inherit; }
+.dsrl-media-link:hover { border-color: var(--dsrl-accent); }
+.dsrl-media-thumb { display: block; width: 100%; height: auto; }
+.dsrl-media-label {
+  display: block; padding: 8px 10px; font-size: 12.5px;
+  color: var(--dsrl-muted); border-top: 1px solid var(--dsrl-border);
 }
 .dsrl-prose table { width: 100%; border-collapse: collapse; margin: 0 0 1em; font-size: 13px; }
 .dsrl-prose th, .dsrl-prose td { padding: 6px 9px; border: 1px solid var(--dsrl-border); text-align: left; }

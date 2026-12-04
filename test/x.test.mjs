@@ -156,3 +156,23 @@ test('parseTweetResult：缺字段/坏数据返回 null，不抛错', () => {
   assert.equal(parseTweetResult({}), null)
   assert.equal(parseTweetResult({ id_str: '1' }), null, '没有正文不算一条推文')
 })
+test('parseTweetResult：视频带封面与时长', () => {
+  const tweet = parseTweetResult({
+    id_str: '333',
+    text: '看这个视频',
+    user: { screen_name: 'v' },
+    mediaDetails: [{ type: 'video', media_url_https: 'https://pbs.twimg.com/poster.jpg' }],
+    video: { poster: 'https://pbs.twimg.com/poster.jpg', durationMs: 35349 },
+  })
+  assert.equal(tweet.video, true)
+  assert.equal(tweet.videoPoster, 'https://pbs.twimg.com/poster.jpg')
+  assert.equal(tweet.videoDurationMs, 35349)
+  assert.deepEqual(tweet.photos, [], '视频不算图片')
+})
+
+test('parseTweetResult：长文被截断时打标记', () => {
+  const long = parseTweetResult({ id_str: '444', text: '很长很长的一段内容… https://t.co/abc', user: { screen_name: 'x' } })
+  assert.equal(long.truncated, true)
+  const normal = parseTweetResult({ id_str: '555', text: '正常推文 https://t.co/abc', user: { screen_name: 'x' } })
+  assert.equal(normal.truncated, false, '普通带链接的推文不能被误判')
+})

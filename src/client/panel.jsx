@@ -117,7 +117,7 @@ function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImag
       article.status === 'ready' && !video
         ? prepareArticle(
             { html: article.data?.html, markdown: article.data?.markdown, plain: article.data?.plain },
-            { imageLabel: t('loadImage'), autoLoad: autoLoadImages, sourceUrl: item.url, figureLabel: t('figureMissing'), openLabel: t('openOriginal') },
+            { imageLabel: t('loadImage'), autoLoad: autoLoadImages, sourceUrl: item.url, figureLabel: t('figureMissing'), openLabel: t('openOriginal'), mediaLabel: t('mediaEmbed') },
           )
         : { html: '', headings: [], interactive: false },
     [article, video, t, autoLoadImages],
@@ -207,7 +207,12 @@ function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImag
             </a>
           </div>
         ) : article.status === 'ready' && article.data?.kind === 'tweet' ? (
-          <TweetCard tweet={article.data.tweet} url={item.url} t={t} />
+          <TweetCard
+            tweet={article.data.tweet}
+            url={item.url}
+            retweetedBy={(/^RT @([A-Za-z0-9_]{1,15}):/.exec(item.title ?? '') ?? [])[1] ?? ''}
+            t={t}
+          />
         ) : article.status === 'loading' ? (
           <div className="dsrl-skeleton">{t('articleLoading')}</div>
         ) : article.status === 'error' ? (

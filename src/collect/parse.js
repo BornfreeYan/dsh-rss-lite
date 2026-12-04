@@ -80,8 +80,15 @@ export function makeExcerpt(raw, max = 120) {
     const index = slice.lastIndexOf(mark)
     if (index > best) best = index + mark.length
   }
-  const body = best >= limit * 0.5 ? slice.slice(0, best).trim() : slice.trim()
-  return { excerpt: body, cut: true }
+  if (best >= limit * 0.5) return { excerpt: slice.slice(0, best).trim(), cut: true }
+
+  // 句末标点没落在后半段时，退到最近的**词边界**再切。
+  // 直接按字符硬切会把英文单词切成 `judgme`、把数字切成 `25,0`（issue #2-2）。
+  // 中文没有空格，按字切本来就是词边界，所以这条对中文无副作用。
+  const lastSpace = slice.lastIndexOf(' ')
+  if (lastSpace >= limit * 0.5) return { excerpt: slice.slice(0, lastSpace).trim(), cut: true }
+
+  return { excerpt: slice.trim(), cut: true }
 }
 
 /** @param {unknown} linkNode */

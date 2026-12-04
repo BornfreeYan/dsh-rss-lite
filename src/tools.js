@@ -37,9 +37,43 @@ function formatTime(iso) {
 /**
  * @param {{ store: import('./db/store.js').Store, service: import('./service.js').RssService, runtime: import('./net/dispatcher.js').NetworkRuntime, config: any }} deps
  */
-export function buildTools({ store, service, runtime, config }) {
+export function buildTools({ store, service, runtime, config, resolveModelSelection }) {
   /** @type {Array<Record<string, any>>} */
   const tools = []
+
+  /**
+   * 摘要用哪个模型。三级兜底（issue #1）：
+   *
+   *  1. `exec.modelSelection` —— DSH 0.2.2-rc.5 里它只在 `ToolActivationContext`
+   *     （工具**激活**条件）上，执行上下文没有，所以这一级基本恒为 undefined；
+   *     留着是为了将来宿主真开放时自动生效。
+   *  2. `exec.agent.model.current()` —— 该 agent 下一步要用的模型，最贴近
+   *     「当前会话正在跑的模型」。运行时 Agent 才有这个方法，所以包 try。
+   *  3. `resolveModelSelection()` —— 全局默认模型（agent-default-model）。
+   *
+   * @param {any} exec
+   * @returns {any | undefined}
+   */
+  function resolveSelection(exec) {
+    const direct = exec?.modelSelection
+    if (direct?.provider && direct?.model) return direct
+
+    try {
+      const current = exec?.agent?.model?.current?.()
+      if (current?.provider && current?.model) return current
+    } catch {
+      /* 运行时没有这个扩展就往下走 */
+    }
+
+    try {
+      const fallback = resolveModelSelection?.()
+      if (fallback?.provider && fallback?.model) return fallback
+    } catch {
+      /* 拿不到就当没有 */
+    }
+
+    return undefined
+  }
 
   tools.push({
     name: 'rsslite_list',
@@ -198,11 +232,22 @@ export function buildTools({ store, service, runtime, config }) {
       render: (_args, value) => {
         if (value.error) return textBlock(`抓取失败：${value.error.code} — ${value.error.message}\n${value.error.hint ?? ''}`)
         if (value.items.length === 0) return textBlock(`《${value.feed.name}》本次没有条目。${value.note ? `\n${value.note}` : ''}`)
+        // 每行都带 id：否则 agent 只能靠标题肉眼配对，标题重复或大小写不同就会错配（issue #2-1）
         const lines = value.items.map((item, index) => {
-          const excerpt = item.excerpt || '（无摘要）'
-          return `${index + 1}. ${item.title}  · ${formatTime(item.publishedAt)}\n   ${item.url}\n   ${excerpt}`
+          const excerpt = item.excerpt ? `${item.excerpt}${item.excerptCut ? '…' : ''}` : '（无摘要）'
+          return [
+            `${index + 1}. ${item.title}  · ${formatTime(item.publishedAt)}`,
+            `   ${item.url}`,
+            `   ${excerpt}`,
+            `   id: ${item.id}`,
+          ].join('\n')
         })
-        return textBlock(`《${value.feed.name}》新增 ${value.inserted} 条，列出 ${value.items.length} 条：\n${lines.join('\n')}`)
+        const scope =
+          typeof value.total === 'number'
+            ? `本库该源共 ${value.total} 条，本次列出 ${value.items.length} 条${value.total > value.items.length ? '（其余未列出）' : ''}`
+            : `列出 ${value.items.length} 条`
+        const refreshed = value.updated > 0 ? `，刷新 ${value.updated} 条已有条目` : ''
+        return textBlock(`《${value.feed.name}》新增 ${value.inserted} 条${refreshed}，${scope}：\n${lines.join('\n')}`)
       },
     },
     timeoutMs: 90000,
@@ -236,6 +281,8 @@ export function buildTools({ store, service, runtime, config }) {
         feed: { id: source.id, name: source.name, url: source.url },
         inserted: result.inserted,
         items,
+        // 让 agent 知道自己看到的是不是全部（issue #2-4）
+        total: store.countItemsForSource(source.id),
         error: result.error ?? null,
       }
     },
@@ -335,7 +382,7 @@ export function buildTools({ store, service, runtime, config }) {
     parameters: {
       type: 'object',
       properties: {
-        itemId: { type: 'string', description: '条目 id（rsslite_fetch 返回）。与 url 二选一。' },
+        itemId: { type: 'string', description: '条目 id（来自 rsslite_inbox 或 rsslite_fetch 输出里的 id 行）。与 url 二选一。' },
         url: { type: 'string', description: '内容地址，可以不订阅直接总结。' },
         level: { type: 'string', description: 'auto（默认）/ L1（正文）/ L2（字幕）。' },
         force: { type: 'boolean', description: '忽略缓存重新生成，默认 false。' },
@@ -346,7 +393,14 @@ export function buildTools({ store, service, runtime, config }) {
       schema: TEXT_OUTPUT,
       render: (_args, value) => {
         if (value.error) return textBlock(`摘要失败：${value.error.code} — ${value.error.message}\n${value.error.hint ?? ''}`)
-        const lines = [value.summary.tldr]
+        const lines = []
+        // 机器可读标记放第一行：agent 需要能一眼判断「这不是模型写的」，
+        // 否则它会把残句当正文，甚至绕开插件自己去抓原文（issue #1）。
+        if (value.degraded === 'local') {
+          const reason = value.warnings?.[0]?.split('：')[0] ?? 'unknown'
+          lines.push(`[DEGRADED:local] ${reason}`)
+        }
+        lines.push(value.summary.tldr)
         if (value.summary.points.length > 0) lines.push('', ...value.summary.points.map((point) => `· ${point}`))
         if (value.summary.quotes.length > 0) {
           lines.push('', ...value.summary.quotes.map((quote) => `> ${quote.text}${quote.at ? `  — ${quote.at}` : ''}`))
@@ -354,8 +408,11 @@ export function buildTools({ store, service, runtime, config }) {
         if (value.summary.tags.length > 0) lines.push('', `标签：${value.summary.tags.join('、')}`)
         const footer = [
           value.fromCache ? '（命中缓存，未调用模型）' : '',
-          value.degraded === 'local' ? '（模型不可用，这是本地抽取式摘要）' : '',
-          value.truncatedChunks > 0 ? `（内容过长，只处理了前 ${value.truncatedChunks ? '若干' : ''} 段）` : '',
+          value.degraded === 'local'
+            ? '（模型不可用，这是按正文句子切出来的本地摘要，不是理解结果）'
+            : '',
+          value.basis === 'description' ? '（B 站字幕匿名不可得，这是基于视频简介的摘要）' : '',
+          value.truncatedChunks > 0 ? `（内容过长，只处理了前 ${value.chunkTotal - value.truncatedChunks}/${value.chunkTotal} 段）` : '',
         ].filter(Boolean).join(' ')
         if (footer) lines.push('', footer)
         if (value.warnings?.length) lines.push(`注意：${value.warnings.join('；')}`)
@@ -370,9 +427,10 @@ export function buildTools({ store, service, runtime, config }) {
           url: typeof args.url === 'string' ? args.url.trim() : '',
           level: typeof args.level === 'string' ? args.level.trim() : 'auto',
           force: args.force === true,
-          modelSelection: exec?.modelSelection,
-          // 用真实会话 id：OpenCode 类 provider 依赖它生成 x-opencode-session 路由头
-          sessionId: exec?.agent?.session?.id ? String(exec.agent.session.id) : '',
+          modelSelection: resolveSelection(exec),
+          // Agent 契约里保证有的只有 id（SessionId）；`agent.session` 是运行时
+          // 才有的扩展字段，不该依赖（issue #2-3）。x-opencode-session 要的就是会话 id。
+          sessionId: exec?.agent?.id ? String(exec.agent.id) : '',
           signal: exec?.signal,
         })
         return { ok: true, error: null, ...result }
@@ -432,6 +490,8 @@ export function buildTools({ store, service, runtime, config }) {
           excerpt: row.excerpt,
           // 关键字段：agent 靠它决定「直接汇总」还是「必须逐条抓正文」
           hasExcerpt: row.excerpt !== '',
+          // 摘要被截断（末尾补了 …）：说明看到的不是完整导语
+          excerptCut: row.excerptCut === true,
           read: row.read,
         }))
 
@@ -480,7 +540,7 @@ function renderInbox(value) {
         item.read ? ' · 已读' : ''
       }`,
     )
-    lines.push(`   ${item.hasExcerpt ? item.excerpt : '（该源没有自带摘要，只有标题）'}`)
+    lines.push(`   ${item.hasExcerpt ? `${item.excerpt}${item.excerptCut ? '…' : ''}` : '（该源没有自带摘要，只有标题）'}`)
     lines.push(`   id: ${item.id}`)
   })
 

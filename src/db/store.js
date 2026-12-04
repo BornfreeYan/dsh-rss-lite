@@ -287,10 +287,17 @@ export class Store {
    */
   upsertItems(sourceId, items, options = {}) {
     const insert = this.stmt(
-      `INSERT OR IGNORE INTO items
+      `INSERT INTO items
          (id, source_id, dedupe_key, title, url, author, published_at, excerpt, excerpt_cut, fetched_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET
+         -- 摘要允许被刷新：截断规则改进后，老条目重新抓一次就能修正，
+         -- 否则「按词边界切」只对未来的新条目生效（issue #2-2）。
+         -- 新值为空时保留旧值，避免上游临时缺字段把已有摘要抹掉。
+         excerpt = COALESCE(NULLIF(excluded.excerpt, ''), items.excerpt),
+         excerpt_cut = excluded.excerpt_cut`,
     )
+    const exists = this.stmt('SELECT 1 AS one FROM items WHERE id = ?')
     const fetchedAt = nowIso()
     // 窗口外的条目**根本不插**：否则它会在每次刷新时「插入 → 被 prune → 再插入」，
     // 让「新增 N 条」永远虚高，还白写一遍盘。
@@ -298,6 +305,7 @@ export class Store {
       ? new Date(Date.now() - options.pruneDays * 86_400_000).toISOString()
       : ''
     let inserted = 0
+    let updated = 0
     let skippedOld = 0
 
     this.db.exec('BEGIN IMMEDIATE')
@@ -309,8 +317,10 @@ export class Store {
           continue
         }
         const dedupeKey = item.dedupeKey || item.url
-        const result = insert.run(
-          itemIdFor(sourceId, dedupeKey),
+        const id = itemIdFor(sourceId, dedupeKey)
+        const isNew = !exists.get(id)
+        insert.run(
+          id,
           sourceId,
           dedupeKey,
           item.title || item.url,
@@ -321,7 +331,8 @@ export class Store {
           item.excerptCut ? 1 : 0,
           fetchedAt,
         )
-        inserted += Number(result.changes)
+        if (isNew) inserted += 1
+        else updated += 1
       }
 
       this.recordFetchInTransaction(sourceId)
@@ -337,7 +348,7 @@ export class Store {
       throw error
     }
 
-    return { inserted, skippedOld }
+    return { inserted, updated, skippedOld }
   }
 
   recordFetchInTransaction(sourceId) {
@@ -421,6 +432,13 @@ export class Store {
       'SELECT i.*, s.name AS source_name FROM items i JOIN sources s ON s.id = i.source_id WHERE i.id = ?',
     ).get(id)
     return row ? toItem(row) : null
+  }
+
+  /** 某个源在本地库里一共存了多少条（用于告诉 agent「你看到的是不是全部」）。 */
+  /** @param {string} sourceId */
+  countItemsForSource(sourceId) {
+    const row = this.stmt('SELECT COUNT(*) AS c FROM items WHERE source_id = ?').get(sourceId)
+    return Number(row?.c ?? 0)
   }
 
   /** @param {string} sourceId */

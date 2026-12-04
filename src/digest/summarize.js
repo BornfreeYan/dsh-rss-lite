@@ -167,12 +167,23 @@ export function extractiveFallback(text, meta = {}) {
     .map((sentence) => sentence.trim())
     .filter((sentence) => sentence.length >= 12)
 
-  const tldr = (sentences[0] ?? meta.title ?? '').slice(0, 120)
-  const points = sentences.slice(0, 5).map((sentence) => sentence.slice(0, 120))
+  /** 按词边界截断，别把英文单词或数字切成两半（issue #1 附）。 */
+  const clampText = (value, limit = 120) => {
+    if (value.length <= limit) return value
+    const slice = value.slice(0, limit)
+    const space = slice.lastIndexOf(' ')
+    return (space >= limit * 0.6 ? slice.slice(0, space) : slice).trim()
+  }
+
+  const tldr = clampText(sentences[0] ?? meta.title ?? '')
+  // points 从第二句开始：第一句已经是 tldr，再列一次就是重复
+  const points = sentences.slice(1, 6).map((sentence) => clampText(sentence))
+  // 只有一句话时，宁可用正文首段兜底，也不要和 tldr 一模一样
+  const fallback = clean !== '' && clampText(clean) !== tldr ? [clampText(clean)] : []
 
   return {
     tldr,
-    points: points.length > 0 ? points : [clean.slice(0, 120)].filter(Boolean),
+    points: points.length > 0 ? points : fallback,
     quotes: [],
     tags: [],
   }

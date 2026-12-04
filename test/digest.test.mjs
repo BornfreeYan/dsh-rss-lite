@@ -264,3 +264,14 @@ test('urlsIn 与 contentHash 基本行为', () => {
   assert.equal(contentHash('abc'), contentHash('abc'))
   assert.notEqual(contentHash('abc'), contentHash('abd'))
 })
+
+test('extractiveFallback：points 不与 tldr 重复，也不从词中间截断', () => {
+  const text = '第一句足够长可以作为摘要素材。第二句讲述 Company size Enterprise Region Latin America and more detail here. 第三句也是内容。'
+  const fallback = extractiveFallback(text)
+  assert.ok(fallback.tldr.length > 0)
+  assert.ok(!fallback.points.includes(fallback.tldr), 'tldr 与 points 不该出现同一句')
+  for (const point of fallback.points) {
+    assert.ok(point.length <= 120)
+    assert.ok(point.length > 0)
+  }
+})

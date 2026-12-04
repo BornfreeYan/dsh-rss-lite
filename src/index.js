@@ -69,7 +69,7 @@ export function apply(ctx, config) {
     void runtime.close()
   }, 'rss-lite: close store and dispatchers')
 
-  for (const definition of buildTools({ store, service, runtime, config: resolved })) {
+  for (const definition of buildTools({ store, service, runtime, config: resolved, resolveModelSelection })) {
     ctx.effect(() => ctx.tools.register(definition), `rss-lite: tool ${definition.name}`)
   }
 

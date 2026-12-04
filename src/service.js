@@ -108,7 +108,7 @@ export class RssService {
         excerptMaxChars: this.config.items.excerptMaxChars,
       })
 
-      const { inserted, skippedOld } = this.store.upsertItems(source.id, feed.items, {
+      const { inserted, updated, skippedOld } = this.store.upsertItems(source.id, feed.items, {
         pruneDays: this.config.items.retentionDays,
       })
 
@@ -125,6 +125,7 @@ export class RssService {
         sourceId: source.id,
         status: feed.items.length === 0 ? 'degraded' : 'ok',
         inserted,
+        updated,
         skippedOld,
         feedTitle: feed.title,
       }
@@ -362,7 +363,7 @@ export class RssService {
       networkMode: mode,
     })
 
-    const { inserted, skippedOld } = this.store.upsertItems(source.id, feed.items, {
+    const { inserted, updated, skippedOld } = this.store.upsertItems(source.id, feed.items, {
       pruneDays: this.config.items.retentionDays,
     })
     this.store.recordFetch(source.id, {

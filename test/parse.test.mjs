@@ -130,3 +130,21 @@ test('没有 URL 的条目被丢弃（不产出只能点不能跳的条目）', 
   )
   assert.equal(feed.items.length, 0)
 })
+
+test('makeExcerpt：没有句末标点时按词边界截断，不切断单词（issue #2-2）', () => {
+  const text = 'Company size Enterprise Region Latin America Industry Technology Products API code repositories and how usage varies across regions while keeping legal judgment'
+  const { excerpt, cut } = makeExcerpt(text, 60)
+  assert.equal(cut, true)
+  assert.ok(excerpt.length <= 60)
+  assert.ok(!/\s$/.test(excerpt), '结尾不该留空格')
+  // 截断点必须是完整单词：下一个字符应是空格或结尾
+  const rest = text.slice(excerpt.length)
+  assert.ok(rest === '' || rest.startsWith(' '), `不该切在单词中间：${JSON.stringify(excerpt.slice(-12))}`)
+})
+
+test('makeExcerpt：中文没有空格时按字切（本来就没有词边界问题）', () => {
+  const text = '这是一段没有任何句号的连续中文内容用来测试硬截断行为是否正常并且不应该抛错'
+  const { excerpt, cut } = makeExcerpt(text, 20)
+  assert.equal(cut, true)
+  assert.equal(excerpt.length, 20)
+})

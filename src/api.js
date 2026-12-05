@@ -35,6 +35,8 @@ function snapshot(deps, query = {}) {
   const { store, runtime, config } = deps
   const limit = Math.min(Math.max(Number(query.limit) || config.items.pageSize, 1), 500)
   const counts = store.counts()
+  // 未读计数必须整库算：列表可能是按源筛选过的，用列表算会把别的源清零
+  counts.bySource = store.unreadBySource()
 
   return {
     ok: true,

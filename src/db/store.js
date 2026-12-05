@@ -394,9 +394,32 @@ export class Store {
       `SELECT
          (SELECT COUNT(*) FROM items) AS total,
          (SELECT COUNT(*) FROM items WHERE read = 0) AS unread,
+         (SELECT COUNT(*) FROM items WHERE starred = 1) AS starred,
          (SELECT COUNT(*) FROM sources) AS sources`,
     ).get()
-    return { total: Number(row.total), unread: Number(row.unread), sources: Number(row.sources) }
+    return {
+      total: Number(row.total),
+      unread: Number(row.unread),
+      starred: Number(row.starred),
+      sources: Number(row.sources),
+    }
+  }
+
+  /**
+   * 每个源的未读条数。
+   *
+   * 面板按源筛选时只会拿到该源的条目，客户端的「按源/按分类未读」就会变成 0
+   * （P14 修的 bug）。所以这份统计必须**不受筛选影响**，由服务端整体给。
+   *
+   * @returns {Record<string, number>}
+   */
+  unreadBySource() {
+    /** @type {Record<string, number>} */
+    const result = {}
+    for (const row of this.stmt('SELECT source_id, COUNT(*) AS c FROM items WHERE read = 0 GROUP BY source_id').all()) {
+      result[String(row.source_id)] = Number(row.c)
+    }
+    return result
   }
 
   /** @param {string[]} ids @param {boolean} read */

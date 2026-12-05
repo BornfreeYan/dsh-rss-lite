@@ -300,25 +300,30 @@ function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImag
 
 // -------------------------------------------------------------- 左侧导航
 
-function NavPane({ sources, items, total, unread, view, sourceId, t, categoryOrder, onReorderCategories, onView, onSource }) {
+function NavPane({ sources, items, total, unread, starred, view, sourceId, t, categoryOrder, unreadBySource, onReorderCategories, onView, onSource }) {
   const uncategorized = t('uncategorized')
   const groups = React.useMemo(() => groupByCategory(sources, uncategorized), [sources, uncategorized])
-  const unreadBySource = React.useMemo(() => {
+  // 未读数从服务端整体给（counts.bySource），**不能**用当前列表算：
+  // 列表是按源/视图筛过的，用它会把这个源以外的计数都清零（P14）。
+  const unreadMap = React.useMemo(() => {
     const map = new Map()
-    for (const item of items) if (!item.read) map.set(item.sourceId, (map.get(item.sourceId) ?? 0) + 1)
+    for (const [id, value] of Object.entries(unreadBySource ?? {})) {
+      const count = Number(value) || 0
+      if (count > 0) map.set(id, count)
+    }
     return map
-  }, [items])
+  }, [unreadBySource])
 
   // 分类的未读总数：各源未读之和，和单个源的计数分开显示（样式也不同）
   const unreadByCategory = React.useMemo(() => {
     const map = new Map()
     for (const group of groups) {
       let sum = 0
-      for (const source of group.sources) sum += unreadBySource.get(source.id) ?? 0
+      for (const source of group.sources) sum += unreadMap.get(source.id) ?? 0
       map.set(group.name, sum)
     }
     return map
-  }, [groups, unreadBySource])
+  }, [groups, unreadMap])
 
   // 用户拖出来的顺序优先；不在记录里的分类按出现顺序接在后面。
   // 「未分类」永远排最后，也不参与拖动（它不是一个真实分类）。
@@ -380,7 +385,7 @@ function NavPane({ sources, items, total, unread, view, sourceId, t, categoryOrd
                   ? unread
                   : entry.id === 'read'
                     ? Math.max(0, total - unread)
-                    : items.filter((item) => item.starred).length}
+                    : starred}
             </span>
           </button>
         ))}
@@ -460,10 +465,10 @@ function NavPane({ sources, items, total, unread, view, sourceId, t, categoryOrd
                       onClick={() => onSource(source.id)}
                       title={source.url}
                     >
-                      <span className="dsrl-dot" data-off={!(unreadBySource.get(source.id) > 0)} />
+                      <span className="dsrl-dot" data-off={!(unreadMap.get(source.id) > 0)} />
                       <span className="dsrl-nav-name">{source.name}</span>
-                      {unreadBySource.get(source.id) ? (
-                        <span className="dsrl-nav-count">{unreadBySource.get(source.id)}</span>
+                      {unreadMap.get(source.id) ? (
+                        <span className="dsrl-nav-count">{unreadMap.get(source.id)}</span>
                       ) : null}
                     </button>
                   ))
@@ -910,6 +915,8 @@ function PanelInner() {
           items={items}
           total={total}
           unread={unread}
+          starred={counts.starred ?? 0}
+          unreadBySource={counts.bySource ?? {}}
           view={view}
           sourceId={sourceId}
           t={t}

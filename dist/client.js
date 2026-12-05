@@ -5523,23 +5523,26 @@ function DetailPane({ item, t, summary, summarizing, article, busy, autoLoadImag
     }
   ) : article.status === "loading" ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-skeleton" }, t("articleLoading")) : article.status === "error" ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("articleFailed")), /* @__PURE__ */ import_react5.default.createElement("p", null, article.error), /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-form-actions" }, /* @__PURE__ */ import_react5.default.createElement("button", { type: "button", className: "dsrl-btn", onClick: () => onRetryArticle(item) }, t("retryArticle")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal")))) : article.status === "ready" ? prepared.html ? /* @__PURE__ */ import_react5.default.createElement(import_react5.default.Fragment, null, prepared.interactive ? /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-embed-warn" }, /* @__PURE__ */ import_react5.default.createElement("span", null, t("embedBlocked")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null, /* @__PURE__ */ import_react5.default.createElement(ArticleBody, { html: prepared.html, imageLabel: t("imgFailed") })) : /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-center" }, /* @__PURE__ */ import_react5.default.createElement("h3", null, t("articleEmpty")), /* @__PURE__ */ import_react5.default.createElement("a", { className: "dsrl-btn", href: item.url, target: "_blank", rel: "noopener noreferrer" }, t("openOriginal"))) : null));
 }
-function NavPane({ sources, items, total, unread, view, sourceId, t, categoryOrder, onReorderCategories, onView, onSource }) {
+function NavPane({ sources, items, total, unread, starred, view, sourceId, t, categoryOrder, unreadBySource, onReorderCategories, onView, onSource }) {
   const uncategorized = t("uncategorized");
   const groups = import_react5.default.useMemo(() => groupByCategory(sources, uncategorized), [sources, uncategorized]);
-  const unreadBySource = import_react5.default.useMemo(() => {
+  const unreadMap = import_react5.default.useMemo(() => {
     const map = /* @__PURE__ */ new Map();
-    for (const item of items) if (!item.read) map.set(item.sourceId, (map.get(item.sourceId) ?? 0) + 1);
+    for (const [id, value] of Object.entries(unreadBySource ?? {})) {
+      const count = Number(value) || 0;
+      if (count > 0) map.set(id, count);
+    }
     return map;
-  }, [items]);
+  }, [unreadBySource]);
   const unreadByCategory = import_react5.default.useMemo(() => {
     const map = /* @__PURE__ */ new Map();
     for (const group of groups) {
       let sum = 0;
-      for (const source of group.sources) sum += unreadBySource.get(source.id) ?? 0;
+      for (const source of group.sources) sum += unreadMap.get(source.id) ?? 0;
       map.set(group.name, sum);
     }
     return map;
-  }, [groups, unreadBySource]);
+  }, [groups, unreadMap]);
   const ordered = import_react5.default.useMemo(() => {
     const real = groups.filter((group) => group.name !== uncategorized);
     const byName = new Map(real.map((group) => [group.name, group]));
@@ -5583,7 +5586,7 @@ function NavPane({ sources, items, total, unread, view, sourceId, t, categoryOrd
       onClick: () => onView(entry.id)
     },
     /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-nav-name" }, t(entry.label)),
-    /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-nav-count" }, entry.id === "all" ? total : entry.id === "unread" ? unread : entry.id === "read" ? Math.max(0, total - unread) : items.filter((item) => item.starred).length)
+    /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-nav-count" }, entry.id === "all" ? total : entry.id === "unread" ? unread : entry.id === "read" ? Math.max(0, total - unread) : starred)
   ))), /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-nav-group" }, /* @__PURE__ */ import_react5.default.createElement("div", { className: "dsrl-nav-label" }, t("categories")), /* @__PURE__ */ import_react5.default.createElement(
     "button",
     {
@@ -5657,9 +5660,9 @@ function NavPane({ sources, items, total, unread, view, sourceId, t, categoryOrd
           onClick: () => onSource(source.id),
           title: source.url
         },
-        /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-dot", "data-off": !(unreadBySource.get(source.id) > 0) }),
+        /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-dot", "data-off": !(unreadMap.get(source.id) > 0) }),
         /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-nav-name" }, source.name),
-        unreadBySource.get(source.id) ? /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-nav-count" }, unreadBySource.get(source.id)) : null
+        unreadMap.get(source.id) ? /* @__PURE__ */ import_react5.default.createElement("span", { className: "dsrl-nav-count" }, unreadMap.get(source.id)) : null
       )) : null
     );
   })));
@@ -5983,6 +5986,8 @@ function PanelInner() {
       items,
       total,
       unread,
+      starred: counts.starred ?? 0,
+      unreadBySource: counts.bySource ?? {},
       view,
       sourceId,
       t,

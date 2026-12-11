@@ -246,6 +246,7 @@ npm test           # 离线单测，不联网
 | [docs/adr/0003](docs/adr/0003-ui-surface.md) | 面板挂 `main` slot；通信走一条已鉴权路由 |
 | [docs/adr/0004](docs/adr/0004-plain-esm-host.md) | Host 侧纯 ESM JS；工具用裸 JSON Schema |
 | [docs/archive/PRD-v0.3.md](docs/archive/PRD-v0.3.md) | 历史方案（含完整根因诊断与字幕调研） |
+| [docs/proposals/links-library.md](docs/proposals/links-library.md) | **提案，未采纳**：链接库（导航 + 稍后读），含评审意见与待裁决项 |
 
 ## 里程碑
 

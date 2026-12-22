@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import {
   isRateLimited,
   parseFxProfile,
+  parseFxTweet,
   parseSyndicationTweets,
   syndicationUrl,
   tweetUrl,
@@ -175,4 +176,36 @@ test('parseTweetResult：长文被截断时打标记', () => {
   assert.equal(long.truncated, true)
   const normal = parseTweetResult({ id_str: '555', text: '正常推文 https://t.co/abc', user: { screen_name: 'x' } })
   assert.equal(normal.truncated, false, '普通带链接的推文不能被误判')
+})
+test('parseFxTweet：图片、视频、引用、长文标记都归一', () => {
+  const tweet = parseFxTweet({
+    tweet: {
+      id: '999',
+      text: '正文',
+      is_note_tweet: false,
+      created_at: 'Mon Dec 21 02:01:13 +0000 2026',
+      author: { screen_name: 'a', name: 'A' },
+      media: {
+        photos: [{ url: 'https://pbs.twimg.com/media/p1.jpg' }],
+        videos: [{ url: 'https://video.twimg.com/v.mp4', thumbnail_url: 'https://pbs.twimg.com/t.jpg', duration: 35 }],
+      },
+      quote: { id: '888', text: '被引用', author: { screen_name: 'b', name: 'B' }, media: { photos: [] } },
+    },
+  })
+  assert.equal(tweet.id, '999')
+  assert.equal(tweet.author, 'a')
+  assert.deepEqual(tweet.photos, ['https://pbs.twimg.com/media/p1.jpg'])
+  assert.equal(tweet.video, true)
+  assert.equal(tweet.videoPoster, 'https://pbs.twimg.com/t.jpg')
+  assert.equal(tweet.videoDurationMs, 35000)
+  assert.equal(tweet.quoted.id, '888')
+  assert.equal(tweet.quoted.author, 'b')
+  assert.equal(tweet.truncated, false)
+})
+
+test('parseFxTweet：is_note_tweet 视为长文；空正文（已删除）返回 null', () => {
+  const note = parseFxTweet({ tweet: { id: '1', text: '很长', is_note_tweet: true, author: {} } })
+  assert.equal(note.truncated, true)
+  assert.equal(parseFxTweet({ tweet: { id: '2', text: '' } }), null)
+  assert.equal(parseFxTweet(null), null)
 })

@@ -10,7 +10,6 @@
 
 import { parseFeed } from './collect/parse.js'
 import { bilibiliFeedUrl, bilibiliUidFromInput, parseRsshubInstances } from './collect/bilibili.js'
-import { parseTweetResult, tweetIdFromUrl, tweetResultUrl, xRsshubUrl } from './collect/x.js'
 import { BROWSER_UA, resolveYouTube } from './collect/youtube.js'
 import { chunkText, chunkTranscript } from './digest/chunk.js'
 import { extractArticle } from './digest/extract.js'
@@ -28,11 +27,17 @@ import { fetchTranscript, videoIdFromUrl } from './digest/transcript.js'
 import { postJson } from './net/fetch.js'
 import {
   fxProfileUrl,
+  fxTweetUrl,
   parseFxProfile,
+  parseFxTweet,
   parseSyndicationTweets,
+  parseTweetResult,
   syndicationUrl,
+  tweetIdFromUrl,
+  tweetResultUrl,
   tweetsToItems,
   xHandleFromInput,
+  xRsshubUrl,
 } from './collect/x.js'
 import { describeError, RssError } from './errors.js'
 import { fetchFeed } from './net/fetch.js'
@@ -129,20 +134,35 @@ export class RssService {
 
     await this.runtime.beginCycle()
     const policy = this.runtime.resolvePolicy('inherit')
-    try {
-      const response = await fetchFeed(tweetResultUrl(id), {
+    const fetchJson = async (target) => {
+      const response = await fetchFeed(target, {
         dispatcher: this.runtime.dispatcherFor('inherit'),
         timeoutMs: Math.min(this.config.network.timeoutMs, 15000),
         maxBodyBytes: 512 * 1024,
         userAgent: BROWSER_UA,
         proxyConfigured: policy.kind === 'proxy',
       })
-      const value = parseTweetResult(JSON.parse(response.body))
-      this.tweetCache.set(id, { at: Date.now(), value })
-      return value
-    } catch {
-      return null
+      return JSON.parse(response.body)
     }
+
+    let value = null
+    // ① 官方 embed 接口。2026-12-22 实测三个 token 变体全 403（需要鉴权），
+    //    所以它现在基本走不通，留着是为了它哪天恢复。
+    try {
+      value = parseTweetResult(await fetchJson(tweetResultUrl(id)))
+    } catch {
+      value = null
+    }
+    // ② 退回 fxtwitter（第三方镜像）。实测正常返回全文 / 图片 / 视频 / 引用。
+    if (!value) {
+      try {
+        value = parseFxTweet(await fetchJson(fxTweetUrl(id)))
+      } catch {
+        value = null
+      }
+    }
+    this.tweetCache.set(id, { at: Date.now(), value })
+    return value
   }
 
   /** 每次调用时现取，避免构造顺序把 llm 钉成 null。 */

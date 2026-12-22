@@ -80,6 +80,72 @@ export function xRsshubUrl(instance, handle) {
 }
 
 /**
+ * fxtwitter 的推文详情地址（第三方镜像，官方 embed 接口 2026-12 起返回 403）。
+ * 只用 id 即可，不需要 handle —— 实测 `/status/<id>` 与 `/<handle>/status/<id>` 都 200。
+ * @param {string} id
+ */
+export function fxTweetUrl(id) {
+  return `https://api.fxtwitter.com/status/${encodeURIComponent(id)}`
+}
+
+/**
+ * 把 fxtwitter 的推文 JSON 归一成和 parseTweetResult 相同的形状，
+ * 这样上层的卡片不用关心数据来自哪个接口（P15）。
+ *
+ * 字段对照（实测 2026-12-22）：
+ *  - `tweet.media.photos[]` / `tweet.media.videos[]`（含 thumbnail_url、duration 秒）
+ *  - `tweet.quote` / `tweet.is_note_tweet` / `tweet.reposted_by`
+ *
+ * @param {any} json
+ * @returns {any | null}
+ */
+export function parseFxTweet(json) {
+  const tweet = json?.tweet
+  if (!tweet || typeof tweet !== 'object') return null
+  const id = String(tweet.id ?? '')
+  const text = String(tweet.text ?? '').trim()
+  if (id === '' || text === '') return null
+
+  /** @param {any} node */
+  const photosOf = (node) => {
+    const photos = Array.isArray(node?.media?.photos) ? node.media.photos : []
+    return photos.map((photo) => String(photo?.url ?? '')).filter((url) => url !== '')
+  }
+
+  /** @param {any} node */
+  const quotedOf = (node) => {
+    const quote = node?.quote
+    if (!quote || typeof quote !== 'object') return null
+    const quoteId = String(quote.id ?? '')
+    if (quoteId === '') return null
+    return {
+      id: quoteId,
+      author: String(quote.author?.screen_name ?? ''),
+      name: String(quote.author?.name ?? ''),
+      text: String(quote.text ?? '').trim(),
+      photos: photosOf(quote),
+    }
+  }
+
+  const video = Array.isArray(tweet.media?.videos) && tweet.media.videos.length > 0 ? tweet.media.videos[0] : null
+
+  return {
+    id,
+    author: String(tweet.author?.screen_name ?? ''),
+    name: String(tweet.author?.name ?? ''),
+    text,
+    photos: photosOf(tweet),
+    video: Boolean(video),
+    videoPoster: String(video?.thumbnail_url ?? ''),
+    videoDurationMs: Number(video?.duration ?? 0) > 0 ? Math.round(Number(video.duration) * 1000) : 0,
+    // is_note_tweet 是长文的确定性标记；正则只作为官方接口那条路的兜底
+    truncated: tweet.is_note_tweet === true || /…\s*https:\/\/t\.co\//.test(text),
+    createdAt: String(tweet.created_at ?? ''),
+    quoted: quotedOf(tweet),
+  }
+}
+
+/**
  * 从推文地址里取出 id。`/status/123` 之外还有 `/status/123/photo/1` 这类变体。
  * @param {string} url
  * @returns {string}
